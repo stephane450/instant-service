@@ -1,0 +1,118 @@
+<!--
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ -->
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="debug.title">Debug · Contexte</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="/common/alarm-history.css?v=1">
+    <script src="/common/i18n-common.js"></script>
+    <script src="i18n.js?v=18"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script src="/common/topbar.js"></script>
+    <main>
+        <header>
+            <h1 data-i18n="debug.context">Explorateur du contexte</h1>
+            <span class="badge" data-i18n="debug.readOnly">Lecture seule</span>
+        </header>
+        <div class="debug-tabs" role="tablist" data-i18n-aria-label="debug.context" aria-label="Explorateur du contexte">
+            <button id="contextTab" type="button" role="tab" aria-controls="contextPanel" aria-selected="true" data-i18n="debug.contextTab">Contexte</button>
+            <button id="alarmsTab" type="button" role="tab" aria-controls="alarmsPanel" aria-selected="false" tabindex="-1" disabled data-i18n="debug.alarmsTab">Alarmes</button>
+        </div>
+        <section id="contextPanel" class="debug-panel" role="tabpanel" aria-labelledby="contextTab">
+            <div class="browser-controls">
+                <form id="pathForm">
+                    <label for="pathInput" data-i18n="debug.path">Aller au chemin</label>
+                    <div class="input-row">
+                        <input id="pathInput" placeholder="sensors.temperature.data" autocomplete="off">
+                        <button data-i18n="debug.go">Afficher</button>
+                    </div>
+                </form>
+                <label class="search">
+                    <span data-i18n="debug.search">Rechercher un chemin, un nom ou un type</span>
+                    <input id="searchInput" type="search" autocomplete="off">
+                </label>
+                <button id="refresh" data-i18n="debug.refresh" data-i18n-title="debug.refreshAll" title="Actualiser la structure et les valeurs cochées">Actualiser</button>
+                <div class="watch-controls">
+                    <label class="auto">
+                        <input id="autoRefresh" type="checkbox">
+                        <span data-i18n="debug.auto">Suivre la sélection toutes les 2 s</span>
+                    </label>
+                    <button id="clearWatches" disabled data-i18n="debug.clearWatches">Tout désélectionner</button>
+                </div>
+            </div>
+            <div class="status"><span id="status" role="status" aria-live="polite"></span><span id="readAt"></span></div>
+            <div class="table-wrap"><table><thead><tr><th data-i18n="debug.object">Objet / champ</th><th data-i18n="debug.type">Type</th><th data-i18n="debug.value">Valeur actuelle</th><th data-i18n="debug.diagnostic">Diagnostic acquisition</th></tr></thead><tbody id="nodes"></tbody></table></div>
+            <p id="limited" hidden data-i18n="debug.limited">Résultats limités. Affinez la recherche ou explorez une branche plus précise.</p>
+        </section>
+        <section id="alarmsPanel" class="debug-panel" role="tabpanel" aria-labelledby="alarmsTab" hidden>
+            <div class="alarm-controls">
+                <label>
+                    <span data-i18n="debug.alarmSearch">Chemin ou libellé</span>
+                    <input id="alarmSearch" type="search" autocomplete="off">
+                </label>
+                <label>
+                    <span data-i18n="debug.alarmState">État</span>
+                    <select id="alarmState">
+                        <option value="follow" selected data-i18n="debug.alarmActive">Actives</option>
+                        <option value="pending" data-i18n="debug.alarmPending">Actives à acquitter</option>
+                        <option value="closed" data-i18n="debug.alarmArchived">Historique des disparitions</option>
+                    </select>
+                </label>
+                <label>
+                    <span data-i18n="debug.alarmSeverity">Gravité</span>
+                    <select id="alarmSeverity"><option value="" data-i18n="debug.alarmAllSeverities">Toutes les gravités</option></select>
+                </label>
+            </div>
+            <div id="alarmHistoryControls" class="alarm-history-controls" hidden></div>
+            <div class="status"><span id="alarmStatus" role="status"></span></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th scope="col" data-i18n="debug.alarmState">État</th>
+                        <th scope="col" data-i18n="debug.alarmLabel">Libellé</th>
+                        <th scope="col" data-i18n="debug.alarmPath">Chemin</th>
+                        <th scope="col" data-i18n="debug.alarmSeverity">Gravité</th>
+                        <th scope="col" data-i18n="debug.alarmPriority">Priorité</th>
+                        <th scope="col" data-i18n="debug.alarmTime">Dernier changement</th>
+                        <th scope="col" data-i18n="debug.alarmAcknowledge">Acquitter</th>
+                    </tr></thead>
+                    <tbody id="alarmRows"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="paths.js?v=11"></script>
+    <script src="api.js?v=14"></script>
+    <script src="format-value.js?v=11"></script>
+    <script src="refresh-selection.js?v=11"></script>
+    <script src="tree.js?v=11"></script>
+    <script src="navigation-state.js?v=12"></script>
+    <script src="/common/alarm-occurrence.js?v=4"></script>
+    <script src="/common/alarm-history.js?v=1"></script>
+    <script src="/common/alarm-feed.js?v=4"></script>
+    <script src="alarms.js?v=17"></script>
+    <script src="app.js?v=14"></script>
+</body>
+</html>

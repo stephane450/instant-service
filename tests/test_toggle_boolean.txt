@@ -1,0 +1,70 @@
+// Test simple avec un booléen qui bascule toutes les 2 secondes
+
+// ========================================
+// Template avec attribut booléen
+// ========================================
+
+template Blinker {
+    attribute active: bool = false;
+    attribute counter: int = 0;
+    
+    function toggle() {
+        active = !active;
+        counter = counter + 1;
+    }
+    
+    function get_status() {
+        if (active) {
+            return "ON";
+        }
+        return "OFF";
+    }
+}
+
+// ========================================
+// Section globale
+// ========================================
+
+global app_state {
+    blinker: Blinker{};
+}
+
+
+// ========================================
+// Fonctions globales
+// ========================================
+
+// Fonction pour basculer l'état (appelée automatiquement toutes les 2s)
+function toggle_blinker() {
+    blinker.toggle();
+}
+
+// Fonction de test
+function test_blinker(): int {
+    println("=== Test Blinker ===");
+    println("État initial: " + blinker.get_status());
+    println("Counter: " + str(blinker.counter));
+    
+    // Basculer 5 fois pour tester
+    var i = 0;
+    while (i < 5) {
+        toggle_blinker();
+        println("Après toggle " + str(i + 1) + ": " + blinker.get_status() + " (counter=" + str(blinker.counter) + ")");
+        i = i + 1;
+    }
+    
+    return 1;
+}
+
+// Point d'entrée
+function main(): int {
+    println("Blinker initialisé.");
+    
+    // Enregistrer l'intervalle pour basculer automatiquement toutes les 2 secondes
+    setInterval("toggle_blinker", 2000);
+    
+    println("Intervalle configuré : toggle_blinker toutes les 2000 ms");
+    println("Le serveur va maintenant basculer l'état automatiquement.");
+    
+    return test_blinker();
+}

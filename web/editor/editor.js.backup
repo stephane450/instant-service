@@ -1,0 +1,914 @@
+// Polling asynchrone pour rafraîchir le contexte
+function startContextPolling(intervalMs = 2000) {
+    async function fetchContextSnapshot() {
+        try {
+            const response = await fetch(`${SERVER_URL}/api/context/snapshot`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const snapshot = await response.json();
+            updateContextPanel(snapshot);
+        } catch (err) {
+            updateContextPanel({ error: err.message });
+        }
+    }
+    fetchContextSnapshot();
+    setInterval(fetchContextSnapshot, intervalMs);
+}
+
+// Polling pour rafraîchir les métadonnées (moins fréquent)
+function startMetadataPolling(intervalMs = 5000) {
+    async function refreshMetadata() {
+        if (window.InstantServiceBuiltins && window.InstantServiceBuiltins.loadMetadata) {
+            await window.InstantServiceBuiltins.loadMetadata();
+        }
+    }
+    // Pas besoin de charger immédiatement car déjà fait au démarrage
+    setInterval(refreshMetadata, intervalMs);
+}
+
+// Rafraîchir manuellement le contexte
+function refreshContextSnapshot() {
+    fetch(`${SERVER_URL}/api/context/snapshot`)
+        .then(response => response.json())
+        .then(snapshot => updateContextPanel(snapshot))
+        .catch(err => console.error('Erreur rafraîchissement contexte:', err));
+}
+
+// Rafraîchir le TreeView
+function refreshTreeView() {
+    loadCodeFilesList();
+    refreshContextSnapshot();
+}
+
+// Stocke l'état précédent du contexte
+let previousContextState = null;
+
+// Met à jour le TreeView avec les données du contexte
+function updateContextPanel(snapshot) {
+    if (!treeView) return;
+    
+    if (snapshot.error) {
+        console.error('Erreur contexte:', snapshot.error);
+        return;
+    }
+
+    // Transformer les données pour le TreeView
+    const data = {
+        files: [], // Sera chargé séparément via loadCodeFilesList
+        sections: (snapshot.global_sections || []).map(s => ({
+            name: s.name,
+            instances: (s.instances || []).map(i => ({
+                name: i.name,
+                template: i.template
+            }))
+        })),
+        templates: (snapshot.templates || []).map(t => ({
+            name: t.name,
+            is_builtin: !!t.is_builtin,
+            locked: !!t.locked
+        })),
+        functions: (snapshot.functions || []).map(f => ({
+            name: f.name,
+            is_builtin: !!f.is_builtin,
+            locked: !!f.locked
+        }))
+    };
+
+    // Conserver les fichiers déjà chargés
+    if (treeView.data.files && treeView.data.files.length > 0) {
+        data.files = treeView.data.files;
+    }
+
+    treeView.updateData(data);
+}
+
+// Charger la liste des fichiers IS depuis l'API
+async function loadCodeFilesList() {
+    try {
+        const response = await fetch(`${SERVER_URL}/api/code_files/list`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        
+        const result = await response.json();
+        if (result.success && result.files) {
+            // Mettre à jour uniquement les fichiers dans le TreeView
+            if (treeView && treeView.data) {
+                treeView.data.files = result.files.map(f => ({
+                    filename: f.filename,
+                    loadAtStartup: f.load_at_startup || false
+                }));
+                treeView.render();
+            }
+        }
+    } catch (err) {
+        console.error('Erreur chargement fichiers IS:', err);
+    }
+}
+        sections: (snapshot.global_sections || []).map(s => ({
+            name: s.name,
+            instances: s.instances.map(i => ({
+                name: i.name,
+                template: i.template
+            }))
+        })),
+        functions: (snapshot.functions || []).map(f => ({
+            name: f.name,
+            is_builtin: !!f.is_builtin,
+            locked: !!f.locked
+        }))
+    };
+
+    // Si c'est le premier affichage, on reconstruit tout
+    if (!previousContextState) {
+        rebuildContextTree(tree, currentState);
+        previousContextState = currentState;
+        return;
+    }
+
+    // Mise à jour incrémentale :
+    updateContextTreeIncremental(tree, previousContextState, currentState);
+    previousContextState = currentState;
+}
+
+// Reconstruit tout l'arbre (premier affichage ou reset)
+function rebuildContextTree(tree, state) {
+    let html = '';
+    
+    // Section Sections : affiche les sections globales avec leurs instances en arborescence
+    html += '<div style="margin-bottom:10px"><strong>Sections</strong><ul class="context-tree-list">';
+    for (const section of state.sections) {
+        const sectionId = `section-${section.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const hasInstances = section.instances.length > 0;
+        html += `<li class="context-section${hasInstances ? ' has-children' : ''}">`;
+        if (hasInstances) {
+            html += `<span class="tree-toggle" data-target="${sectionId}">▶</span>`;
+        } else {
+            html += `<span class="tree-toggle no-toggle"></span>`;
+        }
+        html += `<span style='color:#e67e22; font-weight: bold;'>${section.name}</span>`;
+        if (hasInstances) {
+            html += `<ul class="section-instances" id="${sectionId}" style="display:none;">`;
+            for (const inst of section.instances) {
+                html += `<li class="section-instance"><span style='font-weight:bold'>${inst.name}</span> : <span style='color:#667eea'>${inst.template}</span></li>`;
+            }
+            html += '</ul>';
+        }
+        html += '</li>';
+    }
+    html += '</ul></div>';
+    
+    // Section Templates : affiche les templates avec leurs instances
+    html += '<div style="margin-bottom:10px"><strong>Templates</strong><ul class="context-tree-list">';
+    for (const tpl of state.templates) {
+        const tplId = `tpl-${tpl.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const tplInstances = state.instances.filter(inst => inst.template === tpl.name);
+        const hasInstances = tplInstances.length > 0;
+        html += `<li class="context-template${hasInstances ? ' has-children' : ''}">`;
+        if (hasInstances) {
+            html += `<span class="tree-toggle" data-target="${tplId}">▶</span>`;
+        } else {
+            html += `<span class="tree-toggle no-toggle"></span>`;
+        }
+        html += `<span style='color:#667eea'>${tpl.name}</span>`;
+        if (tpl.is_builtin) {
+            html += " <img src='img/lock.svg' alt='builtin' title='Type natif/builtin' style='width:14px;vertical-align:middle;margin-left:2px;'>";
+        } else if (tpl.locked) {
+            html += " <img src='img/lock.svg' alt='locked' title='Template verrouill\u00e9' style='width:14px;vertical-align:middle;margin-left:2px;'>";
+        }
+        if (hasInstances) {
+            html += `<ul class="context-instances" id="${tplId}" style="display:none;">`;
+            for (const inst of tplInstances) {
+                html += `<li class="context-instance"><span style='font-weight:bold'>${inst.name}</span></li>`;
+            }
+            html += '</ul>';
+        }
+        html += '</li>';
+    }
+    html += '</ul></div>';
+
+    html += '<div><strong>Fonctions globales</strong><ul style="margin-left:10px">';
+    for (const fn of state.functions) {
+        html += `<li>${fn.name}`;
+        if (fn.is_builtin) {
+            html += " <img src='img/lock.svg' alt='builtin' title='Fonction native/builtin' style='width:14px;vertical-align:middle;margin-left:2px;'>";
+        } else if (fn.locked) {
+            html += " <img src='img/lock.svg' alt='locked' title='Fonction verrouill\u00e9e' style='width:14px;vertical-align:middle;margin-left:2px;'>";
+        }
+        html += '</li>';
+    }
+    html += '</ul></div>';
+    tree.innerHTML = html;
+    addContextTreeToggles(tree);
+}
+
+// Met à jour l'arbre DOM de façon incrémentale (ajout/suppression de nœuds)
+function updateContextTreeIncremental(tree, prev, curr) {
+    // Sauvegarde l'état d'ouverture/fermeture de tous les toggles
+    const openStates = {};
+    tree.querySelectorAll('.tree-toggle[data-target]').forEach(toggle => {
+        const targetId = toggle.getAttribute('data-target');
+        const ul = document.getElementById(targetId);
+        if (ul) {
+            openStates[targetId] = ul.style.display !== 'none';
+        }
+    });
+
+    // === MISE À JOUR DES SECTIONS ===
+    updateSections(tree, prev.sections, curr.sections, openStates);
+
+    // === MISE À JOUR DES TEMPLATES ===
+    updateTemplates(tree, prev.templates, curr.templates, prev.instances, curr.instances, openStates);
+
+    // === MISE À JOUR DES FONCTIONS ===
+    updateFunctions(tree, prev.functions, curr.functions);
+
+    // Réapplique les handlers (uniquement sur les nouveaux éléments)
+    addContextTreeToggles(tree);
+}
+
+// Mise à jour de la section Sections
+function updateSections(tree, prevSections, currSections, openStates) {
+    const sectionsDiv = tree.querySelector('div:first-child');
+    if (!sectionsDiv) return;
+    
+    const sectionsList = sectionsDiv.querySelector('.context-tree-list');
+    if (!sectionsList) return;
+
+    const prevNames = prevSections.map(s => s.name);
+    const currNames = currSections.map(s => s.name);
+
+    // Ajouter les nouvelles sections
+    currSections.forEach(section => {
+        if (!prevNames.includes(section.name)) {
+            const li = createSectionElement(section);
+            sectionsList.appendChild(li);
+        } else {
+            // Mettre à jour les instances de la section existante
+            updateSectionInstances(sectionsList, section, prevSections.find(s => s.name === section.name));
+        }
+    });
+
+    // Supprimer les sections disparues
+    Array.from(sectionsList.children).forEach(li => {
+        const nameSpan = li.querySelector('span[style*="#e67e22"]');
+        if (nameSpan && !currNames.includes(nameSpan.textContent)) {
+            sectionsList.removeChild(li);
+        }
+    });
+
+    // Restaurer l'état d'ouverture/fermeture
+    restoreOpenStates(openStates);
+}
+
+// Crée un élément de section
+function createSectionElement(section) {
+    const li = document.createElement('li');
+    const sectionId = `section-${section.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const hasInstances = section.instances.length > 0;
+    
+    li.className = 'context-section' + (hasInstances ? ' has-children' : '');
+    
+    if (hasInstances) {
+        const toggle = document.createElement('span');
+        toggle.className = 'tree-toggle';
+        toggle.setAttribute('data-target', sectionId);
+        toggle.textContent = '▶';
+        li.appendChild(toggle);
+    } else {
+        const toggle = document.createElement('span');
+        toggle.className = 'tree-toggle no-toggle';
+        li.appendChild(toggle);
+    }
+    
+    const nameSpan = document.createElement('span');
+    nameSpan.style.color = '#e67e22';
+    nameSpan.style.fontWeight = 'bold';
+    nameSpan.style.cursor = 'pointer';
+    nameSpan.textContent = section.name;
+    nameSpan.ondblclick = async function(e) {
+        await loadSourceCode('global', section.name);
+    };
+    li.appendChild(nameSpan);
+    
+    if (hasInstances) {
+        const ul = document.createElement('ul');
+        ul.className = 'section-instances';
+        ul.id = sectionId;
+        ul.style.display = 'none';
+        
+        section.instances.forEach(inst => {
+            const instLi = document.createElement('li');
+            instLi.className = 'section-instance';
+            instLi.innerHTML = `<span style='font-weight:bold'>${inst.name}</span> : <span style='color:#667eea'>${inst.template}</span>`;
+            ul.appendChild(instLi);
+        });
+        
+        li.appendChild(ul);
+    }
+    
+    return li;
+}
+
+// Met à jour les instances d'une section existante
+function updateSectionInstances(sectionsList, currSection, prevSection) {
+    const sectionId = `section-${currSection.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const ul = document.getElementById(sectionId);
+    if (!ul) return;
+
+    const prevInstNames = prevSection.instances.map(i => i.name);
+    const currInstNames = currSection.instances.map(i => i.name);
+
+    // Ajouter les nouvelles instances
+    currSection.instances.forEach(inst => {
+        if (!prevInstNames.includes(inst.name)) {
+            const instLi = document.createElement('li');
+            instLi.className = 'section-instance';
+            instLi.innerHTML = `<span style='font-weight:bold'>${inst.name}</span> : <span style='color:#667eea'>${inst.template}</span>`;
+            ul.appendChild(instLi);
+        }
+    });
+
+    // Supprimer les instances disparues
+    Array.from(ul.children).forEach(instLi => {
+        const nameSpan = instLi.querySelector('span');
+        if (nameSpan && !currInstNames.includes(nameSpan.textContent)) {
+            ul.removeChild(instLi);
+        }
+    });
+}
+
+// Mise à jour de la section Templates
+function updateTemplates(tree, prevTemplates, currTemplates, prevInstances, currInstances, openStates) {
+    const templatesDiv = tree.querySelector('div:nth-child(2)');
+    if (!templatesDiv) return;
+    
+    const templatesList = templatesDiv.querySelector('.context-tree-list');
+    if (!templatesList) return;
+
+    const prevNames = prevTemplates.map(t => t.name);
+    const currNames = currTemplates.map(t => t.name);
+
+    // Ajouter les nouveaux templates
+    currTemplates.forEach(tpl => {
+        if (!prevNames.includes(tpl.name)) {
+            const li = createTemplateElement(tpl, currInstances);
+            templatesList.appendChild(li);
+        } else {
+            // Mettre à jour les instances du template existant
+            updateTemplateInstances(templatesList, tpl, currInstances, prevInstances);
+        }
+    });
+
+    // Supprimer les templates disparus
+    Array.from(templatesList.children).forEach(li => {
+        const nameSpan = li.querySelector('span[style*="#667eea"]');
+        if (nameSpan && !currNames.includes(nameSpan.textContent)) {
+            templatesList.removeChild(li);
+        }
+    });
+
+    // Restaurer l'état d'ouverture/fermeture
+    restoreOpenStates(openStates);
+}
+
+// Crée un élément de template
+function createTemplateElement(tpl, instances) {
+    const li = document.createElement('li');
+    const tplId = `tpl-${tpl.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const tplInstances = instances.filter(inst => inst.template === tpl.name);
+    const hasInstances = tplInstances.length > 0;
+    
+    li.className = 'context-template' + (hasInstances ? ' has-children' : '');
+    
+    if (hasInstances) {
+        const toggle = document.createElement('span');
+        toggle.className = 'tree-toggle';
+        toggle.setAttribute('data-target', tplId);
+        toggle.textContent = '▶';
+        li.appendChild(toggle);
+    } else {
+        const toggle = document.createElement('span');
+        toggle.className = 'tree-toggle no-toggle';
+        li.appendChild(toggle);
+    }
+    
+    const nameSpan = document.createElement('span');
+    nameSpan.style.color = '#667eea';
+    nameSpan.style.cursor = 'pointer';
+    nameSpan.textContent = tpl.name;
+    nameSpan.ondblclick = async function(e) {
+        await loadSourceCode('template', tpl.name);
+    };
+    li.appendChild(nameSpan);
+    
+    if (tpl.is_builtin) {
+        const img = document.createElement('img');
+        img.src = 'img/lock.svg';
+        img.alt = 'builtin';
+        img.title = 'Type natif/builtin';
+        img.style.width = '14px';
+        img.style.verticalAlign = 'middle';
+        img.style.marginLeft = '2px';
+        li.appendChild(img);
+    } else if (tpl.locked) {
+        const img = document.createElement('img');
+        img.src = 'img/lock.svg';
+        img.alt = 'locked';
+        img.title = 'Template verrouillé';
+        img.style.width = '14px';
+        img.style.verticalAlign = 'middle';
+        img.style.marginLeft = '2px';
+        li.appendChild(img);
+    }
+    
+    if (hasInstances) {
+        const ul = document.createElement('ul');
+        ul.className = 'context-instances';
+        ul.id = tplId;
+        ul.style.display = 'none';
+        
+        tplInstances.forEach(inst => {
+            const instLi = document.createElement('li');
+            instLi.className = 'context-instance';
+            instLi.innerHTML = `<span style='font-weight:bold'>${inst.name}</span>`;
+            ul.appendChild(instLi);
+        });
+        
+        li.appendChild(ul);
+    }
+    
+    return li;
+}
+
+// Met à jour les instances d'un template existant
+function updateTemplateInstances(templatesList, currTpl, currInstances, prevInstances) {
+    const tplId = `tpl-${currTpl.name.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const ul = document.getElementById(tplId);
+    if (!ul) return;
+
+    const prevTplInstances = prevInstances.filter(i => i.template === currTpl.name).map(i => i.name);
+    const currTplInstances = currInstances.filter(i => i.template === currTpl.name).map(i => i.name);
+
+    // Ajouter les nouvelles instances
+    currTplInstances.forEach(instName => {
+        if (!prevTplInstances.includes(instName)) {
+            const instLi = document.createElement('li');
+            instLi.className = 'context-instance';
+            instLi.innerHTML = `<span style='font-weight:bold'>${instName}</span>`;
+            ul.appendChild(instLi);
+        }
+    });
+
+    // Supprimer les instances disparues
+    Array.from(ul.children).forEach(instLi => {
+        const nameSpan = instLi.querySelector('span');
+        if (nameSpan && !currTplInstances.includes(nameSpan.textContent)) {
+            ul.removeChild(instLi);
+        }
+    });
+}
+
+// Mise à jour de la section Fonctions
+function updateFunctions(tree, prevFunctions, currFunctions) {
+    const functionsDiv = tree.querySelector('div:nth-child(3)');
+    if (!functionsDiv) return;
+    
+    const functionsList = functionsDiv.querySelector('ul[style*="margin-left:10px"]');
+    if (!functionsList) return;
+
+    const prevNames = prevFunctions.map(f => f.name);
+    const currNames = currFunctions.map(f => f.name);
+
+    // Ajouter les nouvelles fonctions
+    currFunctions.forEach(fn => {
+        if (!prevNames.includes(fn.name)) {
+            const li = document.createElement('li');
+            li.style.cursor = 'pointer';
+            li.textContent = fn.name;
+            li.ondblclick = async function(e) {
+                await loadSourceCode('function', fn.name);
+            };
+            if (fn.is_builtin) {
+                const img = document.createElement('img');
+                img.src = 'img/lock.svg';
+                img.alt = 'builtin';
+                img.title = 'Fonction native/builtin';
+                img.style.width = '14px';
+                img.style.verticalAlign = 'middle';
+                img.style.marginLeft = '2px';
+                li.appendChild(img);
+            } else if (fn.locked) {
+                const img = document.createElement('img');
+                img.src = 'img/lock.svg';
+                img.alt = 'locked';
+                img.title = 'Fonction verrouillée';
+                img.style.width = '14px';
+                img.style.verticalAlign = 'middle';
+                img.style.marginLeft = '2px';
+                li.appendChild(img);
+            }
+            functionsList.appendChild(li);
+        }
+    });
+
+    // Supprimer les fonctions disparues
+    Array.from(functionsList.children).forEach(li => {
+        const fnName = li.textContent.trim();
+        if (!currNames.includes(fnName)) {
+            functionsList.removeChild(li);
+        }
+    });
+}
+
+// Restaure l'état d'ouverture/fermeture des toggles
+function restoreOpenStates(openStates) {
+    Object.keys(openStates).forEach(targetId => {
+        const ul = document.getElementById(targetId);
+        const toggle = document.querySelector(`.tree-toggle[data-target="${targetId}"]`);
+        if (ul && toggle) {
+            const shouldBeOpen = openStates[targetId];
+            ul.style.display = shouldBeOpen ? 'block' : 'none';
+            toggle.textContent = shouldBeOpen ? '▼' : '▶';
+        }
+    });
+}
+
+// Ajoute l'interactivité pour les toggles
+function addContextTreeToggles(tree) {
+    const toggles = tree.querySelectorAll('.tree-toggle');
+    toggles.forEach(toggle => {
+        const targetId = toggle.getAttribute('data-target');
+        if (!targetId) return;
+        toggle.style.cursor = 'pointer';
+        toggle.onclick = function(e) {
+            e.stopPropagation();
+            const ul = document.getElementById(targetId);
+            if (!ul) return;
+            const isOpen = ul.style.display !== 'none';
+            ul.style.display = isOpen ? 'none' : 'block';
+            toggle.textContent = isOpen ? '▶' : '▼';
+        };
+    });
+    // Ajoute le double-clic sur les nœuds pour charger le code source
+    // Sections
+    tree.querySelectorAll('.context-section > span[style*="#e67e22"]').forEach(span => {
+        span.style.cursor = 'pointer';
+        span.ondblclick = async function(e) {
+            const name = span.textContent;
+            await loadSourceCode('global', name);
+        };
+    });
+    // Templates
+    tree.querySelectorAll('.context-template > span[style*="#667eea"]').forEach(span => {
+        span.style.cursor = 'pointer';
+        span.ondblclick = async function(e) {
+            const name = span.textContent;
+            await loadSourceCode('template', name);
+        };
+    });
+    // Instances globales
+    tree.querySelectorAll('.context-instance > span').forEach(span => {
+        span.style.cursor = 'pointer';
+        span.ondblclick = async function(e) {
+            // Prend le nom avant le '.' s'il existe
+            const raw = span.textContent;
+            const name = raw.split('.')[0];
+            await loadSourceCode('global', name);
+        };
+    });
+    // Fonctions
+    tree.querySelectorAll('div > ul[style*="margin-left:10px"] > li').forEach(li => {
+        li.style.cursor = 'pointer';
+        li.ondblclick = async function(e) {
+            const name = li.textContent.trim().split(' ')[0];
+            await loadSourceCode('function', name);
+        };
+    });
+}
+
+// Charge le code source d'un objet du contexte et l'affiche dans l'éditeur
+async function loadSourceCode(kind, name) {
+    // Protéger contre les modifications non sauvegardées d'un fichier IS
+    if (typeof guardDirty === 'function' && !guardDirty('Charger le code source de "' + name + '"')) return;
+
+    try {
+        const response = await fetch(`${SERVER_URL}/api/context/source_code?kind=${encodeURIComponent(kind)}&name=${encodeURIComponent(name)}`);
+        const output = document.getElementById('output');
+        if (!response.ok) {
+            output.className = 'error';
+            output.textContent = `Erreur HTTP: ${response.status}\nImpossible de charger le code source.`;
+            return;
+        }
+        const result = await response.json();
+        if (result.success && result.code) {
+            if (window.editorAPI && window.editorAPI.setValue) {
+                // Quitter le mode fichier IS, repasser en mode contexte
+                // clearDirty() remet currentCodeFile=null et codeFileDirty=false dans code-files.js
+                window.currentCodeFile = null;
+                if (typeof clearDirty === 'function') clearDirty();
+                window.editorAPI.setValue(result.code);
+                currentFileName = name + ' (context)';
+                updateFileName();
+            }
+        } else {
+            output.className = 'error';
+            output.textContent = (result.error || 'Impossible de charger le code source.');
+        }
+    } catch (err) {
+        const output = document.getElementById('output');
+        output.className = 'error';
+        output.textContent = 'Erreur de communication avec le serveur: ' + err.message;
+    }
+}
+// Logique principale de l'éditeur
+
+
+let editor = null;
+const SERVER_URL = 'http://127.0.0.1:3000';
+let currentFileName = 'Sans titre';
+
+// Instances globales du TreeView et du ContextMenu
+let treeView = null;
+let contextMenu = null;
+
+// Initialisation après le chargement de Monaco
+window.addEventListener('load', () => {
+    setTimeout(async () => {
+        if (window.initMonaco) {
+            // Charger les métadonnées depuis l'API avant d'initialiser Monaco
+            if (window.InstantServiceBuiltins && window.InstantServiceBuiltins.loadMetadata) {
+                await window.InstantServiceBuiltins.loadMetadata();
+            }
+            
+            const monaco = window.initMonaco();
+            initEditor(monaco);
+            initTreeView(); // Initialiser le TreeView
+            startContextPolling();
+            startMetadataPolling(); // Rafraîchir les métadonnées périodiquement
+        }
+    }, 500);
+});
+
+// Initialiser le TreeView et le ContextMenu
+function initTreeView() {
+    const container = document.getElementById('context-tree');
+    if (!container) return;
+    
+    contextMenu = new window.ContextMenu();
+    treeView = new window.TreeView(container, contextMenu);
+    
+    // Charger les fichiers IS
+    loadCodeFilesList();
+}
+
+// Exposer les fonctions globalement pour le TreeView et le ContextMenu
+window.loadSourceCode = loadSourceCode;
+window.openCodeFile = openCodeFile;
+window.createCodeFile = createCodeFile;
+window.refreshContextSnapshot = refreshContextSnapshot;
+window.refreshTreeView = refreshTreeView;
+
+function initEditor(monaco) {
+    editor = monaco.editor.create(document.getElementById('editor'), {
+        value: '',
+        language: 'instantservice',
+        theme: 'instantservice-dark',
+        automaticLayout: true,
+        matchBrackets: 'always',
+        bracketPairColorization: {
+            enabled: true
+        },
+        autoClosingBrackets: 'always',
+        autoClosingQuotes: 'always',
+    });
+
+    // Dirty bit : marquer les modifications non sauvegardées
+    // window._suppressDirty = true pendant les setValue programmatiques
+    editor.onDidChangeModelContent(() => {
+        if (!window._suppressDirty && typeof markDirty === 'function') markDirty();
+    });
+    // Bouton Enregistrer fichier
+    document.getElementById('save-file-btn').addEventListener('click', async () => {
+        // Si un fichier IS de project/code/ est ouvert, sauvegarde via l'API
+        if (window.currentCodeFile) {
+            const ok = await saveCurrentCodeFile();
+            if (!ok) alert('Échec de la sauvegarde du fichier IS.');
+        } else {
+            saveFile();
+        }
+    });
+
+
+    // Bouton Exécuter
+    document.getElementById('run-btn').addEventListener('click', runCode);
+
+    // Bouton Relancer (réinitialisation contexte + rechargement fichiers IS)
+    document.getElementById('restart-btn').addEventListener('click', restartContext);
+
+    // Bouton Effacer sortie
+    document.getElementById('clear-output-btn').addEventListener('click', () => {
+        const output = document.getElementById('output');
+        output.textContent = '';
+        output.className = '';
+    });
+}
+
+function updateFileName() {
+    document.getElementById('current-file').textContent = currentFileName;
+}
+
+function saveFile() {
+    const code = editor.getValue();
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentFileName.endsWith('.is') || currentFileName.endsWith('.instantservice')
+        ? currentFileName
+        : currentFileName + '.is';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+async function restartContext() {
+    const output = document.getElementById('output');
+    const restartBtn = document.getElementById('restart-btn');
+
+    restartBtn.disabled = true;
+    restartBtn.textContent = '⏳ Relancement...';
+    output.textContent = 'Relancement du contexte en cours...\n';
+    output.className = '';
+
+    try {
+        const response = await fetch(`${SERVER_URL}/api/context/restart`, { method: 'POST' });
+        if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+        const result = await response.json();
+
+        if (result.success) {
+            output.className = result.errors.length > 0 ? 'warning' : 'success';
+            output.textContent = `=== ${result.message} ===\n`;
+            if (result.errors.length > 0) {
+                output.textContent += '\nErreurs rencontrées :\n';
+                result.errors.forEach(e => { output.textContent += `  • ${e}\n`; });
+            }
+        } else {
+            output.className = 'error';
+            output.textContent = `Échec du relancement :\n${result.errors.join('\n')}`;
+        }
+    } catch (err) {
+        output.className = 'error';
+        output.textContent = `Erreur de communication : ${err.message}`;
+    } finally {
+        restartBtn.disabled = false;
+        restartBtn.textContent = 'Relancer';
+    }
+}
+
+async function previewCode() {
+    const allowRedefinitions = document.getElementById('allow-redefinitions').checked;
+
+    // Désactiver le bouton pendant l'exécution
+    previewBtn.disabled = true;
+    previewBtn.textContent = '⏳ Exécution...';
+
+    output.textContent = 'Exécution en cours...\n';
+    output.className = '';
+
+    try {
+        // Appel à la route /preview
+        const response = await fetch(`${SERVER_URL}/api/preview`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ code, allow_redefinitions: allowRedefinitions })
+        });
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP: ${response.status}`);
+        }
+        const result = await response.json();
+        output.className = '';
+        output.textContent = 'Analyse des redéfinitions potentielles...\n';
+        output.textContent += `[Autoriser les redéfinitions : ${allowRedefinitions ? 'OUI' : 'NON'}]\n\n`;
+        if (result.redefinitions) {
+            if (result.redefinitions.functions.length > 0) {
+                output.textContent += `Fonctions redéfinies: `;
+                output.textContent += result.redefinitions.functions
+                    .map(item => item.exists ? `${item.name} (redéfinie)` : item.name)
+                    .join(', ') + '\n';
+            }
+            if (result.redefinitions.templates.length > 0) {
+                output.textContent += `Templates redéfinis: `;
+                output.textContent += result.redefinitions.templates
+                    .map(item => item.exists ? `${item.name} (redéfini)` : item.name)
+                    .join(', ') + '\n';
+            }
+            if (result.redefinitions.global_sections.length > 0) {
+                output.textContent += `Sections globales redéfinies: `;
+                output.textContent += result.redefinitions.global_sections
+                    .map(item => item.exists ? `${item.name} (redéfinie)` : item.name)
+                    .join(', ') + '\n';
+            }
+            if (
+                result.redefinitions.functions.length === 0 &&
+                result.redefinitions.templates.length === 0 &&
+                result.redefinitions.global_sections.length === 0
+            ) {
+                output.textContent += 'Aucune redéfinition détectée.';
+            }
+        } else {
+            output.textContent += 'Aucune redéfinition détectée.';
+        }
+    } catch (error) {
+        output.className = 'error';
+        output.textContent = `Erreur de communication avec le serveur:\n${error.message}\n\n`;
+        output.textContent += `Assurez-vous que le serveur est démarré`;
+    } finally {
+        previewBtn.disabled = false;
+        previewBtn.textContent = '👁 Prévisualiser';
+    }
+}
+
+async function runCode() {
+    // Protéger contre les modifications non sauvegardées d'un fichier IS
+    if (typeof guardDirty === 'function' && !guardDirty('Exécuter le code (hot reload du contexte)')) return;
+
+    const code = editor.getValue();
+    const output = document.getElementById('output');
+    const runBtn = document.getElementById('run-btn');
+    const allowRedefinitions = document.getElementById('allow-redefinitions').checked;
+
+    // Désactiver le bouton pendant l'exécution
+    runBtn.disabled = true;
+    runBtn.textContent = '⏳ Exécution...';
+
+    output.textContent = 'Exécution en cours...\n';
+    output.className = '';
+
+    try {
+        // Exécution via l'API REST
+        const result = await executeCode(code, allowRedefinitions);
+        
+        if (result.success) {
+            output.className = 'success';
+            output.textContent = `=== Exécution réussie ===\n\n`;
+            
+            if (result.output) {
+                output.textContent += result.output;
+            } else {
+                output.textContent += '(Aucune sortie)\n';
+            }
+            
+            if (result.execution_time_ms) {
+                output.textContent += `\n\n=== Statistiques ===\n`;
+                output.textContent += `Temps d'exécution: ${result.execution_time_ms.toFixed(2)} ms\n`;
+            }
+        } else {
+            output.className = 'error';
+            output.textContent = `=== Erreur d'exécution ===\n\n`;
+            
+            if (result.output) {
+                output.textContent += `Sortie:\n${result.output}\n\n`;
+            }
+            
+            if (result.error) {
+                output.textContent += `Erreur:\n${result.error}`;
+            }
+        }
+
+    } catch (error) {
+        output.className = 'error';
+        output.textContent = `Erreur de communication avec le serveur:\n${error.message}\n\n`;
+        output.textContent += `Assurez-vous que le serveur est démarré (cargo run)`;
+    } finally {
+        runBtn.disabled = false;
+        runBtn.textContent = '▶ Exécuter';
+    }
+}
+
+// Fonction pour appeler l'API REST
+async function executeCode(code, resetContext = true) {
+    const response = await fetch(`${SERVER_URL}/api/execute`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+            code: code,
+            allow_redefinitions: resetContext // ici resetContext devient allowRedefinitions
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error(`Erreur HTTP: ${response.status}`);
+    }
+
+    return await response.json();
+}
+
+// Export pour utilisation externe
+window.editorAPI = {
+    getValue: () => editor ? editor.getValue() : '',
+    setValue: (value) => { if (editor) { window._suppressDirty = true; editor.setValue(value); window._suppressDirty = false; } },
+    getEditor: () => editor
+};

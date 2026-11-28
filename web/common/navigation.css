@@ -1,0 +1,102 @@
+/* 
+ * Barre de navigation commune pour tous les modules InstantService
+ * À inclure dans chaque page HTML
+ */
+
+.instant-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    height: 60px;
+}
+
+.instant-nav-container {
+    max-width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.instant-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 18px;
+    transition: opacity 0.2s;
+}
+
+.instant-nav-brand:hover {
+    opacity: 0.9;
+}
+
+.instant-nav-brand-icon {
+    font-size: 24px;
+}
+
+.instant-nav-menu {
+    display: flex;
+    gap: 5px;
+    list-style: none;
+}
+
+.instant-nav-item {
+    position: relative;
+}
+
+.instant-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.instant-nav-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.instant-nav-link.active {
+    background: rgba(255, 255, 255, 0.3);
+    font-weight: 600;
+}
+
+.instant-nav-icon {
+    font-size: 18px;
+}
+
+/* Les modules gèrent eux-mêmes leur padding-top */
+
+/* Responsive */
+@media (max-width: 768px) {
+    .instant-nav-menu {
+        gap: 2px;
+    }
+    
+    .instant-nav-link {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .instant-nav-link span:not(.instant-nav-icon) {
+        display: none;
+    }
+    
+    .instant-nav-brand {
+        font-size: 16px;
+    }
+}

@@ -1,0 +1,6 @@
+Avant validite: 0
+Date recurrente: 2
+Derniere semaine: 2
+Restitution: 1
+Fin incluse: 1
+Apres validite: 0

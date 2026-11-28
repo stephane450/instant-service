@@ -1,0 +1,29 @@
+// Golden test: fonctions typées (paramètres/retour), y compris récursion
+
+function calculer_moyenne(a: int, b: int, c: int): float {
+    return (a + b + c) / 3;
+}
+
+function construire_message(nom: string, age: int): string {
+    return nom + " a " + str(age) + " ans";
+}
+
+function est_pair(n: int): bool {
+    return (n / 2 * 2) == n;
+}
+
+function factorielle(n: int): int {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorielle(n - 1);
+}
+
+function main() {
+    println("\n=== Test Fonctions Typées ===");
+    println("Moyenne(10, 20, 30): " + str(calculer_moyenne(10, 20, 30)));
+    println("Message: " + construire_message("Alice", 30));
+    println("est_pair(4): " + str(est_pair(4)));
+    println("est_pair(7): " + str(est_pair(7)));
+    println("factorielle(5): " + str(factorielle(5)));
+}

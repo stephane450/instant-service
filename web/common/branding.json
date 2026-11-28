@@ -1,0 +1,13 @@
+{
+  "appName": "InstantService",
+  "brandIcon": "IS",
+  "logoImageUrl": "",
+  "primaryColor": "#667eea",
+  "primaryColorDark": "#5568d3",
+  "secondaryColor": "#764ba2",
+  "faviconUrl": "",
+  "pageTitle": "{{appName}} - Plateforme d'automatisation et de supervision",
+  "tagline": "Langage, runtime et interfaces unifiés pour applications d'automatisation",
+  "footerText": "© 2025 Stephane Berruer - {{appName}}",
+  "hideTopbar": false
+}

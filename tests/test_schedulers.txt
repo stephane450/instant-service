@@ -1,0 +1,27 @@
+global system {
+    climatisation : StateScheduler {description : "Système de climatisation"};
+    chauffage: StateScheduler {description : "Système de chauffage"};
+    eclairage: StateScheduler {description : "Programmation horaire éclairage"};
+    frenchHolidays : Holidays;
+}
+
+
+function main() {
+   
+    // Ajouter des jours feries francais
+    frenchHolidays.add_date("2025-01-01");  // Nouvel An
+    frenchHolidays.add_date("2025-04-21");  // Lundi de Paques
+    frenchHolidays.add_date("2025-05-01");  // Fete du travail
+    frenchHolidays.add_date("2025-05-08");  // 8 mai
+    frenchHolidays.add_date("2025-05-29");  // Ascension
+    frenchHolidays.add_date("2025-06-09");  // Lundi de Pentecote
+    frenchHolidays.add_date("2025-07-14");  // Fete nationale
+    frenchHolidays.add_date("2025-08-15");  // Assomption
+    frenchHolidays.add_date("2025-11-01");  // Toussaint
+    frenchHolidays.add_date("2025-11-11");  // Armistice
+    frenchHolidays.add_date("2025-12-25");  // Noel
+    
+    
+    println("Nombre de jours feries: " + str(frenchHolidays.len()));
+
+}

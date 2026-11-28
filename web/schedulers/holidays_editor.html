@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <base href="/schedulers/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="holidays.title">Éditeur de jours fériés</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="holidays_editor.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/schedulers/i18n.js"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+    <script src="branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script src="/common/topbar.js"></script>
+    <div class="container">
+        <div class="header">
+            <h1><img src="icons/calendar.svg" alt=""> <span id="brandHolidaysTitle">Éditeur de Jours Fériés</span></h1>
+            <p data-i18n="holidays.subtitle">Cliquez sur les jours pour les marquer/démarquer comme jours fériés</p>
+        </div>
+
+        <div class="toolbar">
+            <a href="index.html" class="btn btn-primary" style="margin-right:8px;" aria-label="Retour" title="Retour" data-i18n-title="holidays.back" data-i18n-aria-label="holidays.back">
+                <img src="icons/back.svg" alt="Retour" data-i18n-alt="holidays.back" style="width:20px;height:20px;filter:brightness(0) invert(1);">
+            </a>
+            <select id="schedulerSelect" class="scheduler-select">
+                <option value="" data-i18n="holidays.scheduler.loading">Chargement des schedulers...</option>
+            </select>
+            <div id="entryForm" style="display:flex;gap:10px;align-items:center;">
+                <select id="entryType" style="padding:8px;border-radius:6px;border:1px solid #ccc;">
+                    <option value="fixedDate" data-i18n="holidays.entry.fixed">Date fixe</option>
+                    <option value="annual" data-i18n="holidays.entry.annual">Annuel (jour/mois)</option>
+                    <option value="weekly" data-i18n="holidays.entry.weekly">Hebdomadaire (jour de semaine)</option>
+                    <option value="nthWeekday" data-i18n="holidays.entry.nthWeekday">Nième jour-semaine du mois</option>
+                </select>
+                <input id="entryDate" type="date" style="padding:8px;border-radius:6px;border:1px solid #ccc;" />
+                <select id="entryMonth" style="width:140px;padding:8px;border-radius:6px;border:1px solid #ccc;display:none;">
+                    <option value="0" data-i18n="holidays.month.choose">-- Mois --</option>
+                    <option value="1" data-i18n="holidays.month.january">Janvier</option>
+                    <option value="2" data-i18n="holidays.month.february">Février</option>
+                    <option value="3" data-i18n="holidays.month.march">Mars</option>
+                    <option value="4" data-i18n="holidays.month.april">Avril</option>
+                    <option value="5" data-i18n="holidays.month.may">Mai</option>
+                    <option value="6" data-i18n="holidays.month.june">Juin</option>
+                    <option value="7" data-i18n="holidays.month.july">Juillet</option>
+                    <option value="8" data-i18n="holidays.month.august">Août</option>
+                    <option value="9" data-i18n="holidays.month.september">Septembre</option>
+                    <option value="10" data-i18n="holidays.month.october">Octobre</option>
+                    <option value="11" data-i18n="holidays.month.november">Novembre</option>
+                    <option value="12" data-i18n="holidays.month.december">Décembre</option>
+                </select>
+                <input id="entryDay" type="number" min="1" max="31" placeholder="Jour" data-i18n-placeholder="holidays.entry.day" style="width:80px;padding:8px;border-radius:6px;border:1px solid #ccc;display:none;" />
+                <select id="entryWeekday" style="padding:8px;border-radius:6px;border:1px solid #ccc;display:none;">
+                    <option value="0" data-i18n="scheduler.day.monday">Lundi</option>
+                    <option value="1" data-i18n="scheduler.day.tuesday">Mardi</option>
+                    <option value="2" data-i18n="scheduler.day.wednesday">Mercredi</option>
+                    <option value="3" data-i18n="scheduler.day.thursday">Jeudi</option>
+                    <option value="4" data-i18n="scheduler.day.friday">Vendredi</option>
+                    <option value="5" data-i18n="scheduler.day.saturday">Samedi</option>
+                    <option value="6" data-i18n="scheduler.day.sunday">Dimanche</option>
+                </select>
+                <input id="entryNth" type="number" min="-1" max="5" placeholder="N (1..5,-1=dernier)" data-i18n-placeholder="holidays.entry.nthPlaceholder" style="width:140px;padding:8px;border-radius:6px;border:1px solid #ccc;display:none;" />
+                <button id="addEntryBtn" class="btn btn-success" onclick="addEntryFromForm()" data-i18n="holidays.entry.add">Ajouter</button>
+            </div>
+            <button class="btn btn-primary" onclick="loadHolidays()"><img src="icons/refresh.svg" alt=""> <span data-i18n="holidays.action.reload">Recharger</span></button>
+            <button id="saveHolidaysBtn" class="btn btn-success" onclick="saveHolidays()"><img src="icons/save.svg" alt=""> <span data-i18n="holidays.action.save">Sauvegarder</span></button>
+        </div>
+
+        <div class="content">
+            <div id="errorMessage"></div>
+            <div id="infoMessage"></div>
+            
+            <div class="year-selector">
+                <div class="year-controls">
+                    <button onclick="changeYear(-1)">◀</button>
+                    <span class="year-display" id="currentYear">2025</span>
+                    <button onclick="changeYear(1)">▶</button>
+                </div>
+            </div>
+
+            <div id="calendar" class="calendar-grid">
+                <div class="loading" data-i18n="holidays.calendar.selectScheduler">Sélectionnez un scheduler pour commencer...</div>
+            </div>
+
+            <div class="stats">
+                <h3 data-i18n="holidays.stats.total">Total des jours fériés</h3>
+                <div class="stats-value" id="holidayCount">0</div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-box holiday"></div>
+                        <span data-i18n="holidays.legend.holiday">Jour férié</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box today"></div>
+                        <span data-i18n="holidays.legend.today">Aujourd'hui</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-box weekend"></div>
+                        <span data-i18n="holidays.legend.weekend">Week-end</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="holidays_editor.js"></script>
+</body>
+</html>

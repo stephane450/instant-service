@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Camembert</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-un-camembert"
+id="toc-configurer-un-camembert">Configurer un camembert</a>
+<ul>
+<li><a href="#choisir-les-réglages"
+id="toc-choisir-les-réglages">Choisir les réglages</a></li>
+<li><a href="#choisir-la-période-et-le-périmètre"
+id="toc-choisir-la-période-et-le-périmètre">Choisir la période et le
+périmètre</a>
+<ul>
+<li><a href="#que-signifie-le-regroupement-"
+id="toc-que-signifie-le-regroupement-">Que signifie le regroupement
+?</a></li>
+</ul></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-un-camembert">Configurer un camembert</h1>
+<p>Le camembert affiche la part de chaque catégorie dans une
+consommation totale. Il utilise des compteurs, sans comparaison avec une
+autre période.</p>
+<h2 id="choisir-les-réglages">Choisir les réglages</h2>
+<ol type="1">
+<li>Saisir le <strong>nom</strong> du graphique.</li>
+<li>Choisir un regroupement par <strong>compteur</strong>,
+<strong>localisation</strong> ou <strong>usage</strong>.</li>
+<li>Pour les localisations, choisir la <strong>profondeur</strong> de
+regroupement.</li>
+<li>Choisir les <strong>décimales</strong>, entre 0 et 4.</li>
+<li>Activer la <strong>légende</strong> pour reconnaître les
+catégories.</li>
+<li>Choisir l’affichage des <strong>pourcentages</strong> : aucun,
+légende, graphique ou les deux.</li>
+</ol>
+<p>Les pourcentages portent sur les valeurs représentées. Les étiquettes
+trop petites ou susceptibles de se chevaucher peuvent être masquées ;
+consulter la légende ou les infobulles pour retrouver ces valeurs.</p>
+<h2 id="choisir-la-période-et-le-périmètre">Choisir la période et le
+périmètre</h2>
+<h3 id="que-signifie-le-regroupement-">Que signifie le regroupement
+?</h3>
+<p>Une part représente la consommation sur <strong>toute la période
+sélectionnée</strong>, selon la catégorie choisie. Par
+<strong>compteur</strong>, chaque compteur retenu donne une part. Par
+<strong>localisation</strong>, les consommations des compteurs du même
+lieu sont additionnées. Par <strong>usage</strong>, celles des compteurs
+de l’usage retenu sont additionnées. Ce regroupement ne calcule pas une
+moyenne et n’additionne pas les index bruts.</p>
+<p>Exemple : deux compteurs indépendants de 10 et 30 kWh donnent deux
+parts par compteur. S’ils sont dans le même bâtiment A, ils donnent une
+part de 40 kWh par bâtiment. Avec un bâtiment B à 60 kWh, A représente
+40 % et B 60 % du total affiché. Ces pourcentages ne sont pas des
+objectifs ni des évolutions entre périodes.</p>
+<p><strong>Profondeur</strong> : les niveaux partent de la racine, avec
+0 pour la racine, 1 pour ses enfants et 2 pour le niveau suivant. Dans «
+Site → Bâtiment → Étage », choisir 1 pour les bâtiments. Filtrer sur un
+lieu ne change pas cette numérotation. Une branche plus courte reste à
+son dernier lieu disponible.</p>
+<p>Pour un regroupement par usage, un compteur ne doit conserver qu’un
+usage après filtrage. Sinon le calcul est refusé : filtrer sur un usage,
+sans supposer de répartition automatique. Les sélections explicites
+parent et enfant sont refusées pour éviter le double comptage ; sans
+sélection explicite, un ancêtre retenu écarte ses descendants du total.
+Les unités des consommations doivent être compatibles.</p>
+<p>Garder <strong>Hériter</strong> pour suivre les réglages du
+dashboard. Un réglage personnalisé remplace son équivalent global.
+Éviter de sélectionner à la fois un compteur général et ses
+sous-compteurs lorsqu’ils représentent la même consommation.</p>
+<p>Exemple : répartition de la consommation électrique entre bâtiments
+ce mois-ci.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<p>Cliquer sur <strong>Aperçu</strong> et vérifier les catégories, les
+unités et les avertissements. <strong>Appliquer</strong> modifie le
+widget en cours. <strong>Enregistrer</strong> le dashboard conserve ce
+changement. <strong>Annuler</strong> abandonne la saisie du
+dialogue.</p>
+</body>
+</html>

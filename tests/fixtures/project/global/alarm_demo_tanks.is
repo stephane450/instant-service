@@ -1,0 +1,33 @@
+global alarm_demo_tanks {
+    tank_01: AlarmDemoTank {
+    };
+    tank_02: AlarmDemoTank {
+        level: 5
+    };
+    tank_03: AlarmDemoTank {
+        level: 15
+    };
+    tank_04: AlarmDemoTank {
+        level: 98
+    };
+    tank_05: AlarmDemoTank {
+        temperature: 75
+    };
+    tank_06: AlarmDemoTank {
+        temperature: 5
+    };
+    tank_07: AlarmDemoTank {
+        leak: true
+    };
+    tank_08: AlarmDemoTank {
+        sensor_ok: false
+    };
+    tank_09: AlarmDemoTank {
+        level: 99,
+        leak: true
+    };
+    tank_10: AlarmDemoTank {
+        level: 8,
+        sensor_ok: false
+    };
+}

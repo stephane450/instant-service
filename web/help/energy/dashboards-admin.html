@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Administration des dashboards</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#partager-et-gérer-ses-dashboards-energy"
+id="toc-partager-et-gérer-ses-dashboards-energy">Partager et gérer ses
+dashboards Energy</a>
+<ul>
+<li><a href="#enregistrer-une-vue"
+id="toc-enregistrer-une-vue">Enregistrer une vue</a></li>
+<li><a href="#publier-pour-la-vue-occupant"
+id="toc-publier-pour-la-vue-occupant">Publier pour la vue
+occupant</a></li>
+<li><a href="#gérer-la-liste-de-ses-vues"
+id="toc-gérer-la-liste-de-ses-vues">Gérer la liste de ses vues</a></li>
+<li><a href="#comprendre-les-droits"
+id="toc-comprendre-les-droits">Comprendre les droits</a></li>
+<li><a href="#résoudre-les-difficultés-courantes"
+id="toc-résoudre-les-difficultés-courantes">Résoudre les difficultés
+courantes</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="partager-et-gérer-ses-dashboards-energy">Partager et gérer ses
+dashboards Energy</h1>
+<p>Ce guide explique l’enregistrement, la publication et la gestion de
+vos vues.</p>
+<h2 id="enregistrer-une-vue">Enregistrer une vue</h2>
+<p>Les modifications restent dans le dashboard en cours tant que vous
+n’avez pas cliqué sur <strong>Enregistrer</strong>. Appliquer un widget
+ne suffit pas à enregistrer la vue. Vérifier le message de confirmation
+avant de quitter la page.</p>
+<p>Si une autre fenêtre a enregistré la même vue entre-temps, une erreur
+de conflit peut apparaître. Conserver vos choix utiles avant de
+recharger la version à jour. Vérifier quelle version vous souhaitez
+garder avant de recommencer.</p>
+<h2 id="publier-pour-la-vue-occupant">Publier pour la vue occupant</h2>
+<p>Activer la publication puis <strong>Enregistrer</strong> le
+dashboard. La vue occupant affiche la dernière version enregistrée, pas
+les changements en cours dans l’éditeur. Les utilisateurs doivent
+disposer des autorisations de consultation adaptées.</p>
+<p>Pour retirer une vue de la consultation occupant, désactiver sa
+publication puis enregistrer. Cela ne supprime ni le dashboard personnel
+ni les mesures.</p>
+<h2 id="gérer-la-liste-de-ses-vues">Gérer la liste de ses vues</h2>
+<p>Dans <strong>Mes dashboards</strong>, rechercher une vue par nom ou
+description. Les actions permettent de l’ouvrir, la renommer, la
+dupliquer ou la supprimer.</p>
+<p>Dupliquer crée une autre vue que vous pouvez adapter. Supprimer
+demande une confirmation et retire la vue, sans supprimer les relevés
+des compteurs.</p>
+<h2 id="comprendre-les-droits">Comprendre les droits</h2>
+<p>Les actions proposées dépendent de votre compte. Si vous pouvez
+consulter une vue sans pouvoir la modifier ou la publier, demander les
+droits nécessaires à votre administrateur. Ne pas confondre consultation
+occupant et édition.</p>
+<h2 id="résoudre-les-difficultés-courantes">Résoudre les difficultés
+courantes</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Vérification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vue absente chez l’occupant</td>
+<td>Publication activée et enregistrée ; droits du compte occupant.</td>
+</tr>
+<tr>
+<td>Modification absente après réouverture</td>
+<td>Confirmation d’enregistrement reçue après application des
+widgets.</td>
+</tr>
+<tr>
+<td>Enregistrement refusé</td>
+<td>Lire le message ; vérifier les champs et un éventuel conflit avec
+une autre fenêtre.</td>
+</tr>
+<tr>
+<td>Widget vide</td>
+<td>Période, filtres, sources disponibles et avertissements de
+l’aperçu.</td>
+</tr>
+<tr>
+<td>Vue visible mais non modifiable</td>
+<td>Propriétaire de la vue et autorisations du compte.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

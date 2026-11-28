@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Graphique en anneau</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-un-graphique-en-anneau"
+id="toc-configurer-un-graphique-en-anneau">Configurer un graphique en
+anneau</a>
+<ul>
+<li><a href="#renseigner-les-champs"
+id="toc-renseigner-les-champs">Renseigner les champs</a></li>
+<li><a href="#choisir-les-filtres" id="toc-choisir-les-filtres">Choisir
+les filtres</a>
+<ul>
+<li><a href="#comprendre-le-regroupement-et-les-parts"
+id="toc-comprendre-le-regroupement-et-les-parts">Comprendre le
+regroupement et les parts</a></li>
+</ul></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-un-graphique-en-anneau">Configurer un graphique en
+anneau</h1>
+<p>L’anneau représente la répartition d’une consommation sur la période
+choisie. Il utilise des compteurs et ne compare pas deux périodes.</p>
+<h2 id="renseigner-les-champs">Renseigner les champs</h2>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Utilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Décrire la répartition, par exemple « Électricité par bâtiment
+».</td>
+</tr>
+<tr>
+<td>Regroupement</td>
+<td>Compteur, localisation ou usage.</td>
+</tr>
+<tr>
+<td>Profondeur</td>
+<td>Niveau de localisation, si ce regroupement est choisi.</td>
+</tr>
+<tr>
+<td>Décimales</td>
+<td>Précision des valeurs, de 0 à 4.</td>
+</tr>
+<tr>
+<td>Légende</td>
+<td>Afficher les noms des parts.</td>
+</tr>
+<tr>
+<td>Pourcentages</td>
+<td>Aucun, légende, graphique ou les deux.</td>
+</tr>
+</tbody>
+</table>
+<p>Les petites parts peuvent ne pas porter de pourcentage sur le
+graphique pour éviter les chevauchements. Utiliser alors la légende ou
+les infobulles.</p>
+<h2 id="choisir-les-filtres">Choisir les filtres</h2>
+<h3 id="comprendre-le-regroupement-et-les-parts">Comprendre le
+regroupement et les parts</h3>
+<p>Chaque part est un <strong>total de consommation sur toute la période
+sélectionnée</strong> :</p>
+<ul>
+<li><strong>Compteur</strong> : une part par compteur retenu.</li>
+<li><strong>Localisation</strong> : une part par lieu au niveau choisi,
+additionnant ses compteurs.</li>
+<li><strong>Usage</strong> : une part par usage retenu, additionnant les
+compteurs correspondants.</li>
+</ul>
+<p>Il ne s’agit ni d’une moyenne ni de l’addition des index bruts. Deux
+compteurs indépendants de 10 et 30 kWh dans le bâtiment A forment un
+groupe de 40 kWh. Si le bâtiment B représente aussi 40 kWh, les deux
+bâtiments occupent chacun 50 % du total représenté. Le pourcentage porte
+sur les parts mesurées affichées, pas sur un objectif ni sur une
+durée.</p>
+<p><strong>Profondeur</strong> : 0 = racine ; 1 = ses enfants ; 2 =
+niveau suivant. Pour « Site → Bâtiment → Étage », choisir 1 pour les
+bâtiments. Le filtre de lieu ne remet pas ce compteur de niveaux à zéro.
+Une branche plus courte garde son dernier lieu.</p>
+<p>Un regroupement par usage est refusé si un compteur appartient encore
+à plusieurs usages après filtrage. Choisir un usage pour lever
+l’ambiguïté ; aucun partage automatique n’est fait. Une sélection
+explicite parent et enfant est également refusée ; sans sélection
+explicite, les descendants couverts par un ancêtre retenu sont écartés
+des totaux. Des unités incompatibles empêchent l’agrégation.</p>
+<p><strong>Hériter</strong> reprend le périmètre et la période du
+dashboard. Une exception locale remplace le réglage correspondant.
+Vérifier que les compteurs comparés utilisent des unités compatibles et
+ne mélangent pas un total avec ses sous-compteurs.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<p>Demander un <strong>Aperçu</strong> pour contrôler les parts et les
+avertissements. Une donnée manquante ne doit pas être interprétée comme
+une consommation nulle. Cliquer sur <strong>Appliquer</strong>, puis
+<strong>Enregistrer</strong> le dashboard. <strong>Annuler</strong>
+abandonne les changements du dialogue.</p>
+</body>
+</html>

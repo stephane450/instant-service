@@ -1,0 +1,11 @@
+// Test minimal des Holidays
+
+global holiday_system {
+    frenchHolidays: Holidays;
+}
+
+function main() {
+    println("Test demarrage");
+    frenchHolidays.add_date("2025-12-25");
+    println("Holidays len: " + str(frenchHolidays.len()));
+}

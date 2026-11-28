@@ -1,0 +1,32 @@
+
+=== Test Alarmes ===
+Point(10, 20)
+Hors du plan: false
+Après x = -5
+Hors du plan: true
+Après x = 5
+Hors du plan: false
+
+Point3D(1, 2, -3)
+Hors de l'espace: true
+Hors du plan (hérité): false
+Après x = -1 et z = 3
+Hors de l'espace: true
+Hors du plan (hérité): true
+Zone invalide : true
+Point hors du plan : true
+Zone invalide après correction : false
+Alias partagé : truetruefalse
+Référence remplacée : falsetrue
+Alias rétabli : falsefalse
+Au chargement global : falsefalsefalse
+Après écriture qualifiée : truetruefalse
+Après écriture par méthode : falsefalsetrue
+Alarme redéfinie après x : falsetrue
+Alarme redéfinie après y : truetrue
+Position / normal / Dans le plan / high
+Horodatage stable : true
+active / Sortie du plan
+Activation horodatée : true
+normal / Dans le plan
+Retour horodaté : true

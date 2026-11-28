@@ -1,0 +1,77 @@
+/* Styles du rendu générique de formulaire JSON Schema (web/common/schema-form.js) */
+
+.schema-form-field {
+    margin-bottom: 10px;
+}
+
+.schema-form-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 0.9em;
+}
+
+.schema-form-field input[type="text"],
+.schema-form-field input[type="password"],
+.schema-form-field input[type="number"],
+.schema-form-field select {
+    width: 100%;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--border, #ccc);
+    border-radius: 4px;
+    background: var(--bg-input, #fff);
+    color: var(--text-primary, inherit);
+}
+
+.schema-form-description {
+    font-size: 0.8em;
+    opacity: 0.7;
+    margin-top: 2px;
+}
+
+.schema-form-object {
+    border: 1px solid var(--border, #ddd);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+.schema-form-object legend {
+    font-weight: 700;
+    padding: 0 6px;
+}
+
+.schema-form-array-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.schema-form-array-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 1px dashed var(--border-light, #ccc);
+    border-radius: 4px;
+    padding: 8px;
+    margin-bottom: 8px;
+}
+
+.schema-form-array-row > .schema-form-object,
+.schema-form-array-row > .schema-form-field {
+    flex: 1;
+}
+
+.schema-form-array-remove {
+    white-space: nowrap;
+}
+
+.schema-form-tuple-row {
+    display: flex;
+    gap: 10px;
+}
+
+.schema-form-tuple-row .schema-form-field {
+    flex: 1;
+    min-width: 0;
+}

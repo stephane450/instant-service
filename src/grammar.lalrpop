@@ -1,0 +1,405 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+use crate::lexer::Token;
+use crate::historian::types::{Historization, RecordingMode, Deadband};
+use crate::ast::{Expr, Statement, TemplateDef, TemplateField, TemplateAlarm, FunctionDef, FieldType, FieldMetadata, GlobalSection, VersionMeta};
+
+grammar;
+
+pub Program: Vec<Statement> = {
+    <decls:Declaration*> => decls,
+};
+
+// Annotation créée par une action explicite de commit (jamais par un hot reload ordinaire) ;
+// réécrite uniquement par ce commit (voir docs/internals/versioning.md)
+VersionAnnotation: VersionMeta = {
+    "@version" "(" <v:Int> "," <d:Str> <c:("," <Str>)?> ")" => VersionMeta { version: v as u64, timestamp: d, comment: c },
+};
+
+pub Declaration: Statement = {
+    <version:VersionAnnotation?> <pos:@L> "template" <name:Ident> "{" <body:TemplateBody> "}" => 
+        Statement::TemplateDef(TemplateDef { name, parent: None, fields: body.0, methods: body.1, alarms: body.2, locked: false, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "template" <name:Ident> "extends" <parent:Ident> "{" <body:TemplateBody> "}" => 
+        Statement::TemplateDef(TemplateDef { name, parent: Some(parent), fields: body.0, methods: body.1, alarms: body.2, locked: false, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "locked" "template" <name:Ident> "{" <body:TemplateBody> "}" => 
+        Statement::TemplateDef(TemplateDef { name, parent: None, fields: body.0, methods: body.1, alarms: body.2, locked: true, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "locked" "template" <name:Ident> "extends" <parent:Ident> "{" <body:TemplateBody> "}" => 
+        Statement::TemplateDef(TemplateDef { name, parent: Some(parent), fields: body.0, methods: body.1, alarms: body.2, locked: true, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "global" <name:Ident> "{" <instances:GlobalInstance+> "}" =>
+        Statement::GlobalSection(GlobalSection { name, instances, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "function" <name:Ident> "(" <params:TypedParamList> ")" <return_type:(":" <FieldType>)?> "{" <body:Statement*> "}" => 
+        Statement::FunctionDef(FunctionDef { name, params, return_type: return_type.unwrap_or(FieldType::Void), body, locked: false, byte_pos: pos, version }),
+    <version:VersionAnnotation?> <pos:@L> "locked" "function" <name:Ident> "(" <params:TypedParamList> ")" <return_type:(":" <FieldType>)?> "{" <body:Statement*> "}" => 
+        Statement::FunctionDef(FunctionDef { name, params, return_type: return_type.unwrap_or(FieldType::Void), body, locked: true, byte_pos: pos, version }),
+};
+
+GlobalInstance: (String, String, Vec<(String, Expr)>) = {
+    <instance_name:Ident> ":" <field_type:FieldType> ";" => {
+        let type_name = match field_type {
+            FieldType::Integer => "int".to_string(),
+            FieldType::Float => "float".to_string(),
+            FieldType::String => "string".to_string(),
+            FieldType::Boolean => "bool".to_string(),
+            FieldType::Void => "void".to_string(),
+            FieldType::List(_) => "list".to_string(),
+            FieldType::Map(_, _) => "map".to_string(),
+            FieldType::Range => "range".to_string(),
+            FieldType::Template(name) => name,
+        };
+        (instance_name, type_name, vec![])
+    },
+    <instance_name:Ident> ":" <field_type:FieldType> "{" <field_inits:FieldInitList> "}" ";" => {
+        let type_name = match field_type {
+            FieldType::Integer => "int".to_string(),
+            FieldType::Float => "float".to_string(),
+            FieldType::String => "string".to_string(),
+            FieldType::Boolean => "bool".to_string(),
+            FieldType::Void => "void".to_string(),
+            FieldType::List(_) => "list".to_string(),
+            FieldType::Map(_, _) => "map".to_string(),
+            FieldType::Range => "range".to_string(),
+            FieldType::Template(name) => name,
+        };
+        (instance_name, type_name, field_inits)
+    },
+};
+
+pub Statement: Statement = {
+    <start:@L> "var" <name:Ident> "=" <expr:Expr> ";" => Statement::Var(name, expr, start),
+    <start:@L> <obj:PostfixExpr> "." <field:Ident> "=" <value:Expr> ";" => Statement::FieldAssign(Box::new(obj), field, value, start),
+    <start:@L> <name:Ident> "=" <expr:Expr> ";" => Statement::Assign(name, expr, start),
+    <start:@L> "return" <expr:Expr> ";" => Statement::Return(expr, start),
+    <start:@L> "if" "(" <cond:Expr> ")" "{" <then_block:Statement*> "}" "else" "{" <else_block:Statement*> "}" => 
+        Statement::If(cond, then_block, else_block, start),
+    <start:@L> "if" "(" <cond:Expr> ")" "{" <then_block:Statement*> "}" => 
+        Statement::If(cond, then_block, vec![], start),
+    <start:@L> "while" "(" <cond:Expr> ")" "{" <body:Statement*> "}" => Statement::While(cond, body, start),
+    <start:@L> "foreach" "(" <var1:Ident> "in" <collection:Expr> ")" "{" <body:Statement*> "}" => 
+        Statement::Foreach(var1, None, collection, body, start),
+    <start:@L> "foreach" "(" <var1:Ident> "," <var2:Ident> "in" <collection:Expr> ")" "{" <body:Statement*> "}" => 
+        Statement::Foreach(var1, Some(var2), collection, body, start),
+    <start:@L> <expr:Expr> ";" => Statement::Expr(expr, start),
+};
+
+TypedParamList: Vec<(String, FieldType)> = {
+    <params:(<TypedParam> ",")*> <last:TypedParam?> => {
+        let mut result = params;
+        if let Some(l) = last {
+            result.push(l);
+        }
+        result
+    },
+};
+
+TypedParam: (String, FieldType) = {
+    <name:Ident> ":" <t:FieldType> => (name, t),
+};
+
+TemplateBody: (Vec<TemplateField>, Vec<FunctionDef>, Vec<TemplateAlarm>) = {
+    <items:TemplateBodyItem*> => {
+        let mut fields = Vec::new();
+        let mut methods = Vec::new();
+        let mut alarms = Vec::new();
+        for (field_opt, method_opt, alarm_opt) in items {
+            if let Some(f) = field_opt {
+                fields.push(f);
+            }
+            if let Some(m) = method_opt {
+                methods.push(m);
+            }
+            if let Some(alarm) = alarm_opt {
+                alarms.push(alarm);
+            }
+        }
+        (fields, methods, alarms)
+    },
+};
+
+TemplateBodyItem: (Option<TemplateField>, Option<FunctionDef>, Option<TemplateAlarm>) = {
+    <field:TemplateFieldDef> ";" => (Some(field), None, None),
+    <pos:@L> "function" <name:Ident> "(" <params:TypedParamList> ")" <return_type:(":" <FieldType>)?> "{" <body:Statement*> "}" => 
+        (None, Some(FunctionDef { name, params, return_type: return_type.unwrap_or(FieldType::Void), body, locked: false, byte_pos: pos, version: None }), None),
+    "alarm" <name:Ident> <properties:AlarmProperties?> "when" <condition:Expr> ";" =>
+        (None, None, Some(TemplateAlarm { name, condition, properties: properties.unwrap_or_default() })),
+};
+
+AlarmProperties: Vec<(String, Expr)> = {
+    "(" <mut entries:(<AlarmProperty> ",")*> <last:AlarmProperty> ")" => {
+        entries.push(last);
+        entries
+    },
+};
+
+AlarmProperty: (String, Expr) = {
+    <name:Ident> ":" <value:Str> => (name, Expr::String(value)),
+    <name:Ident> ":" <value:Int> => (name, Expr::Integer(value)),
+};
+
+TemplateFieldDef: TemplateField = {
+    <pos:@L> "attribute" <p:Published?> <history:Historized?> <name:Ident> ":" <field_type:FieldType> => {
+        let mut meta = FieldMetadata::new();
+        if p.is_some() { meta = meta.with_published(); }
+        meta.historized = history;
+        TemplateField { name, field_type, default_value: None, metadata: meta, byte_pos: pos }
+    },
+    <pos:@L> "attribute" <p:Published?> <history:Historized?> <name:Ident> ":" <field_type:FieldType> "=" <expr:Expr> => {
+        let mut meta = FieldMetadata::new();
+        if p.is_some() { meta = meta.with_published(); }
+        meta.historized = history;
+        TemplateField { name, field_type, default_value: Some(expr), metadata: meta, byte_pos: pos }
+    },
+    <pos:@L> "attribute" <p:Published?> <history:Historized?> <name:Ident> ":" <template:Ident> "{" <fields:FieldInitList> "}" => {
+        let mut meta = FieldMetadata::new();
+        if p.is_some() { meta = meta.with_published(); }
+        meta.historized = history;
+        let default_value = Some(Expr::NewTemplate(template.clone(), fields));
+        TemplateField { name, field_type: FieldType::Template(template), default_value, metadata: meta, byte_pos: pos }
+    },
+};
+
+Published: () = "published" => ();
+
+Historized: Historization = {
+    "historized" => Historization { mode: RecordingMode::OnChange, deadband: None },
+    "historized" "(" <keyword:Ident> "," <threshold:HistoryThreshold> ")" =>? {
+        if keyword != "change" {
+            return Err(lalrpop_util::ParseError::User { error: "Mode attendu : change".into() });
+        }
+        Ok(Historization { mode: RecordingMode::OnChange, deadband: Some(threshold) })
+    },
+    "historized" "(" <keyword:Ident> <interval_ms:HistoryInterval> ")" =>? {
+        if keyword != "every" {
+            return Err(lalrpop_util::ParseError::User { error: "Mode attendu : every".into() });
+        }
+        Ok(Historization { mode: RecordingMode::Periodic { interval_ms }, deadband: None })
+    },
+    "historized" "(" <keyword:Ident> <interval_ms:HistoryInterval> <connector:Ident> <change:Ident> <threshold:HistoryThreshold> ")" =>? {
+        if keyword != "every" || connector != "or" || change != "change" {
+            return Err(lalrpop_util::ParseError::User { error: "Mode attendu : every suivi de or change".into() });
+        }
+        Ok(Historization { mode: RecordingMode::Hybrid { interval_ms }, deadband: Some(threshold) })
+    },
+};
+
+HistoryInterval: u64 = <value:Int> <unit:Ident> =>? {
+    let factor = match unit.as_str() { "s" => 1000, "ms" => 1, _ => 0 };
+    value.checked_mul(factor)
+        .filter(|interval| *interval > 0 && *interval <= i64::MAX / 1000)
+        .map(|interval| interval as u64)
+        .ok_or_else(|| lalrpop_util::ParseError::User { error: "Intervalle positif attendu, en s ou ms".into() })
+};
+
+HistoryThreshold: Deadband = <value:HistoryNumber> <percent:"%"?> =>? {
+    if !value.is_finite() || value < 0.0 {
+        return Err(lalrpop_util::ParseError::User { error: "Le seuil doit etre positif ou nul".into() });
+    }
+    Ok(if percent.is_some() { Deadband::Percent(value) } else { Deadband::Absolute(value) })
+};
+
+HistoryNumber: f64 = {
+    <value:Int> => value as f64,
+    <value:Flt> => value,
+};
+
+FieldType: FieldType = {
+    "int" => FieldType::Integer,
+    "float" => FieldType::Float,
+    "string" => FieldType::String,
+    "bool" => FieldType::Boolean,
+    "void" => FieldType::Void,
+    "list" "<" <elem_type:FieldType> ">" => FieldType::List(Box::new(elem_type)),
+    "map" "<" <key_type:FieldType> "," <value_type:FieldType> ">" => FieldType::Map(Box::new(key_type), Box::new(value_type)),
+    <name:Ident> => FieldType::Template(name), // Type template
+};
+
+pub Expr: Expr = {
+    SpawnJoinExpr,
+};
+
+SpawnJoinExpr: Expr = {
+    "spawn" <e:LogicalOr> => Expr::Spawn(Box::new(e)),
+    "join" <e:LogicalOr> => Expr::Join(Box::new(e)),
+    LogicalOr,
+};
+
+LogicalOr: Expr = {
+    <l:LogicalOr> "||" <r:LogicalAnd> => Expr::Or(Box::new(l), Box::new(r)),
+    LogicalAnd,
+};
+
+LogicalAnd: Expr = {
+    <l:LogicalAnd> "&&" <r:Comparison> => Expr::And(Box::new(l), Box::new(r)),
+    Comparison,
+};
+
+Comparison: Expr = {
+    <l:AddSub> "<" <r:AddSub> => Expr::Less(Box::new(l), Box::new(r)),
+    <l:AddSub> ">" <r:AddSub> => Expr::Greater(Box::new(l), Box::new(r)),
+    <l:AddSub> "<=" <r:AddSub> => Expr::LessEqual(Box::new(l), Box::new(r)),
+    <l:AddSub> ">=" <r:AddSub> => Expr::GreaterEqual(Box::new(l), Box::new(r)),
+    <l:AddSub> "==" <r:AddSub> => Expr::Equal(Box::new(l), Box::new(r)),
+    <l:AddSub> "!=" <r:AddSub> => Expr::NotEqual(Box::new(l), Box::new(r)),
+    AddSub,
+};
+
+AddSub: Expr = {
+    <l:AddSub> "+" <r:Term> => Expr::Add(Box::new(l), Box::new(r)),
+    <l:AddSub> "-" <r:Term> => Expr::Sub(Box::new(l), Box::new(r)),
+    Term,
+};
+
+Term: Expr = {
+    <l:Term> "*" <r:Unary> => Expr::Mul(Box::new(l), Box::new(r)),
+    <l:Term> "/" <r:Unary> => Expr::Div(Box::new(l), Box::new(r)),
+    Unary,
+};
+
+Unary: Expr = {
+    "-" <e:Unary> => Expr::Sub(Box::new(Expr::Integer(0)), Box::new(e)),
+    "+" <e:Unary> => e,
+    "!" <e:Unary> => Expr::Not(Box::new(e)),
+    PostfixExpr,
+};
+
+PostfixExpr: Expr = {
+    <obj:PostfixExpr> "." <method:Ident> "(" <args:ArgList> ")" => Expr::MethodCall(Box::new(obj), method, args),
+    <obj:PostfixExpr> "." <field:Ident> => Expr::FieldAccess(Box::new(obj), field),
+    <obj:PostfixExpr> "[" <index:Expr> "]" => Expr::Index(Box::new(obj), Box::new(index)),
+    Factor,
+};
+
+Factor: Expr = {
+    <n:Int> => Expr::Integer(n),
+    <f:Flt> => Expr::Float(f),
+    <s:Str> => Expr::String(s),
+    "null" => Expr::Null,
+    "true" => Expr::Boolean(true),
+    "false" => Expr::Boolean(false),
+    <id:Ident> => Expr::Identifier(id),
+    <func:Ident> "(" <args:ArgList> ")" => Expr::FunctionCall(func, args),
+    "new" <template:Ident> "{" <fields:FieldInitList> "}" => Expr::NewTemplate(template, fields),
+    "[" <elems:ArgList> "]" => Expr::ListLiteral(elems),
+    "{" <entries:MapEntryList> "}" => Expr::MapLiteral(entries),
+    "(" <e:Expr> ")" => e,
+};
+
+MapEntryList: Vec<(Expr, Expr)> = {
+    <entries:(<MapEntry> ",")*> <last:MapEntry?> => {
+        let mut result = entries;
+        if let Some(l) = last {
+            result.push(l);
+        }
+        result
+    },
+};
+
+MapEntry: (Expr, Expr) = {
+    <key:Expr> ":" <value:Expr> => (key, value),
+};
+
+ArgList: Vec<Expr> = {
+    <args:(<Expr> ",")*> <last:Expr?> => {
+        let mut result = args;
+        if let Some(l) = last {
+            result.push(l);
+        }
+        result
+    },
+};
+
+FieldInitList: Vec<(String, Expr)> = {
+    <fields:(<FieldInit> ",")*> <last:FieldInit?> => {
+        let mut result = fields;
+        if let Some(l) = last {
+            result.push(l);
+        }
+        result
+    },
+};
+
+FieldInit: (String, Expr) = {
+    <name:Ident> ":" <expr:Expr> => (name, expr),
+};
+
+extern {
+    type Location = usize;
+    type Error = String;
+
+    enum Token {
+        "+" => Token::Plus,
+        "-" => Token::Minus,
+        "*" => Token::Star,
+        "/" => Token::Slash,
+        "(" => Token::LParen,
+        ")" => Token::RParen,
+        "[" => Token::LBracket,
+        "]" => Token::RBracket,
+        "=" => Token::Equals,
+        ";" => Token::Semicolon,
+        ":" => Token::Colon,
+        "var" => Token::Var,
+        "if" => Token::If,
+        "else" => Token::Else,
+        "while" => Token::While,
+        "foreach" => Token::Foreach,
+        "in" => Token::In,
+        "{" => Token::LBrace,
+        "}" => Token::RBrace,
+        "end" => Token::End,
+        "<" => Token::Less,
+        ">" => Token::Greater,
+        "<=" => Token::LessEqual,
+        ">=" => Token::GreaterEqual,
+        "==" => Token::EqualEqual,
+        "!=" => Token::NotEqual,
+        "!" => Token::Bang,
+        "&&" => Token::AndAnd,
+        "||" => Token::PipePipe,
+        "template" => Token::Template,
+        "extends" => Token::Extends,
+        "attribute" => Token::Attribute,
+        "published" => Token::Published,
+        "historized" => Token::Historized,
+        "%" => Token::Percent,
+        "alarm" => Token::Alarm,
+        "when" => Token::When,
+        "global" => Token::Global,
+        "new" => Token::New,
+        "function" => Token::Function,
+        "return" => Token::Return,
+        "null" => Token::Null,
+        "true" => Token::True,
+        "false" => Token::False,
+        "spawn" => Token::Spawn,
+        "join" => Token::Join,
+        "locked" => Token::Locked,
+        "@version" => Token::AtVersion,
+        ":" => Token::Colon,
+        "." => Token::Dot,
+        "," => Token::Comma,
+        "int" => Token::TypeInteger,
+        "float" => Token::TypeFloat,
+        "string" => Token::TypeString,
+        "bool" => Token::TypeBoolean,
+        "void" => Token::TypeVoid,
+        "list" => Token::TypeList,
+        "map" => Token::TypeMap,
+        Str => Token::StringLiteral(<String>),
+        Int => Token::Integer(<i64>),
+        Flt => Token::Float(<f64>),
+        Ident => Token::Identifier(<String>),
+    }
+}

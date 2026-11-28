@@ -1,0 +1,8 @@
+=== Drill-down source ===
+Initial nodes: 3
+First node value: 11
+sites||Sites
+atelier|sites|Atelier
+bureaux|sites|Bureaux
+Children of sites: 2
+Nodes after add: 4

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "designer.expressions",
+    "source": "docs/designer/EXPRESSIONS.md",
+    "page": "designer/expressions.html",
+    "title": "Expressions du Designer IHM"
+  },
+  {
+    "id": "energy.readings",
+    "source": "docs/energy/ENERGY_READINGS.md",
+    "page": "energy/readings.html",
+    "title": "Données des compteurs"
+  },
+  {
+    "id": "energy.overview",
+    "source": "docs/energy/README.md",
+    "page": "energy/index.html",
+    "title": "Documentation Energy"
+  },
+  {
+    "id": "energy.meters",
+    "source": "docs/energy/ENERGY_METERS.md",
+    "page": "energy/meters.html",
+    "title": "Compteurs, usages et localisations"
+  },
+  {
+    "id": "energy.tree",
+    "source": "docs/energy/ENERGY_TREE.md",
+    "page": "energy/tree.html",
+    "title": "Arborescence des compteurs"
+  },
+  {
+    "id": "energy.csv",
+    "source": "docs/energy/ENERGY_CSV.md",
+    "page": "energy/csv.html",
+    "title": "Import et export CSV des compteurs"
+  },
+  {
+    "id": "energy.kpi",
+    "source": "docs/energy/KPI.md",
+    "page": "energy/kpi.html",
+    "title": "KPI, périodes et objectifs"
+  },
+  {
+    "id": "energy.alerts",
+    "source": "docs/energy/ENERGY_ALERTS.md",
+    "page": "energy/alerts.html",
+    "title": "Alertes et notifications"
+  },
+  {
+    "id": "energy.dashboards",
+    "source": "docs/energy/ENERGY_DASHBOARDS.md",
+    "page": "energy/dashboards.html",
+    "title": "Créer et consulter les dashboards"
+  },
+  {
+    "id": "energy.dashboards-admin",
+    "source": "docs/energy/ENERGY_DASHBOARDS_ADMIN.md",
+    "page": "energy/dashboards-admin.html",
+    "title": "Administration des dashboards"
+  },
+  {
+    "id": "energy.dialog.kpi",
+    "source": "docs/energy/dialogs/KPI.md",
+    "page": "energy/dialogs/kpi.html",
+    "title": "Créer ou modifier un KPI"
+  },
+  {
+    "id": "energy.dialog.meter",
+    "source": "docs/energy/dialogs/METER.md",
+    "page": "energy/dialogs/meter.html",
+    "title": "Créer ou modifier un compteur"
+  },
+  {
+    "id": "energy.dialog.usage",
+    "source": "docs/energy/dialogs/USAGE.md",
+    "page": "energy/dialogs/usage.html",
+    "title": "Créer ou modifier un usage"
+  },
+  {
+    "id": "energy.dialog.location",
+    "source": "docs/energy/dialogs/LOCATION.md",
+    "page": "energy/dialogs/location.html",
+    "title": "Créer ou modifier une localisation"
+  },
+  {
+    "id": "energy.dialog.widget-card",
+    "source": "docs/energy/dialogs/WIDGET_CARD.md",
+    "page": "energy/dialogs/widget-card.html",
+    "title": "Carte de valeur"
+  },
+  {
+    "id": "energy.dialog.widget-line",
+    "source": "docs/energy/dialogs/WIDGET_LINE.md",
+    "page": "energy/dialogs/widget-line.html",
+    "title": "Courbe"
+  },
+  {
+    "id": "energy.dialog.widget-bar",
+    "source": "docs/energy/dialogs/WIDGET_BAR.md",
+    "page": "energy/dialogs/widget-bar.html",
+    "title": "Graphique en barres"
+  },
+  {
+    "id": "energy.dialog.widget-donut",
+    "source": "docs/energy/dialogs/WIDGET_DONUT.md",
+    "page": "energy/dialogs/widget-donut.html",
+    "title": "Graphique en anneau"
+  },
+  {
+    "id": "energy.dialog.widget-pie",
+    "source": "docs/energy/dialogs/WIDGET_PIE.md",
+    "page": "energy/dialogs/widget-pie.html",
+    "title": "Camembert"
+  },
+  {
+    "id": "energy.dialog.widget-table",
+    "source": "docs/energy/dialogs/WIDGET_TABLE.md",
+    "page": "energy/dialogs/widget-table.html",
+    "title": "Tableau de valeurs"
+  },
+  {
+    "id": "energy.dialog.widget-usage-tree",
+    "source": "docs/energy/dialogs/WIDGET_USAGE_TREE.md",
+    "page": "energy/dialogs/widget-usage-tree.html",
+    "title": "Consommations par usage"
+  }
+]

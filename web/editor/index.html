@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/editor/">
+    <title data-i18n="editor.title">Instant Service - Éditeur de Code</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/common/ai/panel.css?v=automatic-action">
+    <link rel="stylesheet" href="/editor/styles.css">
+    <link rel="stylesheet" href="/editor/template-editor.css">
+    <link rel="stylesheet" href="/editor/dark-modern.css">
+    <link rel="stylesheet" href="/common/ui-dialogs.css">
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="/editor/monaco-editor/min/vs/editor/editor.main.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/common/ai/i18n.js?v=acquisition-batch"></script>
+    <script src="/editor/i18n.js"></script>
+    <script src="/common/i18n.js"></script>
+</head>
+<body>
+    <script>
+        // Initialiser la topbar avec les menus de l'éditeur avant le DOM
+        window.InstantServiceTopbarInitialized = true;
+    </script>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script src="/common/topbar.js"></script>
+    <script>
+        // Initialiser la topbar sans menus contextuels (juste la navigation principale)
+        document.addEventListener('DOMContentLoaded', function() {
+            window.InstantServiceTopbar.init([]);
+            
+            // Cocher par défaut "Autoriser les redéfinitions"
+            const checkbox = document.getElementById('allow-redefinitions');
+            if (checkbox) checkbox.checked = true;
+        });
+    </script>
+    <div class="container">
+        <!-- Toolbar visible -->
+        <div class="editor-toolbar">
+            <button id="open-code-files-btn" class="toolbar-btn" title="Gérer la bibliothèque" data-i18n-title="editor.toolbar.library" data-i18n-aria-label="editor.toolbar.library">
+                <img src="/img/books.svg" width="18" height="18" alt="Bibliothèque" data-i18n-alt="editor.toolbar.library">
+            </button>
+            <button id="new-code-btn" class="toolbar-btn" title="Nouvelle zone de code" data-i18n-title="editor.toolbar.newCode" data-i18n-aria-label="editor.toolbar.newCode">
+                <img src="/img/terminal.svg" width="18" height="18" alt="Nouvelle zone de code" data-i18n-alt="editor.toolbar.newCode">
+            </button>
+            <div class="toolbar-separator"></div>
+            <button id="run-btn" class="toolbar-btn toolbar-btn-primary" title="Déployer le code (F5)" data-i18n-title="editor.toolbar.deployHelp" data-i18n-aria-label="editor.toolbar.deploy">
+                <span style="font-size: 20px;">▶</span>
+                <span data-i18n="editor.toolbar.deploy">Déployer</span>
+            </button>
+            <label class="toolbar-checkbox" title="Permet de redéfinir des templates/fonctions existants" data-i18n-title="editor.toolbar.redefinitionsHelp">
+                <input type="checkbox" id="allow-redefinitions" checked>
+                <span data-i18n="editor.toolbar.redefinitions">Autoriser les redéfinitions</span>
+            </label>
+            <div class="toolbar-separator"></div>
+            <button id="editor-assistant-toggle" type="button" class="toolbar-btn" aria-expanded="false" aria-controls="editor-assistant" data-i18n="editor.assistant.toggle">Assistant IA</button>
+            <button id="restart-btn" class="toolbar-btn" title="Relancer tout le contexte" data-i18n-title="editor.toolbar.restartHelp" data-i18n-aria-label="editor.toolbar.restart">
+                <img src="/editor/img/settings.svg" width="18" height="18" alt="Relancer" data-i18n-alt="editor.toolbar.restart">
+                <span data-i18n="editor.toolbar.restart">Relancer</span>
+            </button>
+        </div>
+        <input type="file" id="file-input" accept=".txt,.is,.instantservice" style="display: none;">
+
+        <!-- Panneau bibliothèque -->
+        <div id="code-files-overlay">
+            <div id="code-files-panel">
+                <div class="cf-header">
+                    <span data-i18n="editor.library.heading">Bibliothèque &mdash; project/code/</span>
+                    <button id="cf-close-btn" title="Fermer" data-i18n-title="editor.dialog.close" data-i18n-aria-label="editor.dialog.close">&times;</button>
+                </div>
+                <div class="cf-new-row">
+                    <input id="cf-new-filename" type="text" placeholder="nouveau-fichier.is" autocomplete="off">
+                    <button id="cf-create-btn" data-i18n="editor.library.create">+ Créer</button>
+                </div>
+                <div id="code-files-list"></div>
+                <div class="cf-hint" data-i18n="editor.library.hint">&#9744; = charger au démarrage &nbsp;|&nbsp; clic sur le nom = ouvrir dans l'éditeur</div>
+            </div>
+        </div>
+        <div class="editor-container">
+                <div class="editor-wrapper">
+                    <aside class="context-panel" id="context-panel">
+                        <div class="panel-header">
+                            <h2 data-i18n="editor.explorer">Explorateur</h2>
+                        </div>
+                        <div id="context-tree" class="context-tree">
+                            <!-- TreeView moderne : Bibliothèque, Sections, Templates, Fonctions -->
+                        </div>
+                    </aside>
+                    <div class="resizer" id="resizer"></div>
+                    <div class="editor-panel">
+                        <div class="panel-header">
+                            <h2 id="editor-panel-title" data-i18n="editor.panel.codeTitle">Code Instant Service</h2>
+                            <button id="template-graph-btn" type="button" hidden data-i18n="editor.template.graph">Éditeur graphique</button>
+                            <div class="editor-info">
+                                <span id="current-file">Sans titre</span>
+                                <span>|</span>
+                                <span id="cursor-position">Ln 1, Col 1</span>
+                            </div>
+                        </div>
+                        <div id="editor"></div>
+                        <section id="editor-assistant-review" aria-labelledby="editor-assistant-review-title" hidden>
+                            <header class="panel-header">
+                                <h2 id="editor-assistant-review-title" data-i18n="editor.assistant.review">Revue de la proposition</h2>
+                                <div class="editor-assistant-review-actions">
+                                    <button id="editor-assistant-reject" type="button" class="toolbar-btn" data-i18n="editor.assistant.reject">Refuser</button>
+                                    <button id="editor-assistant-draft" type="button" class="toolbar-btn toolbar-btn-primary" data-i18n="editor.assistant.approve">Approuver</button>
+                                </div>
+                            </header>
+                            <div id="editor-assistant-diff" role="region" aria-label="Modifications proposées dans le brouillon" data-i18n-aria-label="editor.assistant.diff"></div>
+                        </section>
+                        <div id="template-editor-view" hidden></div>
+                        <div id="section-table-view" style="display:none"></div>
+                    </div>
+                    <div id="assistant-panel-mount"></div>
+                </div>
+                <div class="output-panel">
+                    <div class="panel-header">
+                        <button id="pin-output" class="pin-btn" title="Réduire/agrandir" data-i18n-title="editor.toolbar.toggleOutput" data-i18n-aria-label="editor.toolbar.toggleOutput"><img src="img/pin.svg" width="16" height="16" alt="Pin" data-i18n-alt="editor.toolbar.collapseOutput"></button>
+                        <h2 id="output-panel-title" data-i18n="editor.output.title">Sortie</h2>
+                        <button id="clear-output-btn" class="btn-icon" title="Vider la sortie" data-i18n-title="editor.toolbar.clearOutput" data-i18n-aria-label="editor.toolbar.clearOutput"><img src="img/delete.svg" width="16" height="16" alt="Vider" data-i18n-alt="editor.toolbar.clearOutput"></button>
+                    </div>
+                    <div id="impact-panel" style="display:none"></div>
+                    <div id="output" data-empty-text="Aucune sortie pour le moment..." data-i18n-empty-text="editor.output.empty"></div>
+                </div>
+            </div>
+        <div id="history-popover" style="display:none"></div>
+        </div>
+
+        <script src="/common/ai/panel.js?v=acquisition-batch"></script>
+        <script src="/common/ai/provider.js"></script>
+        <script src="/editor/editor-assistant-diff.js"></script>
+        <script src="/common/ai/resizer.js"></script>
+        <script src="/editor/editor-assistant-review.js?v=proposal-revision"></script>
+        <script src="/common/ai/conversation.js?v=acquisition-batch"></script>
+        <script src="/editor/monaco-editor/min/vs/loader.js"></script>
+        <script src="/editor/api-utils.js"></script>
+        <script src="/common/ui-dialogs.js"></script>
+        <script src="/editor/builtins.js"></script>
+        <script src="/editor/template-document.js"></script>
+        <script src="/editor/instant-service-lang.js"></script>
+        <script src="/editor/context-menu.js"></script>
+        <script src="/editor/tree-view.js"></script>
+        <script src="/editor/editor-diagnostics.js"></script>
+        <script src="/editor/editor.js"></script>
+        <script src="/editor/code-files.js"></script>
+        <script src="/editor/section-table.js"></script>
+        <script src="/editor/template-alarms.js"></script>
+        <script src="/editor/template-editor-view.js"></script>
+        <script src="/editor/template-faceplates.js"></script>
+        <script src="/editor/template-editor.js"></script>
+        <script>
+        // Resizer pour redimensionner le TreeView
+        document.addEventListener('DOMContentLoaded', function() {
+            const resizer = document.getElementById('resizer');
+            const contextPanel = document.getElementById('context-panel');
+            let isResizing = false;
+            let startX = 0;
+            let startWidth = 0;
+
+            resizer.addEventListener('mousedown', function(e) {
+                isResizing = true;
+                startX = e.clientX;
+                startWidth = contextPanel.offsetWidth;
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (!isResizing) return;
+                const delta = e.clientX - startX;
+                const newWidth = Math.max(200, Math.min(600, startWidth + delta));
+                contextPanel.style.width = newWidth + 'px';
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isResizing) {
+                    isResizing = false;
+                    document.body.style.cursor = '';
+                    document.body.style.userSelect = '';
+                }
+            });
+        });
+
+        // Collapse/expand output panel uniquement
+        document.addEventListener('DOMContentLoaded', function() {
+            const outputPanel = document.querySelector('.output-panel');
+            const pinOutput = document.getElementById('pin-output');
+            const outputIcon = pinOutput.querySelector('img');
+            let outputCollapsed = false;
+            pinOutput.addEventListener('click', function() {
+                outputCollapsed = !outputCollapsed;
+                outputPanel.classList.toggle('collapsed', outputCollapsed);
+                outputIcon.src = outputCollapsed ? 'img/unpin.svg' : 'img/pin.svg';
+                outputIcon.setAttribute('data-i18n-alt', outputCollapsed ? 'editor.toolbar.expandOutput' : 'editor.toolbar.collapseOutput');
+                if (window.InstantServiceI18n) window.InstantServiceI18n.translate(outputIcon);
+                else outputIcon.alt = outputCollapsed ? 'Expand' : 'Collapse';
+            });
+        });
+        </script>
+</body>
+</html>

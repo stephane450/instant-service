@@ -1,0 +1,226 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #1e1e1e;
+    color: #cccccc;
+    overflow: hidden;
+}
+
+#runtime-app {
+    display: flex;
+    height: 100vh;
+    padding-top: 40px; /* Pour la topbar */
+}
+
+/* Panneau latéral des vues */
+#views-panel {
+    width: 280px;
+    background: #252526;
+    border-right: 1px solid #3e3e42;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid #3e3e42;
+    background: #2d2d30;
+}
+
+.panel-header h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #cccccc;
+}
+
+.panel-header button {
+    background: transparent;
+    border: none;
+    color: #cccccc;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.panel-header button:hover {
+    background: #3e3e42;
+}
+
+.panel-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Arborescence des vues */
+.tree-view {
+    padding: 8px 0;
+}
+
+.tree-item {
+    padding: 6px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+    transition: background-color 0.15s;
+    font-size: 13px;
+}
+
+.tree-item:hover {
+    background: #2a2d2e;
+}
+
+.tree-item.selected {
+    background: #094771;
+    color: #ffffff;
+}
+
+.tree-item-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tree-item-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.tree-item-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Zone de visualisation */
+#viewer-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+    overflow: hidden;
+}
+
+#viewer-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: auto;
+}
+
+#empty-state {
+    text-align: center;
+    color: #6e6e6e;
+}
+
+#empty-state svg {
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+#empty-state p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+#empty-state .hint {
+    font-size: 12px;
+    color: #858585;
+}
+
+#runtime-canvas {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Informations sur la vue */
+#view-info {
+    padding: 8px 16px;
+    background: #2d2d30;
+    border-top: 1px solid #3e3e42;
+    font-size: 12px;
+    color: #858585;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+}
+
+#current-view-name {
+    color: #cccccc;
+    font-weight: 500;
+}
+
+/* Scrollbar personnalisée */
+.panel-content::-webkit-scrollbar,
+#viewer-container::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.panel-content::-webkit-scrollbar-track,
+#viewer-container::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+.panel-content::-webkit-scrollbar-thumb,
+#viewer-container::-webkit-scrollbar-thumb {
+    background: #424242;
+    border-radius: 5px;
+}
+
+.panel-content::-webkit-scrollbar-thumb:hover,
+#viewer-container::-webkit-scrollbar-thumb:hover {
+    background: #4e4e4e;
+}
+
+/* Loading state */
+.loading {
+    color: #858585;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.loading::after {
+    content: '...';
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+}
+
+/* Message d'erreur */
+.error-message {
+    color: #f48771;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+}

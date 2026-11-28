@@ -1,0 +1,26 @@
+{
+  "enabled": true,
+  "to_ingest_path": "documents/to_ingest",
+  "indexed_path": "documents/indexed",
+  "database_path": "data/ai/index.db",
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "qwen3:8b",
+  "embedding_model": "nomic-embed-text:latest",
+  "tokenizer_path": "data/ai/tokenizer.json",
+  "chunk_size": 512,
+  "chunk_overlap": 128,
+  "supported_formats": [
+    "pdf",
+    "txt",
+    "md"
+  ],
+  "top_k": 5,
+  "min_similarity": 0.6,
+  "top_k_knowledge": 20,
+  "min_similarity_knowledge": 0.5,
+  "hybrid_search": true,
+  "bm25_weight": 0.3,
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "ollama_timeout_secs": 30
+}

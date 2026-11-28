@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Monitor - Administration</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/common/navbar.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/websocket-monitor.css">
+    <script src="/admin/configuration-link.js" defer></script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" class="navbar-brand">Instant Service</a>
+        <div class="navbar-title">WebSocket Monitor</div>
+        <div class="navbar-actions" id="navbar-actions">
+            <a href="/admin/rights.html" class="navbar-button">👥 Droits &amp; Utilisateurs</a>
+            <a href="/admin/" class="navbar-button">Retour Admin</a>
+        </div>
+    </div>
+
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script>InstantServiceAuthWidget.mount('#navbar-actions');</script>
+
+    <div class="page-layout">
+        <div class="admin-container">
+
+            <!-- Stats bar (partagée) -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Connexions</span>
+                    <span class="stat-value" id="active-connections">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Événements/s</span>
+                    <span class="stat-value" id="events-per-sec">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Bande passante</span>
+                    <span class="stat-value" id="bandwidth-kbps">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Latence moy.</span>
+                    <span class="stat-value" id="avg-latency">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Buffer</span>
+                    <span class="stat-value" id="buffer-usage">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Reconnexions/h</span>
+                    <span class="stat-value" id="reconnections">-</span>
+                </div>
+            </div>
+
+            <!-- Onglets -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="clients">Clients connectés</button>
+                <button class="tab-btn" data-tab="buffer">Buffer d'événements</button>
+                <button class="tab-btn" data-tab="config">Configuration</button>
+                <button class="tab-btn" data-tab="actions">Actions</button>
+            </div>
+
+            <!-- ── Onglet Clients ── -->
+            <div id="tab-clients" class="tab-panel active">
+                <div class="panel-toolbar">
+                    <div class="toolbar-left"></div>
+                    <button class="btn btn-toggle" id="refresh-clients">↻ Rafraîchir</button>
+                </div>
+                <div class="documents-table-wrap">
+                    <table class="documents-table">
+                        <thead>
+                            <tr>
+                                <th>ID client</th>
+                                <th>Connecté depuis</th>
+                                <th>Durée</th>
+                                <th>Subscriptions</th>
+                                <th class="col-num">Événements</th>
+                                <th class="col-num">Latence</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-tbody">
+                            <tr class="empty-state">
+                                <td colspan="7">Aucun client connecté</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── Onglet Buffer ── -->
+            <div id="tab-buffer" class="tab-panel">
+                <div class="monitor-card">
+                    <div class="buffer-stats">
+                        <div class="buffer-stat">
+                            <span class="stat-label">Taille actuelle</span>
+                            <span class="buffer-value" id="buffer-current">-</span>
+                        </div>
+                        <div class="buffer-stat">
+                            <span class="stat-label">Capacité</span>
+                            <span class="buffer-value" id="buffer-capacity">-</span>
+                        </div>
+                        <div class="buffer-stat">
+                            <span class="stat-label">Dernier event ID</span>
+                            <span class="buffer-value" id="buffer-last-id">-</span>
+                        </div>
+                    </div>
+                    <div class="buffer-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="buffer-progress-fill"></div>
+                        </div>
+                        <div class="progress-label" id="buffer-progress-label">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Onglet Configuration ── -->
+            <div id="tab-config" class="tab-panel">
+                <div class="inline-form">
+                    <div class="form-field">
+                        <label for="heartbeat-interval">Heartbeat (s)</label>
+                        <input type="number" id="heartbeat-interval" min="1" max="60" value="5">
+                    </div>
+                    <div class="form-field">
+                        <label for="buffer-size">Taille du buffer</label>
+                        <input type="number" id="buffer-size" min="100" max="10000" step="100" value="1000">
+                    </div>
+                    <div class="form-field">
+                        <label for="max-connections">Max connexions</label>
+                        <input type="number" id="max-connections" min="10" max="1000" value="100">
+                    </div>
+                    <label class="checkbox-field" for="debug-mode">
+                        <input type="checkbox" id="debug-mode"> Mode debug
+                    </label>
+                    <div class="inline-form-actions">
+                        <button class="btn btn-primary" id="apply-config">Appliquer</button>
+                        <span class="config-status" id="config-status"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Onglet Actions ── -->
+            <div id="tab-actions" class="tab-panel">
+                <div class="panel-toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn btn-toggle" id="force-resync">🔄 Forcer la resynchronisation</button>
+                        <button class="btn btn-danger" id="clear-buffer">🗑️ Vider le buffer</button>
+                        <button class="btn btn-toggle" id="export-logs">📥 Exporter les logs (JSON)</button>
+                    </div>
+                </div>
+                <div class="action-result" id="action-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/websocket-monitor.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+=== Tests complets des opérateurs ! et != ===
+
+--- Tests de l'opérateur NOT (!) ---
+!true =
+false
+!false =
+true
+!(5 > 3) =
+false
+
+--- Tests de l'opérateur NotEqual (!=) ---
+10 != 20 =
+true
+10 != 10 =
+false
+hello != world =
+true
+hello != hello =
+false
+true != false =
+true
+true != true =
+false
+
+--- Tests avec floats ---
+3.14 != 2.71 =
+true
+
+--- Tests mixtes int/float ---
+5 != 5.0 =
+false
+5 != 5.1 =
+true
+
+--- Combinaisons NOT et comparaisons ---
+!(10 == 10) =
+false
+!(10 != 10) =
+true
+
+--- Tests avec conditions if ---
+OK: x est different de y
+OK: !false fonctionne correctement
+OK: !(x == y) fonctionne correctement
+
+=== Tous les tests termines ===

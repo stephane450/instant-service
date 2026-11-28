@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Courbe</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-une-courbe"
+id="toc-configurer-une-courbe">Configurer une courbe</a>
+<ul>
+<li><a href="#renseigner-les-réglages"
+id="toc-renseigner-les-réglages">Renseigner les réglages</a></li>
+<li><a href="#choisir-la-période-et-les-filtres"
+id="toc-choisir-la-période-et-les-filtres">Choisir la période et les
+filtres</a>
+<ul>
+<li><a href="#que-signifie--regrouper-par--"
+id="toc-que-signifie--regrouper-par--">Que signifie « Regrouper par »
+?</a></li>
+</ul></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-une-courbe">Configurer une courbe</h1>
+<p>La courbe montre l’évolution d’une consommation ou d’un KPI dans le
+temps.</p>
+<h2 id="renseigner-les-réglages">Renseigner les réglages</h2>
+<table>
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Choix conseillé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Un titre qui indique le sujet et le périmètre.</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>Compteurs pour des consommations ; KPI pour des indicateurs
+existants.</td>
+</tr>
+<tr>
+<td>Décimales</td>
+<td>Entre 0 et 4 selon la précision utile.</td>
+</tr>
+<tr>
+<td>Légende</td>
+<td>L’afficher pour reconnaître les séries.</td>
+</tr>
+<tr>
+<td>Échelle automatique</td>
+<td>L’activer pour voir les petites variations ; la désactiver pour
+inclure zéro.</td>
+</tr>
+<tr>
+<td>Regroupement</td>
+<td>Pour les compteurs, choisir des séries par compteur, localisation ou
+usage.</td>
+</tr>
+<tr>
+<td>Profondeur</td>
+<td>Pour un regroupement par localisation, choisir le niveau voulu.</td>
+</tr>
+<tr>
+<td>Période de calcul</td>
+<td>Pour les compteurs, choisir des points journaliers, mensuels ou
+annuels.</td>
+</tr>
+</tbody>
+</table>
+<p>Avec une source KPI, sélectionner les indicateurs. Leur période de
+calcul est définie dans leur configuration ; le regroupement des
+compteurs ne s’applique pas.</p>
+<h2 id="choisir-la-période-et-les-filtres">Choisir la période et les
+filtres</h2>
+<h3 id="que-signifie--regrouper-par--">Que signifie « Regrouper par »
+?</h3>
+<p>Ce choix définit <strong>ce que représente une courbe</strong>, pas
+la façon de résumer les relevés bruts. Pour chaque intervalle, la
+consommation est d’abord calculée pour chaque compteur, puis les
+consommations d’un même groupe sont additionnées. Ce n’est pas une
+moyenne des compteurs ni une somme de leurs index bruts.</p>
+<table>
+<thead>
+<tr>
+<th>Choix</th>
+<th>Une courbe représente…</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compteur</td>
+<td>Un compteur distinct.</td>
+<td>Deux compteurs donnent deux courbes, même dans le même
+bâtiment.</td>
+</tr>
+<tr>
+<td>Localisation</td>
+<td>Le total des compteurs d’un lieu au niveau choisi.</td>
+<td>10 kWh et 20 kWh dans le bâtiment A donnent un point à 30 kWh.</td>
+</tr>
+<tr>
+<td>Usage</td>
+<td>Le total des compteurs portant l’usage retenu.</td>
+<td>Tous les compteurs Chauffage retenus forment une courbe
+Chauffage.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Profondeur des localisations</strong> : 0 désigne la racine,
+1 ses enfants, 2 le niveau suivant. Avec « Site → Bâtiment → Étage », 0
+regroupe par site, 1 par bâtiment, 2 par étage. Le niveau est compté
+depuis la racine, pas depuis le lieu filtré. Si une branche est plus
+courte, son dernier lieu disponible est utilisé.</p>
+<p><strong>Période de calcul</strong> définit la largeur de chaque point
+: jour, mois ou an. Sur une sélection annuelle avec un calcul mensuel,
+chaque point représente un mois ; ce n’est pas douze points portant
+chacun le total annuel.</p>
+<p>Un regroupement par usage est refusé si un compteur conserve
+plusieurs usages possibles après filtrage : sélectionner un usage pour
+lever l’ambiguïté. La consommation n’est pas partagée automatiquement
+entre les étiquettes. Les totaux regroupés exigent des unités
+compatibles. Une courbe par compteur peut présenter séparément les
+compteurs parents et enfants ; ne pas additionner ensuite ces courbes
+comme si elles représentaient des consommations indépendantes.</p>
+<p><strong>Hériter</strong> reprend les réglages du dashboard. Un filtre
+personnalisé remplace la famille correspondante : une sélection locale
+de compteurs ne s’ajoute pas à la sélection globale. Vérifier aussi le
+fuseau horaire et la comparaison.</p>
+<p>Exemple : consommation électrique journalière du mois, avec une
+courbe par usage. Des points manquants ne représentent pas
+nécessairement une consommation nulle.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<p>Cliquer sur <strong>Aperçu</strong>, puis vérifier les séries, les
+unités et les avertissements. <strong>Appliquer</strong> modifie le
+dashboard en cours. <strong>Enregistrer</strong> le dashboard conserve
+la modification. <strong>Annuler</strong> abandonne les changements du
+dialogue.</p>
+</body>
+</html>

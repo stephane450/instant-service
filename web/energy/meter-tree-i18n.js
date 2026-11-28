@@ -1,0 +1,135 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Libellés du sélecteur et de la vue arborescente des compteurs. */
+(function () {
+    const catalogs = window.InstantServiceI18nCatalogs || (window.InstantServiceI18nCatalogs = { fr: {}, en: {} });
+    Object.assign(catalogs.fr, {
+    "energy.tree.replaceSelectionUsages": "Remplacer les usages de la sélection",
+    "energy.tree.bulkEdit": "Agir sur la sélection",
+    "energy.tree.parentTarget": "Nouveau parent",
+    "energy.tree.moveSelection": "Déplacer vers ce parent",
+    "energy.tree.rootDrop": "Déposer ici pour remettre à la racine",
+    "energy.tree.applyLocation": "Affecter la localisation",
+    "energy.tree.enableSelection": "Activer la sélection",
+    "energy.tree.disableSelection": "Désactiver la sélection",
+    "energy.tree.undo": "Annuler la dernière modification",
+    "energy.tree.saving": "Enregistrement…",
+    "energy.tree.saved": "Modification enregistrée.",
+    "energy.tree.unchangedEdit": "Aucune modification.",
+    "energy.tree.undone": "Dernière modification annulée.",
+    "energy.tree.savedReloadFailed": "Modification enregistrée ; actualisation impossible. Rechargez la page.",
+    "energy.tree.cycleMove": "Déplacement refusé : le parent choisi appartient à la branche déplacée.",
+    "energy.tree.emptySelection": "Sélectionnez au moins un compteur.",
+    "energy.tree.staleEdit": "La configuration a changé. Vérifiez les valeurs actualisées avant de recommencer.",
+    "energy.tree.editUsages": "Modifier les usages",
+    "energy.tree.applyUsages": "Appliquer les usages",
+    "energy.tree.usageRequired": "Choisissez au moins un usage.",
+    "energy.tree.root": "À la racine",
+    "energy.tree.noLocation": "Sans localisation",
+    "energy.tree.drag": "Glisser la branche vers son parent, ou cliquer pour préparer un déplacement au clavier",
+    "energy.tree.moveMeter": "Déplacer {name}",
+    "energy.tree.locationEdit": "Modifier la localisation",
+    "energy.tree.enableMeter": "Activer {name}",
+
+    "energy.tree.isolate": "Isoler la branche",
+    "energy.tree.isolateMeter": "Afficher {name} et tous ses descendants",
+    "energy.tree.isolated": "Branche isolée : {name}",
+    "energy.tree.clearBranch": "Tous les compteurs",
+    "energy.tree.enabled": "Activé",
+    "energy.tree.disabled": "Désactivé",
+    "energy.tree.view": "Vue des compteurs",
+    "energy.tree.grid": "Grille",
+    "energy.tree.tree": "Arborescence",
+    "energy.tree.help": "La filiation des compteurs structure l’arbre. Les filtres conservent les ancêtres de contexte ; les compteurs hors filtre ne sont pas sélectionnables.",
+    "energy.tree.expandAll": "Tout déplier",
+    "energy.tree.collapseAll": "Tout replier",
+    "energy.tree.selectMatches": "Sélectionner les résultats filtrés",
+    "energy.tree.selection": "Sélection",
+    "energy.tree.meter": "Compteur et filiation",
+    "energy.tree.unitStatus": "Unité et état",
+    "energy.tree.branch": "Branche",
+    "energy.tree.previous": "Précédent",
+    "energy.tree.next": "Suivant",
+    "energy.tree.collapseMeter": "Replier {name}",
+    "energy.tree.expandMeter": "Déplier {name}",
+    "energy.tree.depth": "Niveau {count}",
+    "energy.tree.context": "Ancêtre hors filtre",
+    "energy.tree.orphan": "Parent introuvable",
+    "energy.tree.cycle": "Cycle détecté : branche isolée pour affichage",
+    "energy.tree.descendants": "{count} descendants",
+    "energy.tree.hidden": "{count} hors filtre",
+    "energy.tree.page": "Page {page}/{pages} · {count} lignes dépliées",
+    "energy.tree.summary": "{matches} compteurs correspondants · {ancestors} ancêtres de contexte"
+});
+    Object.assign(catalogs.en, {
+    "energy.tree.replaceSelectionUsages": "Replace usages for selection",
+    "energy.tree.bulkEdit": "Edit selection",
+    "energy.tree.parentTarget": "New parent",
+    "energy.tree.moveSelection": "Move to this parent",
+    "energy.tree.rootDrop": "Drop here to move to root",
+    "energy.tree.applyLocation": "Assign location",
+    "energy.tree.enableSelection": "Enable selection",
+    "energy.tree.disableSelection": "Disable selection",
+    "energy.tree.undo": "Undo last change",
+    "energy.tree.saving": "Saving…",
+    "energy.tree.saved": "Change saved.",
+    "energy.tree.unchangedEdit": "No changes.",
+    "energy.tree.undone": "Last change undone.",
+    "energy.tree.savedReloadFailed": "Change saved; refresh failed. Reload the page.",
+    "energy.tree.cycleMove": "Move rejected: the new parent belongs to the moved branch.",
+    "energy.tree.emptySelection": "Select at least one meter.",
+    "energy.tree.staleEdit": "Configuration changed. Review refreshed values before trying again.",
+    "energy.tree.editUsages": "Edit usages",
+    "energy.tree.applyUsages": "Apply usages",
+    "energy.tree.usageRequired": "Choose at least one usage.",
+    "energy.tree.root": "At root",
+    "energy.tree.noLocation": "No location",
+    "energy.tree.drag": "Drag the branch onto its parent, or click to prepare a keyboard move",
+    "energy.tree.moveMeter": "Move {name}",
+    "energy.tree.locationEdit": "Edit location",
+    "energy.tree.enableMeter": "Enable {name}",
+
+    "energy.tree.isolate": "Isolate branch",
+    "energy.tree.isolateMeter": "Show {name} and all its descendants",
+    "energy.tree.isolated": "Isolated branch: {name}",
+    "energy.tree.clearBranch": "All meters",
+    "energy.tree.enabled": "Enabled",
+    "energy.tree.disabled": "Disabled",
+    "energy.tree.view": "Meter view",
+    "energy.tree.grid": "Grid",
+    "energy.tree.tree": "Tree",
+    "energy.tree.help": "The tree follows meter parentage. Filters keep ancestors for context; meters outside the filter cannot be selected.",
+    "energy.tree.expandAll": "Expand all",
+    "energy.tree.collapseAll": "Collapse all",
+    "energy.tree.selectMatches": "Select filtered results",
+    "energy.tree.selection": "Selection",
+    "energy.tree.meter": "Meter and parentage",
+    "energy.tree.unitStatus": "Unit and status",
+    "energy.tree.branch": "Branch",
+    "energy.tree.previous": "Previous",
+    "energy.tree.next": "Next",
+    "energy.tree.collapseMeter": "Collapse {name}",
+    "energy.tree.expandMeter": "Expand {name}",
+    "energy.tree.depth": "Level {count}",
+    "energy.tree.context": "Ancestor outside filter",
+    "energy.tree.orphan": "Parent not found",
+    "energy.tree.cycle": "Cycle detected: branch isolated for display",
+    "energy.tree.descendants": "{count} descendants",
+    "energy.tree.hidden": "{count} outside filter",
+    "energy.tree.page": "Page {page}/{pages} · {count} expanded rows",
+    "energy.tree.summary": "{matches} matching meters · {ancestors} ancestors for context"
+});
+})();

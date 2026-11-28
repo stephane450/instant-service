@@ -1,0 +1,223 @@
+/* Styles spécifiques à la page Droits & Utilisateurs (web/admin/rights.html)
+   S'appuie sur les variables et classes communes déjà définies dans admin.css */
+
+.rights-hint {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.form-field label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.inline-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.rights-section {
+    margin-top: 14px;
+    flex-basis: 100%;
+}
+
+.rights-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 12px;
+}
+
+/* Un groupe par module, empilés verticalement en pleine largeur pour que les descriptions
+   des droits restent lisibles. */
+#profile-builtin-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-basis: 100%;
+}
+
+.rights-checklist-group {
+    width: 100%;
+}
+
+.rights-checklist-group-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+    margin-bottom: 6px;
+}
+
+.rights-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-width: 180px;
+    flex-basis: 100%;
+}
+
+.rights-checklist label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.rights-checklist label input[type="checkbox"] {
+    flex-shrink: 0;
+}
+
+.rights-checklist label span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rights-checklist .checklist-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Droits builtin : identifiant d'action en colonne fixe, description lisible sur le reste */
+.rights-checklist label span.right-action {
+    flex: 0 0 200px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 12px;
+}
+
+.rights-checklist label span.right-desc {
+    flex: 1;
+    white-space: normal;
+    overflow: visible;
+    color: var(--text-secondary);
+}
+
+.rights-table-wrap {
+    overflow-x: auto;
+}
+
+/* ── Profils : cartes ── */
+.profile-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.profile-name {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.profile-desc {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.rights-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.rights-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.rights-chip.custom {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ── Catalogue builtin ── */
+.builtin-module-group {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+
+.builtin-module-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: capitalize;
+}
+
+.builtin-action-id {
+    display: inline-block;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    padding: 3px 8px;
+    margin: 3px 6px 3px 0;
+    font-size: 12px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    color: var(--text-secondary);
+}
+
+.status-active { color: var(--success); }
+.status-inactive { color: var(--error-color); }
+
+.link-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0;
+    text-decoration: underline;
+}
+
+.link-btn:hover { color: var(--accent-hover); }
+
+.rights-language-selector {
+    padding: 7px 10px;
+    border: 1px solid var(--border-light);
+    border-radius: 5px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font: inherit;
+}

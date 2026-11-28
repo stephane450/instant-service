@@ -1,0 +1,10 @@
+
+=== Test Fonctions Builtin ===
+abs(-15): 15
+min(10, 25): 10
+max(10, 25): 25
+sqrt(16): 4
+pow(2, 10): 1024
+len("Hello"): 5
+str(42): 42
+num("123"): 123

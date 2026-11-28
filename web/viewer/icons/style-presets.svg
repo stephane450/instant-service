@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="640" viewBox="0 0 64 640">
+  <defs>
+    <linearGradient id="linear"><stop stop-color="#253d47"/><stop offset="1" stop-color="#d9e8e2"/></linearGradient>
+    <radialGradient id="radial"><stop stop-color="#d9e8e2"/><stop offset="1" stop-color="#253d47"/></radialGradient>
+  </defs>
+  <view id="fill-solid" viewBox="0 0 64 32"/>
+  <view id="fill-linear" viewBox="0 32 64 32"/>
+  <view id="fill-radial" viewBox="0 64 64 32"/>
+  <view id="direction-horizontal" viewBox="0 96 64 32"/>
+  <view id="direction-vertical" viewBox="0 128 64 32"/>
+  <view id="direction-up" viewBox="0 160 64 32"/>
+  <view id="direction-down" viewBox="0 192 64 32"/>
+  <view id="reverse" viewBox="0 224 64 32"/>
+  <view id="dash-solid" viewBox="0 256 64 32"/>
+  <view id="dash-short" viewBox="0 288 64 32"/>
+  <view id="dash-dots" viewBox="0 320 64 32"/>
+  <view id="dash-long" viewBox="0 352 64 32"/>
+  <view id="dash-dot" viewBox="0 384 64 32"/>
+  <view id="cap-butt" viewBox="0 416 64 32"/>
+  <view id="cap-round" viewBox="0 448 64 32"/>
+  <view id="cap-square" viewBox="0 480 64 32"/>
+  <view id="join-miter" viewBox="0 512 64 32"/>
+  <view id="join-round" viewBox="0 544 64 32"/>
+  <view id="join-bevel" viewBox="0 576 64 32"/>
+  <rect x="8" y="5" width="48" height="22" rx="2" fill="#537a6d"/>
+  <rect x="8" y="37" width="48" height="22" rx="2" fill="url(#linear)"/>
+  <rect x="8" y="69" width="48" height="22" rx="2" fill="url(#radial)"/>
+  <g fill="none" stroke="#253d47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 112H52m-7-7 7 7-7 7"/>
+    <path d="M32 153V135m-7 7 7-7 7 7"/>
+    <path d="m16 186 32-20m-10 0h10v10"/>
+    <path d="m16 198 32 20m-10 0h10v-10"/>
+    <path d="M12 234h40m-7-5 7 5-7 5M52 246H12m7-5-7 5 7 5"/>
+  </g>
+  <g fill="none" stroke="#253d47" stroke-width="4">
+    <path d="M7 272H57"/>
+    <path d="M7 304H57" stroke-dasharray="5 5"/>
+    <path d="M7 336H57" stroke-dasharray="2 2"/>
+    <path d="M7 368H57" stroke-dasharray="10 5"/>
+    <path d="M7 400H57" stroke-dasharray="10 5 2 5"/>
+  </g>
+  <g fill="none" stroke="#aab7bf" stroke-width="1" stroke-dasharray="2 2">
+    <path d="M14 420v24m36-24v24M14 452v24m36-24v24M14 484v24m36-24v24"/>
+  </g>
+  <g fill="none" stroke="#253d47" stroke-width="10">
+    <path d="M14 432H50" stroke-linecap="butt"/>
+    <path d="M14 464H50" stroke-linecap="round"/>
+    <path d="M14 496H50" stroke-linecap="square"/>
+    <path d="m14 536 18-16 18 16" stroke-linejoin="miter"/>
+    <path d="m14 568 18-16 18 16" stroke-linejoin="round"/>
+    <path d="m14 600 18-16 18 16" stroke-linejoin="bevel"/>
+  </g>
+</svg>

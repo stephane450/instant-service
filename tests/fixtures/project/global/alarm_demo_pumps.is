@@ -1,0 +1,33 @@
+global alarm_demo_pumps {
+    pump_01: AlarmDemoPump {
+    };
+    pump_02: AlarmDemoPump {
+        pressure: 1
+    };
+    pump_03: AlarmDemoPump {
+        pressure: 9
+    };
+    pump_04: AlarmDemoPump {
+        temperature: 80
+    };
+    pump_05: AlarmDemoPump {
+        temperature: 95
+    };
+    pump_06: AlarmDemoPump {
+        vibration: 8
+    };
+    pump_07: AlarmDemoPump {
+        running: false
+    };
+    pump_08: AlarmDemoPump {
+        connected: false
+    };
+    pump_09: AlarmDemoPump {
+        pressure: 1,
+        temperature: 95
+    };
+    pump_10: AlarmDemoPump {
+        vibration: 6,
+        running: false
+    };
+}

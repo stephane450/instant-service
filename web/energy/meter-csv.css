@@ -1,0 +1,44 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Styles propres à l’atelier CSV ; la grille conserve ses styles de tableau partagés. */
+.meter-csv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.meter-csv-toolbar label { display: flex; align-items: center; gap: 6px; }
+.meter-csv-toolbar select { max-width: 220px; }
+.meter-csv-dialog { box-sizing: border-box; width: min(1000px, 94vw); height: min(900px, 90vh); height: min(900px, 90dvh); max-height: 90dvh; overflow: hidden; margin: auto; padding: 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel); color: var(--text-primary); }
+.meter-csv-dialog[open] { display: flex; flex-direction: column; }
+.meter-csv-dialog > h2, .meter-csv-dialog > .dialog-actions { flex-shrink: 0; }
+.meter-csv-body { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; overflow-wrap: anywhere; }
+.meter-csv-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.meter-csv-dialog h2, .meter-csv-dialog p { margin-bottom: 12px; }
+.meter-csv-dialog label { display: block; margin: 10px 0; }
+/* Harmoniser le sélecteur natif avec les boutons secondaires du module. */
+#meterCsvFile { display: block; width: 100%; margin-top: 8px; color: var(--text-secondary); font: inherit; font-size: 13px; }
+#meterCsvFile::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-weight: 500; cursor: pointer; transition: background .2s, border-color .2s; }
+#meterCsvFile:not(:disabled)::file-selector-button:hover { background: var(--bg-input); border-color: var(--border-light); }
+#meterCsvFile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+#meterCsvFile:disabled { opacity: .5; }
+#meterCsvFile:disabled::file-selector-button { cursor: default; }
+#meterCsvText { display: block; box-sizing: border-box; width: 100%; font-family: monospace; padding: 10px; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); }
+#meterCsvPreview { margin: 14px 0; }
+#meterCsvPreview details { padding: 6px 0; border-bottom: 1px solid var(--border); }
+#meterCsvPreview pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px; }
+.meter-csv-diagnostics { padding-left: 24px; }
+.meter-csv-diagnostics .is-error, #meterCsvStatus { color: var(--danger, #c62828); }
+#meterCsvStatus.is-success { color: var(--success, #2e7d32); }
+.meter-csv-diagnostics .is-warning { color: var(--warning, #9a6700); }
+.meter-csv-dialog .dialog-actions { flex-wrap: wrap; }
+
+.meter-csv-toolbar select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); color: var(--text-primary); }

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courbes historiques</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/common/uplot.min.css">
+    <link rel="stylesheet" href="/common/tag-picker.css">
+    <link rel="stylesheet" href="style.css?v=objective-layout-2">
+    <script src="/common/branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js" data-required-rights="context.read_variables,energy.view,energy.view_public"></script>
+    <script src="/common/topbar.js"></script>
+    <main>
+        <header><h1>Courbes historiques</h1><a href="/energy/">Energy Manager</a></header>
+        <section id="configurationToolbar" class="configuration-toolbar" aria-label="Configurations de courbes">
+            <label>Configurations personnelles<select id="configurationSelect"></select></label>
+            <button type="button" id="configurationNew">Nouvelle configuration</button>
+            <button type="button" id="configurationSave">Enregistrer sous…</button>
+            <button type="button" id="configurationUpdate" disabled>Mettre à jour</button>
+            <button type="button" id="configurationRename" disabled>Renommer</button>
+            <button type="button" id="configurationDelete" disabled>Supprimer</button>
+        </section>
+        <div class="configuration-heading"><strong id="configurationHeading">Configuration non enregistrée</strong>
+            <span id="configurationDirty" hidden>Modifications non enregistrées</span></div>
+        <div id="configurationStatus" role="status" aria-live="polite"></div>
+        <dialog id="configurationDialog" aria-labelledby="configurationDialogTitle">
+            <form id="configurationForm">
+                <h2 id="configurationDialogTitle">Enregistrer sous…</h2>
+                <label>Titre<input id="configurationTitle" maxlength="120" required></label>
+                <label id="configurationPeriodLabel">Temporalité<select id="configurationPeriod">
+                    <option value="relative">Période glissante : même durée jusqu’à maintenant</option>
+                    <option value="fixed">Dates fixes : conserver les dates affichées</option>
+                </select></label>
+                <p>Seule la configuration est sauvegardée, pas les relevés historiques.</p>
+                <p id="configurationError" role="alert"></p>
+                <div class="configuration-dialog-actions">
+                    <button type="button" id="configurationCancel">Annuler</button>
+                    <button type="submit" id="configurationSubmit" class="primary">Enregistrer</button>
+                </div>
+            </form>
+        </dialog>
+        <form id="rangeForm" class="range-toolbar">
+            <div class="periods" aria-label="Période">
+                <button type="button" data-duration="3600000">1 h</button>
+                <button type="button" data-duration="21600000">6 h</button>
+                <button type="button" data-duration="86400000">24 h</button>
+                <button type="button" data-duration="604800000">7 j</button>
+                <button type="button" data-duration="2592000000">30 j</button>
+                <button type="button" data-duration="31536000000">1 an</button>
+            </div>
+            <label>Du <input id="fromInput" type="datetime-local" step="1" required></label>
+            <label>Au <input id="toInput" type="datetime-local" step="1" required></label>
+            <button type="submit" class="primary">Appliquer</button>
+            <button type="button" id="previousBtn" title="Période précédente" aria-label="Période précédente"><i data-lucide="chevron-left"></i></button>
+            <button type="button" id="nextBtn" title="Période suivante" aria-label="Période suivante"><i data-lucide="chevron-right"></i></button>
+            <button type="button" id="resetBtn" title="Revenir à la période initiale" aria-label="Revenir à la période initiale"><i data-lucide="undo-2"></i></button>
+            <button type="button" id="refreshBtn" title="Actualiser les relevés" aria-label="Actualiser les relevés"><i data-lucide="refresh-cw"></i></button>
+            <button type="button" id="exportBtn" title="Exporter les relevés CSV" aria-label="Exporter les relevés CSV"><i data-lucide="download"></i></button>
+            <label id="displayModeLabel" hidden>Mesure<select id="displayMode"><option value="consumption">Consommation cumulée</option><option value="daily">Consommation journalière (UTC)</option><option value="index">Mesure instantanée / index (sans intégration)</option><option value="period" hidden>Par période du KPI</option></select></label>
+            <button type="button" id="compareMetersBtn" hidden><i data-lucide="chart-no-axes-combined"></i> Comparer des compteurs et KPI</button>
+        </form>
+        <div class="workspace">
+            <aside>
+                <h2>Variables</h2>
+                <button type="button" id="browseTagsBtn" class="primary"><i data-lucide="list-tree"></i> Parcourir les tags</button>
+                <form id="seriesForm">
+                    <label>Chemin <input id="pathInput" list="knownPaths" required autocomplete="off" placeholder="section.compteur.index"></label>
+                    <datalist id="knownPaths"></datalist>
+                    <label>Unité <input id="unitInput" placeholder="kWh, m³…" maxlength="32"></label>
+                    <button type="submit" class="primary"><i data-lucide="plus"></i> Ajouter</button>
+                </form>
+            </aside>
+            <section class="plot-region" aria-label="Courbes historiques">
+                <div id="trendStatus" role="status" aria-live="polite">Aucune variable sélectionnée</div>
+                <div id="trendProvisionalStatus" role="status" aria-live="polite"></div>
+                <div id="trendTimezoneStatus" role="status" aria-live="polite"></div>
+                <div id="trendMissingStatus" role="status" aria-live="polite"></div>
+                <div id="seriesList"></div>
+                <div id="trendAlertLegend" class="trend-alert-legend" role="group" aria-label="Alertes déclenchées sur la période" hidden>
+                    <span><i class="trend-alert-marker active"></i><span>Alertes en cours</span> <b id="trendActiveAlertCount">0</b></span>
+                    <span><i class="trend-alert-marker past"></i><span>Alertes passées</span> <b id="trendPastAlertCount">0</b></span>
+                </div>
+                <p id="trendAlertStatus" class="trend-alert-status" role="status" aria-live="polite"></p>
+                <div id="trendObjectiveLegend" class="trend-objective-legend" role="group" aria-label="Écart à l’objectif" hidden>
+                    <span class="favorable">Objectif respecté</span>
+                    <span class="unfavorable">Écart défavorable</span>
+                </div>
+                <div id="trendPlot"></div>
+                <div id="trendCursorReadout" class="trend-cursor-readout" aria-live="polite">Survolez le graphique pour lire les valeurs au réticule</div>
+            </section>
+        </div>
+    </main>
+    <script src="/common/uplot.min.js"></script>
+    <script src="/common/lucide.min.js"></script>
+    <script src="/common/historian-trend.js?v=objective-layout-2"></script>
+    <script src="/common/tag-picker.js"></script>
+    <script src="energy-comparison.js?v=period-consumption-20261105-1"></script>
+    <script src="objective-areas.js"></script>
+    <script src="kpi-sources.js?v=period-consumption-20261105-1"></script>
+    <script src="configurations.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

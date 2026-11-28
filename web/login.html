@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="auth.login.title">Connexion - Instant Service</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/login.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/common/i18n.js"></script>
+</head>
+<body>
+    <div class="login-card">
+        <h1>Instant Service</h1>
+        <p class="login-subtitle" data-i18n="auth.login">Connexion</p>
+        <div id="login-language" class="login-language"></div>
+
+        <form id="login-form">
+            <label for="username" data-i18n="auth.username">Utilisateur</label>
+            <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+
+            <label for="password" data-i18n="auth.password">Mot de passe</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+            <label class="persistent-login">
+                <input type="checkbox" id="persistent-login" name="persistent_login" aria-describedby="persistent-login-help">
+                <span data-i18n="auth.persistentLogin">Rester connecté sur cet appareil</span>
+            </label>
+            <p id="persistent-login-help" class="persistent-login-help" data-i18n="auth.persistentLoginHelp">Selon les autorisations du compte. Uniquement sur un appareil de confiance.</p>
+
+            <button type="submit" class="login-submit" id="login-submit" data-i18n="auth.signIn">Se connecter</button>
+        </form>
+
+        <form id="totp-form" style="display:none">
+            <p class="login-subtitle" data-i18n="auth.totp">Code de vérification (application d'authentification)</p>
+            <label for="totp-code" data-i18n="auth.totp.code">Code à 6 chiffres</label>
+            <input type="text" id="totp-code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required autofocus>
+
+            <button type="submit" class="login-submit" id="totp-submit" data-i18n="auth.verify">Valider</button>
+        </form>
+        <button type="button" class="login-submit" id="login-continue" data-i18n="auth.continue" hidden>Continuer</button>
+    </div>
+
+    <script src="/common/error-banner.js"></script>
+    <script src="/login.js"></script>
+</body>
+</html>

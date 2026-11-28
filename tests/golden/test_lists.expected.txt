@@ -1,0 +1,9 @@
+
+=== Test Listes ===
+Liste initiale: [list]
+Taille: 3
+Après ajouts: [list]
+Taille: 5
+Premier élément: 1
+Dernier élément: 5
+Après suppression index 2: [list]

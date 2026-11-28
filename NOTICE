@@ -1,0 +1,300 @@
+InstantService
+Copyright 2025 Stéphane Berruer
+
+This product includes software developed at InstantService project.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+================================================================================
+
+Ce projet utilise des bibliothèques tierces
+La licence Apache-2.0 couvre le code original d'InstantService. Les composants
+tiers conservent leurs licences, copyrights et obligations de redistribution.
+Les expressions « OR » désignent un choix de licence ; « AND » impose le
+respect de chaque licence indiquée. Les notices et textes de licence des
+composants distribués doivent accompagner les distributions source et binaires.
+
+Inventaire des versions Rust résolues, textes de licence et notices originales :
+docs/licenses/THIRD-PARTY-NOTICES.txt. Cet inventaire inclut les dépendances
+indirectes et les dépendances propres aux différentes plateformes, même si elles
+ne sont pas toutes liées dans un binaire donné. Régénération :
+node project/scripts/third-party-notices.cjs --refresh
+
+RustBAC 0.4.1 (rustbac-client, rustbac-core, rustbac-datalink, rustbac-bacnet-sc)
+  Source: https://github.com/rbhans/rust-bac/tree/4190bcee1b24f6093ae55ca1304fd3f1b3061e45
+  License: MIT OR Apache-2.0, redistribution sous MIT
+  Texte : docs/third-party/rust-bac-MIT.txt
+
+tokio-tungstenite 0.24.0 et 0.29.0 (https://github.com/snapview/tokio-tungstenite)
+  License: MIT
+  Texte : docs/third-party/tokio-tungstenite-MIT.txt
+
+tungstenite 0.24.0 et 0.29.0 (https://github.com/snapview/tungstenite-rs)
+  License: MIT OR Apache-2.0, redistribution sous MIT
+  Texte : docs/third-party/tungstenite-MIT.txt
+
+rustls-native-certs 0.8.5 (https://github.com/rustls/rustls-native-certs)
+  License: Apache-2.0 OR ISC OR MIT, redistribution sous MIT
+  Texte : docs/third-party/rustls-native-certs-MIT.txt
+
+utf-8 0.7.6 (https://github.com/SimonSapin/rust-utf8)
+  License: MIT OR Apache-2.0, redistribution sous MIT
+  Texte : docs/third-party/utf-8-MIT.txt
+
+argon2 (https://github.com/RustCrypto/password-hashes)
+  License: MIT OR Apache-2.0
+  Copyright: RustCrypto Developers
+
+async-channel (https://github.com/smol-rs/async-channel)
+  License: Apache-2.0 / MIT
+  Copyright: Smol Contributors
+
+async-stream (https://github.com/tokio-rs/async-stream)
+  License: MIT
+  Copyright: Tokio Contributors
+
+async-trait (https://github.com/dtolnay/async-trait)
+  License: MIT OR Apache-2.0
+  Copyright: David Tolnay and Contributors
+
+Axum (https://github.com/tokio-rs/axum)
+  License: MIT
+  Copyright: Tower Contributors
+
+axum-extra (https://github.com/tokio-rs/axum)
+  License: MIT
+  Copyright: Tower Contributors
+
+axum-server (https://github.com/programatik29/axum-server)
+  License: MIT
+  Copyright: axum-server Contributors
+
+base64 (https://github.com/marshallpierce/rust-base64)
+  License: Apache-2.0 / MIT
+  Copyright: Alice Maz and Contributors
+
+bytes (https://github.com/tokio-rs/bytes)
+  License: MIT
+  Copyright: Tokio Contributors
+
+Chrono (https://github.com/chronotope/chrono)
+  License: Apache-2.0 / MIT
+  Copyright: Kang Seonghoon, Brandon W Maister and Contributors
+
+deadpool-postgres (https://github.com/deadpool-rs/deadpool)
+  License: MIT OR Apache-2.0
+  Copyright: Deadpool Contributors
+
+encoding_rs (https://github.com/hsivonen/encoding_rs)
+  License: (Apache-2.0 / MIT) AND BSD-3-Clause
+  Copyright: Mozilla Foundation
+  Note: includes data derived from the WHATWG Encoding Standard,
+  licensed under the BSD 3-Clause License.
+
+futures (https://github.com/rust-lang/futures-rs)
+  License: Apache-2.0 / MIT
+  Copyright: The futures-rs Contributors
+
+gag (https://github.com/Stebalien/gag-rs)
+  License: MIT
+  Copyright: Steven Allen
+
+LALRPOP (https://github.com/lalrpop/lalrpop)
+  License: Apache-2.0 / MIT
+  Copyright: LALRPOP Contributors
+  Includes: lalrpop-util (same project and licensing)
+
+Logos (https://github.com/maciejhirsz/logos)
+  License: Apache-2.0 / MIT
+  Copyright: Maciej Hirsz and Contributors
+
+lopdf (https://github.com/J-F-Liu/lopdf)
+  License: MIT
+  Copyright: J-F-Liu and Contributors
+
+meval 0.2.0 (https://github.com/rekka/meval-rs)
+  License: Unlicense OR MIT; redistribution sous MIT
+  Copyright: (c) 2015 Norbert Pozar
+  Note: évaluation des expressions numériques des KPI.
+
+notify (https://github.com/notify-rs/notify)
+  License: CC0-1.0 (version résolue : 6.1.1)
+  Copyright: Félix Saparelli and Contributors
+
+OpenSSL (https://www.openssl.org/)
+  License: Apache-2.0
+  Copyright: The OpenSSL Project Authors
+
+OPC UA — Rust crate opcua (https://github.com/locka99/opcua)
+  Features: client, server
+  License: MPL-2.0
+  Copyright: Adam Lock and Contributors
+  Note: version 0.12.0 avec correctif local dans
+  vendor/opcua-0.12.0/src/server/subscriptions/subscriptions.rs.
+  Texte de la licence : docs/third-party/opcua-MPL-2.0.txt.
+  Ces fichiers, y compris leurs modifications, restent sous MPL-2.0.
+  Une distribution binaire doit rendre leur source correspondante disponible
+  aux destinataires et les informer de son emplacement (MPL-2.0, sections 3.1-3.3).
+  Cela n'impose pas la MPL au code original séparé d'InstantService.
+
+pdf-extract (https://github.com/jrmuizel/pdf-extract)
+  License: MIT
+  Copyright: Jeff Muizelaar and Contributors
+
+postgres-types (https://github.com/sfackler/rust-postgres)
+  License: Apache-2.0 / MIT
+  Copyright: Steven Fackler and Contributors
+
+reqwest (https://github.com/seanmonstar/reqwest)
+  License: Apache-2.0 / MIT
+  Copyright: Sean McArthur and Contributors
+
+rand (https://github.com/rust-random/rand)
+  License: MIT OR Apache-2.0
+  Copyright: The Rand Project Developers
+
+Serde (https://github.com/serde-rs/serde)
+  License: Apache-2.0 / MIT
+  Copyright: Erick Tryzelaar, David Tolnay and Contributors
+  Includes: serde_json (same project and licensing)
+
+sha2 (https://github.com/RustCrypto/hashes)
+  License: Apache-2.0 / MIT
+  Copyright: RustCrypto Developers
+
+sqlx (https://github.com/launchbadge/sqlx)
+  License: Apache-2.0 / MIT
+  Copyright: LaunchBadge and Contributors
+
+tempfile (https://github.com/Stebalien/tempfile)
+  License: Apache-2.0 / MIT
+  Copyright: Steven Allen, The rust-lang-nursery Developers
+
+tokenizers (https://github.com/huggingface/tokenizers)
+  License: Apache-2.0
+  Copyright: The HuggingFace Inc. team
+
+Tokio (https://github.com/tokio-rs/tokio)
+  License: MIT
+  Copyright: Tokio Contributors
+  Includes: tokio-stream (same project and licensing)
+
+tokio-modbus (https://github.com/slowtec/tokio-modbus)
+  License: MIT OR Apache-2.0
+  Copyright: slowtec GmbH and Contributors
+
+tokio-postgres (https://github.com/rust-postgres/rust-postgres)
+  License: MIT OR Apache-2.0
+  Copyright: Steven Fackler and Contributors
+
+toml (https://github.com/toml-rs/toml)
+  License: Apache-2.0 / MIT
+  Copyright: Alex Crichton and Contributors
+
+totp-rs (https://github.com/constantoine/totp-rs)
+  License: MIT
+  Copyright: totp-rs Contributors
+
+tower-http (https://github.com/tower-rs/tower-http)
+  License: MIT
+  Copyright: Tower Contributors
+
+uuid (https://github.com/uuid-rs/uuid)
+  License: Apache-2.0 / MIT
+  Copyright: The uuid-rs Contributors
+
+walkdir (https://github.com/BurntSushi/walkdir)
+  License: Unlicense / MIT
+  Copyright: Andrew Gallant
+
+windows-service (https://github.com/mullvad/windows-service-rs)
+  License: Apache-2.0 / MIT
+  Copyright: Mullvad VPN AB and Contributors
+
+================================================================================
+
+Bibliothèques web embarquées
+
+Lucide 0.468.0 (https://github.com/lucide-icons/lucide)
+  License: ISC; portions dérivées de Feather sous MIT
+  Copyright: Lucide Contributors 2022; Cole Bemis 2013-2022 (Feather)
+  Files: web/common/lucide.min.js, web/common/lucide-LICENSE.txt
+
+uPlot 1.6.32 (https://github.com/leeoniya/uPlot)
+  License: MIT
+  Copyright: (c) 2022 Leon Sorokin
+  Files: web/common/uplot.min.js, web/common/uplot.min.css,
+  web/common/uplot-LICENSE.txt
+
+Monaco Editor 0.45.0 (https://github.com/microsoft/monaco-editor)
+  License: MIT
+  Copyright: Microsoft Corporation
+  Files: web/editor/monaco-editor/
+  Textes amont : LICENSE.txt et ThirdPartyNotices.txt dans ce même dossier.
+
+Marked 9.1.6 (https://github.com/markedjs/marked)
+  License: MIT; portions dérivées de Markdown sous BSD-3-Clause
+  Copyright: MarkedJS; Christopher Jeffrey; John Gruber (Markdown)
+  Files: web/assistant/marked.min.js, web/assistant/marked-LICENSE.md
+
+DOMPurify 3.4.11 (https://github.com/cure53/DOMPurify)
+  License: Apache-2.0 OR MPL-2.0; redistribution sous Apache-2.0
+  Copyright: Cure53 and other contributors
+  Files: web/assistant/purify.min.js, web/assistant/purify-LICENSE.txt
+
+Tokenizer Google BERT multilingue (cased)
+  Source: https://huggingface.co/google-bert/bert-base-multilingual-cased/blob/0fcb34d/tokenizer.json
+  License: Apache-2.0 (texte dans LICENSE)
+  File: data/ai/tokenizer.json
+
+================================================================================
+
+Compatibilité et obligations de redistribution
+
+Les licences permissives présentes (MIT, ISC, BSD, Apache-2.0, Unicode,
+Zlib, BSL-1.0, CC0, Unlicense et variantes) permettent leur intégration dans
+ce projet Apache-2.0 en conservant leurs attributions et leurs textes requis.
+Elles ne deviennent pas Apache-2.0 du seul fait de cette intégration.
+
+Les dépendances ring, aws-lc-rs et aws-lc-sys et les données d'encoding_rs
+combinent plusieurs licences : leurs conditions « AND » sont cumulatives.
+Conserver toutes les notices originales correspondantes, pas seulement MIT.
+
+La MPL-2.0 d'OPC UA est un copyleft au niveau des fichiers : respecter ses
+obligations de source lors de la redistribution, sans changer la licence du
+reste du projet. DOMPurify est utilisé sous son option Apache-2.0.
+r-efi propose MIT OR Apache-2.0 OR LGPL-2.1-or-later : retenir une option
+permissive (MIT ou Apache-2.0), et non LGPL. Aucune licence GPL/AGPL obligatoire
+n'a été identifiée dans les 483 dépendances Cargo résolues lors de cet audit.
+
+Les notices de Monaco incluent des spécifications/données sous licences
+W3C et CC-BY-4.0 : conserver leurs crédits, références et notices, sans
+les présenter comme des composants rélicenciés sous Apache-2.0.
+
+Ce contrôle technique ne remplace pas une validation juridique avant
+redistribution. Il porte sur les dépendances et versions actuellement résolues,
+pas sur de futurs ajouts ni sur les services externes non distribués.
+
+================================================================================
+
+Autorisation explicite de rebranding de l'interface web
+
+En complément des droits déjà accordés par la licence Apache License,
+Version 2.0, l'auteur autorise explicitement toute personne ou entité
+utilisant ce logiciel à modifier, personnaliser et rebrander l'interface
+web fournie avec ce produit (y compris, sans s'y limiter, le nom, le logo,
+les couleurs, les styles et tout autre élément visuel ou textuel), sans
+obligation de conserver l'identité visuelle ou les marques d'origine
+d'InstantService, sous réserve du respect des conditions de la licence
+Apache 2.0 et notamment de la conservation des mentions de copyright et
+des notices de licence des bibliothèques tierces listées ci-dessus.

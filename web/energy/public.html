@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma consommation</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/common/help-panel.css">
+    <link rel="stylesheet" href="/energy/style.css">
+    <link rel="stylesheet" href="/common/trend-drawer.css">
+    <link rel="stylesheet" href="/energy/dashboards/style.css?v=occupant-dashboard-20261103-12">
+    <link rel="stylesheet" href="/energy/public-alerts.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/energy/i18n.js"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js" data-required-rights="energy.view,energy.view_public"></script>
+    <script src="/common/topbar.js" data-minimal="true"></script>
+    <div class="container">
+        <header>
+            <h1 data-i18n="energy.public.title">Ma consommation</h1>
+            <button type="button" class="btn btn-secondary" data-help-guide="energy.dashboards" data-help-anchor="5-qualité-données-manquantes-et-lecture-des-graphiques" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button>
+        </header>
+
+        <div class="toolbar"><label class="filter-label"><span id="publicViewLabel">Dashboard</span>
+            <select id="publicViewSelect" aria-labelledby="publicViewLabel"></select>
+        </label><span id="publicDashboardListStatus" role="status"></span></div>
+        <div class="toolbar">
+            <a id="publicCompareMeters" href="/trends/?energy=1&amp;public=1" class="btn btn-secondary" data-trend-link data-i18n="energy.compare" title="Comparer des consommations">Comparer des consommations</a>
+            <label class="filter-label"><span data-i18n="energy.public.location">Localisation :</span>
+                <select id="publicLocationSelect"></select>
+            </label>
+            <button type="button" class="btn btn-secondary" data-period="month" data-i18n="energy.public.period.month">Ce mois-ci</button>
+            <button type="button" class="btn btn-secondary" data-period="30d" data-i18n="energy.public.period.30d">30 derniers jours</button>
+            <button type="button" class="btn btn-secondary" data-period="year" data-i18n="energy.public.period.year">Cette année</button>
+            <button type="button" class="btn btn-secondary" data-period="custom" data-i18n="energy.public.period.custom">Période personnalisée</button>
+        </div>
+
+        <div id="publicCustomRange" class="custom-range-panel" style="display:none;">
+            <label class="filter-label"><span data-i18n="energy.public.from">Du</span> <input type="date" id="publicCustomFrom"></label>
+            <label class="filter-label"><span data-i18n="energy.public.to">Au</span> <input type="date" id="publicCustomTo"></label>
+            <button type="button" id="publicCustomApply" class="btn btn-primary" data-i18n="energy.public.apply">Appliquer</button>
+        </div>
+
+        <div id="publicAlerts" class="public-alert-banner" aria-live="polite">
+            <button type="button" class="btn btn-secondary" data-help-guide="energy.alerts" data-help-anchor="consulter-les-alertes" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide alertes</span></button>
+            <i data-lucide="bell" aria-hidden="true"></i>
+            <span id="publicAlertSummary" data-i18n="energy.alerts.loading">Chargement…</span>
+            <button id="publicAlertsOpen" type="button" class="btn btn-secondary" title="Consulter les alertes" aria-label="Consulter les alertes" data-i18n-title="energy.public.alerts.open" data-i18n-aria-label="energy.public.alerts.open"><i data-lucide="list"></i></button>
+        </div>
+        <dialog id="publicAlertsDialog" class="public-alert-dialog" aria-labelledby="publicAlertsTitle">
+            <header><h2 id="publicAlertsTitle" data-i18n="energy.alerts.title">Alertes</h2><button id="publicAlertsClose" type="button" class="btn btn-secondary" title="Fermer" aria-label="Fermer" data-i18n-title="energy.action.close" data-i18n-aria-label="energy.action.close"><i data-lucide="x"></i></button></header>
+            <div class="public-alert-tabs" role="tablist" aria-label="Alertes" data-i18n-aria-label="energy.alerts.title">
+                <button id="publicAlertsActiveTab" type="button" role="tab" aria-selected="true" aria-controls="publicAlertResults" data-alert-view="active" data-i18n="energy.alerts.active">En cours</button>
+                <button id="publicAlertsHistoryTab" type="button" role="tab" aria-selected="false" aria-controls="publicAlertResults" tabindex="-1" data-alert-view="history" data-i18n="energy.alerts.history">Historique</button>
+            </div>
+            <label id="publicAlertsPeriodField" class="public-alert-period" hidden><span data-i18n="kpi.period">Période</span><select id="publicAlertsHistoryPeriod"><option value="30" data-i18n="energy.public.period.30d">30 derniers jours</option><option value="90" data-i18n="energy.public.alerts.last90">90 derniers jours</option><option value="all" data-i18n="energy.public.alerts.allHistory">Tout l’historique</option></select></label>
+            <p id="publicAlertPanelStatus" role="status"></p>
+            <div id="publicAlertResults" role="tabpanel" aria-labelledby="publicAlertsActiveTab" aria-busy="false"></div>
+            <div class="public-alert-pagination"><button id="publicAlertsPrevious" type="button" class="btn btn-secondary" title="Page précédente" aria-label="Page précédente" data-i18n-title="energy.alerts.previous" data-i18n-aria-label="energy.alerts.previous"><i data-lucide="chevron-left"></i></button><span id="publicAlertsPage"></span><button id="publicAlertsNext" type="button" class="btn btn-secondary" title="Page suivante" aria-label="Page suivante" data-i18n-title="energy.alerts.next" data-i18n-aria-label="energy.alerts.next"><i data-lucide="chevron-right"></i></button></div>
+        </dialog>
+
+        <section id="publicDashboardPanel" aria-live="polite"></section>
+    </div>
+    <script src="/common/lucide.min.js"></script>
+    <script src="/common/trend-drawer.js"></script>
+    <script src="/energy/public-alerts.js"></script>
+    <script src="/energy/usage-widget.js?v=partial-periods-20261106-1"></script>
+    <script src="/energy/dashboards/i18n.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/model.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/render.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/public.js?v=occupant-dashboard-20261103-13"></script>
+    <script src="/energy/public.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/common/help-panel.js"></script>
+    <script src="/help/guides.js"></script>
+    <script src="/common/help-bindings.js"></script>
+</body>
+</html>

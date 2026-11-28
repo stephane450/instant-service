@@ -1,0 +1,13 @@
+template AlarmDemoTank {
+    attribute published level: float = 50;
+    attribute published temperature: float = 25;
+    attribute published leak: bool = false;
+    attribute published sensor_ok: bool = true;
+    alarm empty_tank(label: "Cuve presque vide", severity: "high", priority: 30) when level < 10;
+    alarm low_level(label: "Niveau bas", severity: "medium", priority: 15) when level < 25;
+    alarm overflow(label: "Risque de debordement", severity: "critical", priority: 50) when level > 95;
+    alarm warm_tank(label: "Cuve trop chaude", severity: "medium", priority: 20) when temperature > 65;
+    alarm leak_detected(label: "Fuite detectee", severity: "critical", priority: 60) when leak;
+    alarm sensor_fault(label: "Capteur en defaut", severity: "high", priority: 40) when !sensor_ok;
+    alarm cold_tank(label: "Cuve froide", severity: "low", priority: 5) when temperature < 10;
+}

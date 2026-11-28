@@ -1,0 +1,6 @@
+
+=== Test Foreach ===
+Liste: 10 20 30 40 50 
+Nombre d'entrées map: 3
+Somme des ages (foreach map): 90
+Somme 1-5: 15

@@ -1,0 +1,2306 @@
+{
+  "background": "#ffffff",
+  "fitWidth": false,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": true,
+    "snapToGrid": true
+  },
+  "height": 170,
+  "name": "CVC_EchangeurPlaques",
+  "referencePoint": {
+    "x": 12,
+    "y": 49
+  },
+  "shapes": [
+    {
+      "fill": "#f0f7fb",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#f0f7fb",
+      "gradientColor2": "#7d9cb1",
+      "height": 10,
+      "id": "primary-in",
+      "name": "Raccord",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 79,
+      "x": 12,
+      "y": 44
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 22,
+      "id": "primary-in-flange",
+      "name": "Bride",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 5,
+      "x": 17,
+      "y": 38
+    },
+    {
+      "fill": "#b77860",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 8,
+      "id": "primary-in-circuit",
+      "name": "Repère du circuit",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 3,
+      "x": 24,
+      "y": 45
+    },
+    {
+      "fill": "#f0f7fb",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#f0f7fb",
+      "gradientColor2": "#7d9cb1",
+      "height": 10,
+      "id": "primary-out",
+      "name": "Raccord",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 79,
+      "x": 149,
+      "y": 44
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 22,
+      "id": "primary-out-flange",
+      "name": "Bride",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 5,
+      "x": 154,
+      "y": 38
+    },
+    {
+      "fill": "#b77860",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 8,
+      "id": "primary-out-circuit",
+      "name": "Repère du circuit",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 3,
+      "x": 161,
+      "y": 45
+    },
+    {
+      "fill": "#f0f7fb",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#f0f7fb",
+      "gradientColor2": "#7d9cb1",
+      "height": 10,
+      "id": "secondary-in",
+      "name": "Raccord",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 79,
+      "x": 12,
+      "y": 96
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 22,
+      "id": "secondary-in-flange",
+      "name": "Bride",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 5,
+      "x": 17,
+      "y": 90
+    },
+    {
+      "fill": "#659dbb",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 8,
+      "id": "secondary-in-circuit",
+      "name": "Repère du circuit",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 3,
+      "x": 24,
+      "y": 97
+    },
+    {
+      "fill": "#f0f7fb",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#f0f7fb",
+      "gradientColor2": "#7d9cb1",
+      "height": 10,
+      "id": "secondary-out",
+      "name": "Raccord",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 79,
+      "x": 149,
+      "y": 96
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 22,
+      "id": "secondary-out-flange",
+      "name": "Bride",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 5,
+      "x": 154,
+      "y": 90
+    },
+    {
+      "fill": "#659dbb",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 8,
+      "id": "secondary-out-circuit",
+      "name": "Repère du circuit",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 3,
+      "x": 161,
+      "y": 97
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 109,
+      "id": "rear-frame",
+      "name": "Bâti arrière",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 12,
+      "x": 144,
+      "y": 23
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-0",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 103,
+          "y": 30
+        },
+        {
+          "x": 103.39,
+          "y": 30.04
+        },
+        {
+          "x": 103.77,
+          "y": 30.15
+        },
+        {
+          "x": 104.11,
+          "y": 30.34
+        },
+        {
+          "x": 104.41,
+          "y": 30.59
+        },
+        {
+          "x": 104.66,
+          "y": 30.89
+        },
+        {
+          "x": 104.85,
+          "y": 31.23
+        },
+        {
+          "x": 104.96,
+          "y": 31.61
+        },
+        {
+          "x": 105,
+          "y": 32
+        },
+        {
+          "x": 105,
+          "y": 120
+        },
+        {
+          "x": 104.96,
+          "y": 120.39
+        },
+        {
+          "x": 104.85,
+          "y": 120.77
+        },
+        {
+          "x": 104.66,
+          "y": 121.11
+        },
+        {
+          "x": 104.41,
+          "y": 121.41
+        },
+        {
+          "x": 104.11,
+          "y": 121.66
+        },
+        {
+          "x": 103.77,
+          "y": 121.85
+        },
+        {
+          "x": 103.39,
+          "y": 121.96
+        },
+        {
+          "x": 103,
+          "y": 122
+        },
+        {
+          "x": 93,
+          "y": 122
+        },
+        {
+          "x": 92.61,
+          "y": 121.96
+        },
+        {
+          "x": 92.23,
+          "y": 121.85
+        },
+        {
+          "x": 91.89,
+          "y": 121.66
+        },
+        {
+          "x": 91.59,
+          "y": 121.41
+        },
+        {
+          "x": 91.34,
+          "y": 121.11
+        },
+        {
+          "x": 91.15,
+          "y": 120.77
+        },
+        {
+          "x": 91.04,
+          "y": 120.39
+        },
+        {
+          "x": 91,
+          "y": 120
+        },
+        {
+          "x": 91,
+          "y": 32
+        },
+        {
+          "x": 91.04,
+          "y": 31.61
+        },
+        {
+          "x": 91.15,
+          "y": 31.23
+        },
+        {
+          "x": 91.34,
+          "y": 30.89
+        },
+        {
+          "x": 91.59,
+          "y": 30.59
+        },
+        {
+          "x": 91.89,
+          "y": 30.34
+        },
+        {
+          "x": 92.23,
+          "y": 30.15
+        },
+        {
+          "x": 92.61,
+          "y": 30.04
+        },
+        {
+          "x": 93,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-1",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 109,
+          "y": 30
+        },
+        {
+          "x": 109.39,
+          "y": 30.04
+        },
+        {
+          "x": 109.77,
+          "y": 30.15
+        },
+        {
+          "x": 110.11,
+          "y": 30.34
+        },
+        {
+          "x": 110.41,
+          "y": 30.59
+        },
+        {
+          "x": 110.66,
+          "y": 30.89
+        },
+        {
+          "x": 110.85,
+          "y": 31.23
+        },
+        {
+          "x": 110.96,
+          "y": 31.61
+        },
+        {
+          "x": 111,
+          "y": 32
+        },
+        {
+          "x": 111,
+          "y": 120
+        },
+        {
+          "x": 110.96,
+          "y": 120.39
+        },
+        {
+          "x": 110.85,
+          "y": 120.77
+        },
+        {
+          "x": 110.66,
+          "y": 121.11
+        },
+        {
+          "x": 110.41,
+          "y": 121.41
+        },
+        {
+          "x": 110.11,
+          "y": 121.66
+        },
+        {
+          "x": 109.77,
+          "y": 121.85
+        },
+        {
+          "x": 109.39,
+          "y": 121.96
+        },
+        {
+          "x": 109,
+          "y": 122
+        },
+        {
+          "x": 99,
+          "y": 122
+        },
+        {
+          "x": 98.61,
+          "y": 121.96
+        },
+        {
+          "x": 98.23,
+          "y": 121.85
+        },
+        {
+          "x": 97.89,
+          "y": 121.66
+        },
+        {
+          "x": 97.59,
+          "y": 121.41
+        },
+        {
+          "x": 97.34,
+          "y": 121.11
+        },
+        {
+          "x": 97.15,
+          "y": 120.77
+        },
+        {
+          "x": 97.04,
+          "y": 120.39
+        },
+        {
+          "x": 97,
+          "y": 120
+        },
+        {
+          "x": 97,
+          "y": 32
+        },
+        {
+          "x": 97.04,
+          "y": 31.61
+        },
+        {
+          "x": 97.15,
+          "y": 31.23
+        },
+        {
+          "x": 97.34,
+          "y": 30.89
+        },
+        {
+          "x": 97.59,
+          "y": 30.59
+        },
+        {
+          "x": 97.89,
+          "y": 30.34
+        },
+        {
+          "x": 98.23,
+          "y": 30.15
+        },
+        {
+          "x": 98.61,
+          "y": 30.04
+        },
+        {
+          "x": 99,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-2",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 115,
+          "y": 30
+        },
+        {
+          "x": 115.39,
+          "y": 30.04
+        },
+        {
+          "x": 115.77,
+          "y": 30.15
+        },
+        {
+          "x": 116.11,
+          "y": 30.34
+        },
+        {
+          "x": 116.41,
+          "y": 30.59
+        },
+        {
+          "x": 116.66,
+          "y": 30.89
+        },
+        {
+          "x": 116.85,
+          "y": 31.23
+        },
+        {
+          "x": 116.96,
+          "y": 31.61
+        },
+        {
+          "x": 117,
+          "y": 32
+        },
+        {
+          "x": 117,
+          "y": 120
+        },
+        {
+          "x": 116.96,
+          "y": 120.39
+        },
+        {
+          "x": 116.85,
+          "y": 120.77
+        },
+        {
+          "x": 116.66,
+          "y": 121.11
+        },
+        {
+          "x": 116.41,
+          "y": 121.41
+        },
+        {
+          "x": 116.11,
+          "y": 121.66
+        },
+        {
+          "x": 115.77,
+          "y": 121.85
+        },
+        {
+          "x": 115.39,
+          "y": 121.96
+        },
+        {
+          "x": 115,
+          "y": 122
+        },
+        {
+          "x": 105,
+          "y": 122
+        },
+        {
+          "x": 104.61,
+          "y": 121.96
+        },
+        {
+          "x": 104.23,
+          "y": 121.85
+        },
+        {
+          "x": 103.89,
+          "y": 121.66
+        },
+        {
+          "x": 103.59,
+          "y": 121.41
+        },
+        {
+          "x": 103.34,
+          "y": 121.11
+        },
+        {
+          "x": 103.15,
+          "y": 120.77
+        },
+        {
+          "x": 103.04,
+          "y": 120.39
+        },
+        {
+          "x": 103,
+          "y": 120
+        },
+        {
+          "x": 103,
+          "y": 32
+        },
+        {
+          "x": 103.04,
+          "y": 31.61
+        },
+        {
+          "x": 103.15,
+          "y": 31.23
+        },
+        {
+          "x": 103.34,
+          "y": 30.89
+        },
+        {
+          "x": 103.59,
+          "y": 30.59
+        },
+        {
+          "x": 103.89,
+          "y": 30.34
+        },
+        {
+          "x": 104.23,
+          "y": 30.15
+        },
+        {
+          "x": 104.61,
+          "y": 30.04
+        },
+        {
+          "x": 105,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-3",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 121,
+          "y": 30
+        },
+        {
+          "x": 121.39,
+          "y": 30.04
+        },
+        {
+          "x": 121.77,
+          "y": 30.15
+        },
+        {
+          "x": 122.11,
+          "y": 30.34
+        },
+        {
+          "x": 122.41,
+          "y": 30.59
+        },
+        {
+          "x": 122.66,
+          "y": 30.89
+        },
+        {
+          "x": 122.85,
+          "y": 31.23
+        },
+        {
+          "x": 122.96,
+          "y": 31.61
+        },
+        {
+          "x": 123,
+          "y": 32
+        },
+        {
+          "x": 123,
+          "y": 120
+        },
+        {
+          "x": 122.96,
+          "y": 120.39
+        },
+        {
+          "x": 122.85,
+          "y": 120.77
+        },
+        {
+          "x": 122.66,
+          "y": 121.11
+        },
+        {
+          "x": 122.41,
+          "y": 121.41
+        },
+        {
+          "x": 122.11,
+          "y": 121.66
+        },
+        {
+          "x": 121.77,
+          "y": 121.85
+        },
+        {
+          "x": 121.39,
+          "y": 121.96
+        },
+        {
+          "x": 121,
+          "y": 122
+        },
+        {
+          "x": 111,
+          "y": 122
+        },
+        {
+          "x": 110.61,
+          "y": 121.96
+        },
+        {
+          "x": 110.23,
+          "y": 121.85
+        },
+        {
+          "x": 109.89,
+          "y": 121.66
+        },
+        {
+          "x": 109.59,
+          "y": 121.41
+        },
+        {
+          "x": 109.34,
+          "y": 121.11
+        },
+        {
+          "x": 109.15,
+          "y": 120.77
+        },
+        {
+          "x": 109.04,
+          "y": 120.39
+        },
+        {
+          "x": 109,
+          "y": 120
+        },
+        {
+          "x": 109,
+          "y": 32
+        },
+        {
+          "x": 109.04,
+          "y": 31.61
+        },
+        {
+          "x": 109.15,
+          "y": 31.23
+        },
+        {
+          "x": 109.34,
+          "y": 30.89
+        },
+        {
+          "x": 109.59,
+          "y": 30.59
+        },
+        {
+          "x": 109.89,
+          "y": 30.34
+        },
+        {
+          "x": 110.23,
+          "y": 30.15
+        },
+        {
+          "x": 110.61,
+          "y": 30.04
+        },
+        {
+          "x": 111,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-4",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 127,
+          "y": 30
+        },
+        {
+          "x": 127.39,
+          "y": 30.04
+        },
+        {
+          "x": 127.77,
+          "y": 30.15
+        },
+        {
+          "x": 128.11,
+          "y": 30.34
+        },
+        {
+          "x": 128.41,
+          "y": 30.59
+        },
+        {
+          "x": 128.66,
+          "y": 30.89
+        },
+        {
+          "x": 128.85,
+          "y": 31.23
+        },
+        {
+          "x": 128.96,
+          "y": 31.61
+        },
+        {
+          "x": 129,
+          "y": 32
+        },
+        {
+          "x": 129,
+          "y": 120
+        },
+        {
+          "x": 128.96,
+          "y": 120.39
+        },
+        {
+          "x": 128.85,
+          "y": 120.77
+        },
+        {
+          "x": 128.66,
+          "y": 121.11
+        },
+        {
+          "x": 128.41,
+          "y": 121.41
+        },
+        {
+          "x": 128.11,
+          "y": 121.66
+        },
+        {
+          "x": 127.77,
+          "y": 121.85
+        },
+        {
+          "x": 127.39,
+          "y": 121.96
+        },
+        {
+          "x": 127,
+          "y": 122
+        },
+        {
+          "x": 117,
+          "y": 122
+        },
+        {
+          "x": 116.61,
+          "y": 121.96
+        },
+        {
+          "x": 116.23,
+          "y": 121.85
+        },
+        {
+          "x": 115.89,
+          "y": 121.66
+        },
+        {
+          "x": 115.59,
+          "y": 121.41
+        },
+        {
+          "x": 115.34,
+          "y": 121.11
+        },
+        {
+          "x": 115.15,
+          "y": 120.77
+        },
+        {
+          "x": 115.04,
+          "y": 120.39
+        },
+        {
+          "x": 115,
+          "y": 120
+        },
+        {
+          "x": 115,
+          "y": 32
+        },
+        {
+          "x": 115.04,
+          "y": 31.61
+        },
+        {
+          "x": 115.15,
+          "y": 31.23
+        },
+        {
+          "x": 115.34,
+          "y": 30.89
+        },
+        {
+          "x": 115.59,
+          "y": 30.59
+        },
+        {
+          "x": 115.89,
+          "y": 30.34
+        },
+        {
+          "x": 116.23,
+          "y": 30.15
+        },
+        {
+          "x": 116.61,
+          "y": 30.04
+        },
+        {
+          "x": 117,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-5",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 133,
+          "y": 30
+        },
+        {
+          "x": 133.39,
+          "y": 30.04
+        },
+        {
+          "x": 133.77,
+          "y": 30.15
+        },
+        {
+          "x": 134.11,
+          "y": 30.34
+        },
+        {
+          "x": 134.41,
+          "y": 30.59
+        },
+        {
+          "x": 134.66,
+          "y": 30.89
+        },
+        {
+          "x": 134.85,
+          "y": 31.23
+        },
+        {
+          "x": 134.96,
+          "y": 31.61
+        },
+        {
+          "x": 135,
+          "y": 32
+        },
+        {
+          "x": 135,
+          "y": 120
+        },
+        {
+          "x": 134.96,
+          "y": 120.39
+        },
+        {
+          "x": 134.85,
+          "y": 120.77
+        },
+        {
+          "x": 134.66,
+          "y": 121.11
+        },
+        {
+          "x": 134.41,
+          "y": 121.41
+        },
+        {
+          "x": 134.11,
+          "y": 121.66
+        },
+        {
+          "x": 133.77,
+          "y": 121.85
+        },
+        {
+          "x": 133.39,
+          "y": 121.96
+        },
+        {
+          "x": 133,
+          "y": 122
+        },
+        {
+          "x": 123,
+          "y": 122
+        },
+        {
+          "x": 122.61,
+          "y": 121.96
+        },
+        {
+          "x": 122.23,
+          "y": 121.85
+        },
+        {
+          "x": 121.89,
+          "y": 121.66
+        },
+        {
+          "x": 121.59,
+          "y": 121.41
+        },
+        {
+          "x": 121.34,
+          "y": 121.11
+        },
+        {
+          "x": 121.15,
+          "y": 120.77
+        },
+        {
+          "x": 121.04,
+          "y": 120.39
+        },
+        {
+          "x": 121,
+          "y": 120
+        },
+        {
+          "x": 121,
+          "y": 32
+        },
+        {
+          "x": 121.04,
+          "y": 31.61
+        },
+        {
+          "x": 121.15,
+          "y": 31.23
+        },
+        {
+          "x": 121.34,
+          "y": 30.89
+        },
+        {
+          "x": 121.59,
+          "y": 30.59
+        },
+        {
+          "x": 121.89,
+          "y": 30.34
+        },
+        {
+          "x": 122.23,
+          "y": 30.15
+        },
+        {
+          "x": 122.61,
+          "y": 30.04
+        },
+        {
+          "x": 123,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-6",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 139,
+          "y": 30
+        },
+        {
+          "x": 139.39,
+          "y": 30.04
+        },
+        {
+          "x": 139.77,
+          "y": 30.15
+        },
+        {
+          "x": 140.11,
+          "y": 30.34
+        },
+        {
+          "x": 140.41,
+          "y": 30.59
+        },
+        {
+          "x": 140.66,
+          "y": 30.89
+        },
+        {
+          "x": 140.85,
+          "y": 31.23
+        },
+        {
+          "x": 140.96,
+          "y": 31.61
+        },
+        {
+          "x": 141,
+          "y": 32
+        },
+        {
+          "x": 141,
+          "y": 120
+        },
+        {
+          "x": 140.96,
+          "y": 120.39
+        },
+        {
+          "x": 140.85,
+          "y": 120.77
+        },
+        {
+          "x": 140.66,
+          "y": 121.11
+        },
+        {
+          "x": 140.41,
+          "y": 121.41
+        },
+        {
+          "x": 140.11,
+          "y": 121.66
+        },
+        {
+          "x": 139.77,
+          "y": 121.85
+        },
+        {
+          "x": 139.39,
+          "y": 121.96
+        },
+        {
+          "x": 139,
+          "y": 122
+        },
+        {
+          "x": 129,
+          "y": 122
+        },
+        {
+          "x": 128.61,
+          "y": 121.96
+        },
+        {
+          "x": 128.23,
+          "y": 121.85
+        },
+        {
+          "x": 127.89,
+          "y": 121.66
+        },
+        {
+          "x": 127.59,
+          "y": 121.41
+        },
+        {
+          "x": 127.34,
+          "y": 121.11
+        },
+        {
+          "x": 127.15,
+          "y": 120.77
+        },
+        {
+          "x": 127.04,
+          "y": 120.39
+        },
+        {
+          "x": 127,
+          "y": 120
+        },
+        {
+          "x": 127,
+          "y": 32
+        },
+        {
+          "x": 127.04,
+          "y": 31.61
+        },
+        {
+          "x": 127.15,
+          "y": 31.23
+        },
+        {
+          "x": 127.34,
+          "y": 30.89
+        },
+        {
+          "x": 127.59,
+          "y": 30.59
+        },
+        {
+          "x": 127.89,
+          "y": 30.34
+        },
+        {
+          "x": 128.23,
+          "y": 30.15
+        },
+        {
+          "x": 128.61,
+          "y": 30.04
+        },
+        {
+          "x": 129,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-7",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 145,
+          "y": 30
+        },
+        {
+          "x": 145.39,
+          "y": 30.04
+        },
+        {
+          "x": 145.77,
+          "y": 30.15
+        },
+        {
+          "x": 146.11,
+          "y": 30.34
+        },
+        {
+          "x": 146.41,
+          "y": 30.59
+        },
+        {
+          "x": 146.66,
+          "y": 30.89
+        },
+        {
+          "x": 146.85,
+          "y": 31.23
+        },
+        {
+          "x": 146.96,
+          "y": 31.61
+        },
+        {
+          "x": 147,
+          "y": 32
+        },
+        {
+          "x": 147,
+          "y": 120
+        },
+        {
+          "x": 146.96,
+          "y": 120.39
+        },
+        {
+          "x": 146.85,
+          "y": 120.77
+        },
+        {
+          "x": 146.66,
+          "y": 121.11
+        },
+        {
+          "x": 146.41,
+          "y": 121.41
+        },
+        {
+          "x": 146.11,
+          "y": 121.66
+        },
+        {
+          "x": 145.77,
+          "y": 121.85
+        },
+        {
+          "x": 145.39,
+          "y": 121.96
+        },
+        {
+          "x": 145,
+          "y": 122
+        },
+        {
+          "x": 135,
+          "y": 122
+        },
+        {
+          "x": 134.61,
+          "y": 121.96
+        },
+        {
+          "x": 134.23,
+          "y": 121.85
+        },
+        {
+          "x": 133.89,
+          "y": 121.66
+        },
+        {
+          "x": 133.59,
+          "y": 121.41
+        },
+        {
+          "x": 133.34,
+          "y": 121.11
+        },
+        {
+          "x": 133.15,
+          "y": 120.77
+        },
+        {
+          "x": 133.04,
+          "y": 120.39
+        },
+        {
+          "x": 133,
+          "y": 120
+        },
+        {
+          "x": 133,
+          "y": 32
+        },
+        {
+          "x": 133.04,
+          "y": 31.61
+        },
+        {
+          "x": 133.15,
+          "y": 31.23
+        },
+        {
+          "x": 133.34,
+          "y": 30.89
+        },
+        {
+          "x": 133.59,
+          "y": 30.59
+        },
+        {
+          "x": 133.89,
+          "y": 30.34
+        },
+        {
+          "x": 134.23,
+          "y": 30.15
+        },
+        {
+          "x": 134.61,
+          "y": 30.04
+        },
+        {
+          "x": 135,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e0eef5",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#e0eef5",
+      "gradientColor2": "#7e9eb3",
+      "id": "plate-8",
+      "name": "Plaque d’échange",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 151,
+          "y": 30
+        },
+        {
+          "x": 151.39,
+          "y": 30.04
+        },
+        {
+          "x": 151.77,
+          "y": 30.15
+        },
+        {
+          "x": 152.11,
+          "y": 30.34
+        },
+        {
+          "x": 152.41,
+          "y": 30.59
+        },
+        {
+          "x": 152.66,
+          "y": 30.89
+        },
+        {
+          "x": 152.85,
+          "y": 31.23
+        },
+        {
+          "x": 152.96,
+          "y": 31.61
+        },
+        {
+          "x": 153,
+          "y": 32
+        },
+        {
+          "x": 153,
+          "y": 120
+        },
+        {
+          "x": 152.96,
+          "y": 120.39
+        },
+        {
+          "x": 152.85,
+          "y": 120.77
+        },
+        {
+          "x": 152.66,
+          "y": 121.11
+        },
+        {
+          "x": 152.41,
+          "y": 121.41
+        },
+        {
+          "x": 152.11,
+          "y": 121.66
+        },
+        {
+          "x": 151.77,
+          "y": 121.85
+        },
+        {
+          "x": 151.39,
+          "y": 121.96
+        },
+        {
+          "x": 151,
+          "y": 122
+        },
+        {
+          "x": 141,
+          "y": 122
+        },
+        {
+          "x": 140.61,
+          "y": 121.96
+        },
+        {
+          "x": 140.23,
+          "y": 121.85
+        },
+        {
+          "x": 139.89,
+          "y": 121.66
+        },
+        {
+          "x": 139.59,
+          "y": 121.41
+        },
+        {
+          "x": 139.34,
+          "y": 121.11
+        },
+        {
+          "x": 139.15,
+          "y": 120.77
+        },
+        {
+          "x": 139.04,
+          "y": 120.39
+        },
+        {
+          "x": 139,
+          "y": 120
+        },
+        {
+          "x": 139,
+          "y": 32
+        },
+        {
+          "x": 139.04,
+          "y": 31.61
+        },
+        {
+          "x": 139.15,
+          "y": 31.23
+        },
+        {
+          "x": 139.34,
+          "y": 30.89
+        },
+        {
+          "x": 139.59,
+          "y": 30.59
+        },
+        {
+          "x": 139.89,
+          "y": 30.34
+        },
+        {
+          "x": 140.23,
+          "y": 30.15
+        },
+        {
+          "x": 140.61,
+          "y": 30.04
+        },
+        {
+          "x": 141,
+          "y": 30
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#d3e6f0",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 90,
+      "gradientColor1": "#d3e6f0",
+      "gradientColor2": "#648aa3",
+      "id": "front-frame",
+      "name": "Bâti avant",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 92,
+          "y": 23
+        },
+        {
+          "x": 92.59,
+          "y": 23.06
+        },
+        {
+          "x": 93.15,
+          "y": 23.23
+        },
+        {
+          "x": 93.67,
+          "y": 23.51
+        },
+        {
+          "x": 94.12,
+          "y": 23.88
+        },
+        {
+          "x": 94.49,
+          "y": 24.33
+        },
+        {
+          "x": 94.77,
+          "y": 24.85
+        },
+        {
+          "x": 94.94,
+          "y": 25.41
+        },
+        {
+          "x": 95,
+          "y": 26
+        },
+        {
+          "x": 95,
+          "y": 129
+        },
+        {
+          "x": 94.94,
+          "y": 129.59
+        },
+        {
+          "x": 94.77,
+          "y": 130.15
+        },
+        {
+          "x": 94.49,
+          "y": 130.67
+        },
+        {
+          "x": 94.12,
+          "y": 131.12
+        },
+        {
+          "x": 93.67,
+          "y": 131.49
+        },
+        {
+          "x": 93.15,
+          "y": 131.77
+        },
+        {
+          "x": 92.59,
+          "y": 131.94
+        },
+        {
+          "x": 92,
+          "y": 132
+        },
+        {
+          "x": 82,
+          "y": 132
+        },
+        {
+          "x": 81.41,
+          "y": 131.94
+        },
+        {
+          "x": 80.85,
+          "y": 131.77
+        },
+        {
+          "x": 80.33,
+          "y": 131.49
+        },
+        {
+          "x": 79.88,
+          "y": 131.12
+        },
+        {
+          "x": 79.51,
+          "y": 130.67
+        },
+        {
+          "x": 79.23,
+          "y": 130.15
+        },
+        {
+          "x": 79.06,
+          "y": 129.59
+        },
+        {
+          "x": 79,
+          "y": 129
+        },
+        {
+          "x": 79,
+          "y": 26
+        },
+        {
+          "x": 79.06,
+          "y": 25.41
+        },
+        {
+          "x": 79.23,
+          "y": 24.85
+        },
+        {
+          "x": 79.51,
+          "y": 24.33
+        },
+        {
+          "x": 79.88,
+          "y": 23.88
+        },
+        {
+          "x": 80.33,
+          "y": 23.51
+        },
+        {
+          "x": 80.85,
+          "y": 23.23
+        },
+        {
+          "x": 81.41,
+          "y": 23.06
+        },
+        {
+          "x": 82,
+          "y": 23
+        }
+      ],
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 4,
+      "id": "tie-rod-0",
+      "name": "Tirant",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 89,
+      "x": 75,
+      "y": 39
+    },
+    {
+      "cx": 80,
+      "cy": 41,
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "id": "nut-left-0",
+      "name": "Boulon",
+      "opacity": 1,
+      "rx": 2,
+      "ry": 2,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "ellipse"
+    },
+    {
+      "fill": "none",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "nut-left-0-slot",
+      "name": "Fente",
+      "opacity": 1,
+      "stroke": "#526879",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0.7,
+      "textAnchor": "start",
+      "type": "line",
+      "x1": 79,
+      "x2": 81,
+      "y1": 41.4,
+      "y2": 40.6
+    },
+    {
+      "cx": 157,
+      "cy": 41,
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "id": "nut-right-0",
+      "name": "Boulon",
+      "opacity": 1,
+      "rx": 2,
+      "ry": 2,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "ellipse"
+    },
+    {
+      "fill": "none",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "nut-right-0-slot",
+      "name": "Fente",
+      "opacity": 1,
+      "stroke": "#526879",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0.7,
+      "textAnchor": "start",
+      "type": "line",
+      "x1": 156,
+      "x2": 158,
+      "y1": 41.4,
+      "y2": 40.6
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 4,
+      "id": "tie-rod-1",
+      "name": "Tirant",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 89,
+      "x": 75,
+      "y": 113
+    },
+    {
+      "cx": 80,
+      "cy": 115,
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "id": "nut-left-1",
+      "name": "Boulon",
+      "opacity": 1,
+      "rx": 2,
+      "ry": 2,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "ellipse"
+    },
+    {
+      "fill": "none",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "nut-left-1-slot",
+      "name": "Fente",
+      "opacity": 1,
+      "stroke": "#526879",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0.7,
+      "textAnchor": "start",
+      "type": "line",
+      "x1": 79,
+      "x2": 81,
+      "y1": 115.4,
+      "y2": 114.6
+    },
+    {
+      "cx": 157,
+      "cy": 115,
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "id": "nut-right-1",
+      "name": "Boulon",
+      "opacity": 1,
+      "rx": 2,
+      "ry": 2,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "ellipse"
+    },
+    {
+      "fill": "none",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "nut-right-1-slot",
+      "name": "Fente",
+      "opacity": 1,
+      "stroke": "#526879",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 0.7,
+      "textAnchor": "start",
+      "type": "line",
+      "x1": 156,
+      "x2": 158,
+      "y1": 115.4,
+      "y2": 114.6
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 5,
+      "id": "foot-left",
+      "name": "Pied avant",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 29,
+      "x": 73,
+      "y": 132
+    },
+    {
+      "fill": "#eef5f8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#eef5f8",
+      "gradientColor2": "#7895a5",
+      "height": 5,
+      "id": "foot-right",
+      "name": "Pied arrière",
+      "opacity": 1,
+      "stroke": "#405462",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 23,
+      "x": 141,
+      "y": 132
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 14,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "tag",
+      "name": "Repère",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round",
+      "strokeWidth": 1.2,
+      "text": "HX-101",
+      "textAnchor": "middle",
+      "type": "text",
+      "x": 120,
+      "y": 158
+    }
+  ],
+  "thumbnail": "data:image/png;base64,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",
+  "title": "Échangeur à plaques",
+  "version": "1.0",
+  "width": 240
+}

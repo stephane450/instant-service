@@ -1,0 +1,4 @@
+[toolchain]
+# Resolve stable for the native host (MSVC on Windows, Apple on macOS).
+channel = "stable"
+profile = "minimal"

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Expressions du Designer IHM</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#expressions-du-designer-ihm"
+id="toc-expressions-du-designer-ihm">Expressions du Designer IHM</a>
+<ul>
+<li><a href="#important" id="toc-important">Important</a></li>
+<li><a href="#binding-simple" id="toc-binding-simple">Binding
+simple</a></li>
+<li><a href="#symboles-et-faceplates"
+id="toc-symboles-et-faceplates">Symboles et faceplates</a></li>
+<li><a href="#expressions-arithmétiques"
+id="toc-expressions-arithmétiques">Expressions arithmétiques</a></li>
+<li><a href="#comparaisons" id="toc-comparaisons">Comparaisons</a></li>
+<li><a href="#expressions-logiques"
+id="toc-expressions-logiques">Expressions logiques</a></li>
+<li><a href="#opérateurs" id="toc-opérateurs">Opérateurs</a></li>
+<li><a href="#fonctions-mathématiques"
+id="toc-fonctions-mathématiques">Fonctions mathématiques</a></li>
+<li><a href="#conversion-de-température"
+id="toc-conversion-de-température">Conversion de température</a></li>
+<li><a href="#visibilité-conditionnelle"
+id="toc-visibilité-conditionnelle">Visibilité conditionnelle</a></li>
+<li><a href="#pourcentage" id="toc-pourcentage">Pourcentage</a></li>
+<li><a href="#animation" id="toc-animation">Animation</a></li>
+<li><a href="#détection-automatique"
+id="toc-détection-automatique">Détection automatique</a></li>
+<li><a href="#variables" id="toc-variables">Variables</a></li>
+<li><a href="#ternaire" id="toc-ternaire">Ternaire</a></li>
+<li><a href="#différence-avec-le-langage-is"
+id="toc-différence-avec-le-langage-is">Différence avec le langage
+IS</a></li>
+</ul></li>
+</ul>
+</nav>
+<h2 id="expressions-du-designer-ihm">Expressions du Designer IHM</h2>
+<h3 id="important">Important</h3>
+<p>Le système d'expressions décrit dans ce document est <strong>distinct
+du langage InstantService</strong>.</p>
+<p>Il est utilisé exclusivement dans le Designer IHM, notamment pour
+:</p>
+<ul>
+<li>les bindings ;</li>
+<li>les animations ;</li>
+<li>les propriétés dynamiques des composants.</li>
+</ul>
+<p>Les expressions mettent à jour l’affichage à partir des valeurs du
+contexte.</p>
+<h3 id="binding-simple">Binding simple</h3>
+<p>Un chemin de variable peut être utilisé directement :</p>
+<pre class="text"><code>monitoring.temperature</code></pre>
+<p>Le composant affiche ou utilise directement cette valeur.</p>
+<h3 id="symboles-et-faceplates">Symboles et faceplates</h3>
+<p>Les bindings libres d'un faceplate peuvent utiliser les variables du
+contexte, les propriétés du symbole (<code>props.nom</code>) et les
+champs relatifs du template (<code>this.champ</code>) et les variables
+spéciales décrites ci-dessous. Le navigateur de tags propose ces sources
+et décrit les variables spéciales dans la langue de l’interface. Une
+sélection est insérée immédiatement dans le champ d’expression.</p>
+<pre class="text"><code>this.temperature &gt; props.seuil &amp;&amp; monitoring.enabled</code></pre>
+<p>Pour un faceplate lié à <code>batterie1</code>,
+<code>this.temperature</code> devient
+<code>batterie1.temperature</code>. La même définition fonctionne donc
+pour plusieurs instances, sans modifier ses expressions. Les références
+dans les chaînes entre guillemets restent des textes littéraux.</p>
+<p>Les actions <strong>Affecter une variable</strong> et
+<strong>Inverser un booléen</strong> utilisent aussi le navigateur. Leur
+cible peut être un chemin du contexte ou un champ relatif
+<code>this.champ</code>, mais pas une expression ni une propriété
+<code>props.*</code> : les propriétés du symbole sont des valeurs
+d'entrée, pas des cibles d'écriture.</p>
+<p>Une action peut être portée directement par une instance de symbole,
+dont le cadre devient alors interactif. Les événements propagés, comme
+le clic, le double-clic ou le clic droit, déclenchent aussi les actions
+des parents : une action sur un enfant ne masque pas celle du symbole.
+Leur coexistence reste un choix de conception de la vue.</p>
+<h4 id="variables-spéciales-en-lecture-seule">Variables spéciales en
+lecture seule</h4>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Valeur</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$faceplate</code></td>
+<td>Nom de la définition de faceplate</td>
+<td><code>Vanne de régulation</code></td>
+</tr>
+<tr>
+<td><code>$instance</code></td>
+<td>Chemin complet de l’instance liée</td>
+<td><code>atelier.circuit.vanne</code></td>
+</tr>
+<tr>
+<td><code>$state</code></td>
+<td>Nom de l’état courant du symbole</td>
+<td><code>Ouvert</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ces trois variables sont des chaînes de caractères. Elles peuvent
+servir dans les textes, propriétés et bindings du symbole et de ses
+éléments. Le contexte est propre à chaque incorporation ; un symbole
+imbriqué utilise son propre contexte. <code>this.champ</code> continue à
+désigner les données de l’instance liée.</p>
+<p>Exemple de texte dynamique :</p>
+<pre class="text"><code>$faceplate + &quot; — &quot; + $instance + &quot; : &quot; + $state</code></pre>
+<p>Entre guillemets, <code>"$state"</code> reste le texte littéral
+<code>$state</code>. Ces valeurs ne sont pas des cibles d’écriture et ne
+sont pas proposées pour les actions d’affectation de variable.</p>
+<p><strong><code>$state</code> est interdit dans les règles d’activation
+d’état</strong>, y compris via une propriété de symbole qui le
+référence. Un message explicite signale cet usage pour éviter une
+dépendance circulaire. <code>$faceplate</code> et <code>$instance</code>
+restent utilisables dans ces règles.</p>
+<h4 id="pilotage-des-états-par-règles">Pilotage des états par
+règles</h4>
+<p>Chaque règle associe un état à une expression booléenne. Les règles
+sont évaluées de haut en bas : <strong>la première expression qui vaut
+<code>true</code> gagne</strong>. Si aucune ne correspond, le symbole
+affiche son état par défaut.</p>
+<table>
+<thead>
+<tr>
+<th>Priorité</th>
+<th>État</th>
+<th>Expression d’activation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Défaut</td>
+<td><code>this.defaut</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ouvert</td>
+<td><code>this.position &gt;= 95</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Fermé</td>
+<td><code>this.position &lt;= 5</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>En mouvement</td>
+<td><code>this.position &gt; 5 &amp;&amp; this.position &lt; 95</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les boutons <strong>Monter</strong> et <strong>Descendre</strong>
+modifient la priorité. Les règles peuvent être ajoutées et supprimées ;
+il n’y a pas de limite à deux états.</p>
+<p>Le pilotage suit cette priorité :</p>
+<ol type="1">
+<li>Règles définies dans la faceplate : dans son éditeur, désélectionner
+les formes puis ouvrir <strong>Bindings → Pilotage de l’état de la
+faceplate</strong>.</li>
+<li>Sans règles dans la faceplate, binding défini sur le symbole à
+l’incorporation.</li>
+<li>Sans binding à ces deux niveaux, état choisi manuellement.</li>
+</ol>
+<p>Lorsqu’un pilotage est défini dans la faceplate, l’incorporation
+affiche ce comportement en lecture seule avec un lien vers sa
+définition. Les expressions utilisant <code>this.champ</code> sont
+résolues pour chaque instance liée.</p>
+<h4 id="binding-détat-textuel">Binding d’état textuel</h4>
+<p>Le binding <strong>state</strong> d'une instance de symbole peut
+aussi recevoir un texte contenant le nom exact ou l'identifiant d'un
+état. Il est également disponible dans la liste des bindings sous
+<strong>state</strong>. Par exemple, <code>monitoring.etat</code> peut
+fournir <code>"Alarme"</code>, ou une expression constante
+<code>"Alarme"</code> peut être saisie directement. Un nom inconnu
+affiche l'état par défaut ; une valeur non textuelle conserve l'état
+courant.</p>
+<p>Le contenu et les bindings sont actualisés sans rouvrir la vue, y
+compris pour les symboles imbriqués et les faceplates. Sans binding
+d'état, le sélecteur d'état statique conserve son fonctionnement
+habituel.</p>
+<p>Les mappings IS existants restent prioritaires sur les bindings
+libres d'une même propriété graphique. Retirer le mapping permet de
+définir ou modifier son binding libre ; les autres propriétés restent
+indépendantes.</p>
+<h3 id="expressions-arithmétiques">Expressions arithmétiques</h3>
+<pre class="text"><code>temp.value * 1.8 + 32</code></pre>
+<pre class="text"><code>(max.value + min.value) / 2</code></pre>
+<pre class="text"><code>count.value * 100 / total.value</code></pre>
+<h3 id="comparaisons">Comparaisons</h3>
+<pre class="text"><code>status.value == &quot;running&quot;</code></pre>
+<pre class="text"><code>level.value &gt;= threshold.value</code></pre>
+<pre class="text"><code>counter.value != 0</code></pre>
+<h3 id="expressions-logiques">Expressions logiques</h3>
+<pre class="text"><code>temperature.value &gt; 25 &amp;&amp; humidity.value &lt; 60</code></pre>
+<pre class="text"><code>alarm.value || warning.value</code></pre>
+<pre class="text"><code>!pump.enabled</code></pre>
+<h3 id="opérateurs">Opérateurs</h3>
+<h4 id="arithmétiques">Arithmétiques</h4>
+<table>
+<thead>
+<tr>
+<th>Opérateur</th>
+<th>Opération</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code></td>
+<td>Addition</td>
+<td><code>7 + 3</code></td>
+<td><code>10</code></td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Soustraction</td>
+<td><code>7 - 3</code></td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Multiplication</td>
+<td><code>7 * 3</code></td>
+<td><code>21</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>Division</td>
+<td><code>7 / 2</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>Reste de la division</td>
+<td><code>7 % 3</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Puissance : élève le nombre de gauche à la puissance de droite</td>
+<td><code>2 ** 3</code></td>
+<td><code>8</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>**</code> ne multiplie pas les deux nombres :
+<code>2 ** 3</code> signifie <code>2 × 2 × 2</code>. Il est équivalent à
+<code>pow(2, 3)</code>. Une puissance peut aussi être fractionnaire :
+<code>9 ** 0.5</code> donne <code>3</code>.</p>
+<h4 id="comparaison">Comparaison</h4>
+<p>Une comparaison renvoie un booléen : <code>true</code> (vrai) ou
+<code>false</code> (faux).</p>
+<table>
+<thead>
+<tr>
+<th>Opérateur</th>
+<th>Comparaison</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>==</code></td>
+<td>Égal à</td>
+<td><code>5 == 5</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>!=</code></td>
+<td>Différent de</td>
+<td><code>5 != 5</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>&lt;</code></td>
+<td>Strictement inférieur à</td>
+<td><code>3 &lt; 5</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>&gt;</code></td>
+<td>Strictement supérieur à</td>
+<td><code>3 &gt; 5</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>&lt;=</code></td>
+<td>Inférieur ou égal à</td>
+<td><code>5 &lt;= 5</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>&gt;=</code></td>
+<td>Supérieur ou égal à</td>
+<td><code>4 &gt;= 5</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>Pour comparer un texte, utiliser des guillemets :
+<code>"marche" == "marche"</code> donne <code>true</code>.</p>
+<h4 id="logiques">Logiques</h4>
+<p>Ces exemples utilisent des valeurs booléennes.</p>
+<table>
+<thead>
+<tr>
+<th>Opérateur</th>
+<th>Opération</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>ET : les deux conditions doivent être vraies</td>
+<td><code>true &amp;&amp; false</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>OU : au moins une condition doit être vraie</td>
+<td><code>true || false</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>NON : inverse le booléen</td>
+<td><code>!false</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="groupement">Groupement</h4>
+<table>
+<thead>
+<tr>
+<th>Opérateur</th>
+<th>Utilisation</th>
+<th>Exemple</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>( )</code></td>
+<td>Regroupe un calcul pour le réaliser en premier</td>
+<td><code>(2 + 3) * 4</code></td>
+<td><code>20</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sans parenthèses, <code>2 + 3 * 4</code> donne <code>14</code> : la
+multiplication passe avant l’addition. Les parenthèses permettent de
+rendre explicite le calcul souhaité.</p>
+<h3 id="fonctions-mathématiques">Fonctions mathématiques</h3>
+<p>Les fonctions disponibles comprennent :</p>
+<pre class="text"><code>abs(x)
+ceil(x)
+floor(x)
+round(x)
+min(a, b)
+max(a, b)
+sqrt(x)
+pow(x, y)
+sin(x)
+cos(x)
+tan(x)</code></pre>
+<p>Exemple :</p>
+<pre class="text"><code>round(temperature.value * 10) / 10</code></pre>
+<h3 id="conversion-de-température">Conversion de température</h3>
+<p>Pour une propriété <code>text</code> :</p>
+<pre class="text"><code>round(temp.celsius * 1.8 + 32) + &quot;°F&quot;</code></pre>
+<h3 id="visibilité-conditionnelle">Visibilité conditionnelle</h3>
+<p>Pour une propriété <code>visibility</code> :</p>
+<pre class="text"><code>status.value == &quot;active&quot;</code></pre>
+<p>Une valeur <code>true</code> rend le composant visible ;
+<code>false</code> le masque.</p>
+<h3 id="pourcentage">Pourcentage</h3>
+<pre class="text"><code>round(progress.value / total.value * 100) + &quot;%&quot;</code></pre>
+<h3 id="animation">Animation</h3>
+<p>Exemple de transformation :</p>
+<pre class="text"><code>&quot;rotate(&quot; + (angle.value % 360) + &quot; 100 100)&quot;</code></pre>
+<h3 id="détection-automatique">Détection automatique</h3>
+<p>Le Designer distingue automatiquement :</p>
+<pre class="text"><code>monitoring.temperature</code></pre>
+<p>d'une expression telle que :</p>
+<pre class="text"><code>monitoring.temperature * 1.8 + 32</code></pre>
+<p>Une référence simple est traitée comme un binding direct.</p>
+<p>Une expression contenant des opérateurs ou fonctions est évaluée
+dynamiquement.</p>
+<h3 id="variables">Variables</h3>
+<p>Les chemins utilisent la notation pointée :</p>
+<pre class="text"><code>instance.field.subfield</code></pre>
+<p>Les chaînes de caractères utilisent des guillemets simples ou
+doubles.</p>
+<h3 id="ternaire">Ternaire</h3>
+<p>L'opérateur ternaire <code>? :</code> <strong>n'est pas
+supporté</strong>.</p>
+<p>Il ne faut donc pas utiliser :</p>
+<pre class="text"><code>level.value &gt; 80 ? &quot;high&quot; : &quot;low&quot;</code></pre>
+<p>Pour obtenir un comportement conditionnel, utiliser plusieurs
+bindings ou mécanismes conditionnels du Designer.</p>
+<h3 id="différence-avec-le-langage-is">Différence avec le langage
+IS</h3>
+<p>Le langage IS et ce langage d'expressions ne doivent pas être
+considérés comme une seule syntaxe.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Langage IS</th>
+<th>Expressions Designer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Usage</td>
+<td>Programmation du système</td>
+<td>Bindings / animations</td>
+</tr>
+<tr>
+<td><code>var</code></td>
+<td>Oui</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Templates</td>
+<td>Oui</td>
+<td>Non</td>
+</tr>
+<tr>
+<td>Fonctions utilisateur</td>
+<td>Oui</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>Non documenté</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Non documenté</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Fonctions mathématiques</td>
+<td>Selon les fonctions IS disponibles</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Ternaire</td>
+<td>Non</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table>
+<p>Pour configurer un affichage, utilisez la syntaxe et les fonctions
+présentées dans ce guide ; les instructions et fonctions utilisateur du
+langage IS ne sont pas disponibles dans ces champs.</p>
+</body>
+</html>

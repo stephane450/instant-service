@@ -1,0 +1,37 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3030
+  },
+  "ui": {
+    "default_language": "fr",
+    "allow_language_selection": true
+  },
+  "cors": {
+    "allow_origin": "*",
+    "allow_methods": "*",
+    "allow_headers": "*"
+  },
+  "security": {
+    "persistent_login_max_duration_hours": 168,
+    "certificate_path": "own/web_cert.pem",
+    "private_key_path": "private/web_key.pem",
+    "login_rate_limit": {
+      "enabled": true,
+      "max_attempts": 5,
+      "window_seconds": 300,
+      "lockout_seconds": 900
+    }
+  },
+  "modules": {
+    "editor": true,
+    "designer": true,
+    "schedulers": true,
+    "assistant": true,
+    "admin": true,
+    "acquisition": true,
+    "runtime_debug_bar": true,
+    "energy_manager": true
+  
+  }
+}

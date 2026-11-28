@@ -1,0 +1,5 @@
+template FaceplatePump {
+    attribute published running: bool = false;
+    attribute published motor: FaceplateMotor = new FaceplateMotor {};
+    alarm pompe_arretee(label: "État de la pompe", normal_label: "Pompe en marche", fault_label: "Pompe arrêtée", severity: "medium") when !running;
+}

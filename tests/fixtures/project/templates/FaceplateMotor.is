@@ -1,0 +1,4 @@
+template FaceplateMotor {
+    attribute published speed: float = 1450;
+    alarm survitesse(severity: "high", label: "Vitesse du moteur", normal_label: "Vitesse normale", fault_label: "Survitesse moteur !") when speed > 1500;
+}

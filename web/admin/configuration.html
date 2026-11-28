@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2025 Stéphane Berruer
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ -->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="configuration.pageTitle">Configuration des serveurs - Instant Service</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/common/navbar.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/configuration.css">
+    <script src="/common/i18n-common.js" defer></script>
+    <script src="/admin/configuration-i18n.js" defer></script>
+    <script src="/common/i18n.js" defer></script>
+    <script src="/common/auth-widget.js" defer></script>
+    <script src="/common/error-banner.js" data-required-rights="admin.manage_configuration" defer></script>
+    <script src="/admin/configuration-schema.js" defer></script>
+    <script src="/admin/configuration.js" defer></script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" class="navbar-brand">Instant Service</a>
+        <div class="navbar-title" data-i18n="configuration.title">Configuration des serveurs</div>
+        <div class="navbar-actions" id="navbar-actions"><a href="/admin/" class="navbar-button" data-i18n="configuration.admin">Administration</a></div>
+    </div>
+    <main class="configuration-container">
+        <h1 data-i18n="configuration.title">Configuration des serveurs</h1>
+        <p class="configuration-intro" data-i18n="configuration.intro">Préparez les réglages du prochain démarrage. Les serveurs en cours d’exécution conservent leurs paramètres actuels.</p>
+        <div id="access-status" role="status" aria-live="polite" data-i18n="configuration.checking">Vérification des droits…</div>
+        <div id="configuration-workspace" hidden>
+            <p class="configuration-notice" data-i18n="configuration.notice">Chaque enregistrement conserve la version précédente dans un fichier .json.bak. Les changements nécessitent un redémarrage, sauf la durée maximale des connexions persistantes, appliquée immédiatement.</p>
+            <div class="tabs" role="tablist" aria-label="Serveur à configurer" data-i18n-aria-label="configuration.tabs">
+                <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-server" id="tab-server" data-config="server" data-i18n="configuration.web">Serveur web</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-opcua" id="tab-opcua" data-config="opcua" tabindex="-1" data-i18n="configuration.opcua">Serveur OPC UA</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ai" id="tab-ai" data-config="ai" data-i18n="configuration.aiTab" tabindex="-1">Assistant IA</button>
+                <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-historian" id="tab-historian" data-config="historian" data-i18n="configuration.historianTab" tabindex="-1">Historisation</button>
+            </div>
+            <section id="panel-server" role="tabpanel" aria-labelledby="tab-server"></section>
+            <section id="panel-opcua" role="tabpanel" aria-labelledby="tab-opcua" hidden></section>
+            <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden></section>
+            <section id="panel-historian" role="tabpanel" aria-labelledby="tab-historian" hidden></section>
+        </div>
+    </main>
+</body>
+</html>

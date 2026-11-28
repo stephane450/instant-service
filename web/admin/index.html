@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Instant Service</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/common/navbar.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script src="/admin/configuration-link.js" defer></script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" class="navbar-brand">Instant Service</a>
+        <div class="navbar-title">Administration - Instant Service</div>
+        <div class="navbar-actions" id="navbar-actions">
+            <a href="/admin/rights.html" class="navbar-button">👥 Droits &amp; Utilisateurs</a>
+            <a href="/admin/websocket-monitor.html" class="navbar-button">📡 WebSocket Monitor</a>
+            <a href="/assistant/" class="navbar-button">Assistant</a>
+        </div>
+    </div>
+
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script>InstantServiceAuthWidget.mount('#navbar-actions');</script>
+
+    <div class="page-layout">
+        <div class="admin-container">
+
+            <!-- Onglets -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="topics">Topics</button>
+                <button class="tab-btn" data-tab="documents">Documents</button>
+            </div>
+
+            <!-- Stats bar (partagée) -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Topics</span>
+                    <span class="stat-value" id="total-topics">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Documents</span>
+                    <span class="stat-value" id="total-docs">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Actifs</span>
+                    <span class="stat-value" id="active-docs">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Ollama</span>
+                    <span class="stat-value" id="ollama-status">-</span>
+                </div>
+            </div>
+
+            <!-- ── Onglet Topics ── -->
+            <div id="tab-topics" class="tab-panel active">
+                <div class="panel-toolbar">
+                    <button class="btn btn-primary" id="btn-new-topic">+ Nouveau topic</button>
+                </div>
+
+                <!-- Formulaire création topic (masqué par défaut) -->
+                <div class="inline-form" id="new-topic-form" style="display:none">
+                    <input type="text" id="topic-name-input" placeholder="Nom du topic *" maxlength="100">
+                    <input type="text" id="topic-desc-input" placeholder="Description (optionnelle)" maxlength="250">
+                    <button class="btn btn-primary" id="btn-save-topic">Créer</button>
+                    <button class="btn btn-cancel" id="btn-cancel-topic">Annuler</button>
+                </div>
+
+                <div id="topics-list">
+                    <div class="loading-state">Chargement...</div>
+                </div>
+            </div>
+
+            <!-- ── Onglet Documents ── -->
+            <div id="tab-documents" class="tab-panel">
+                <div class="panel-toolbar">
+                    <div class="toolbar-left">
+                        <input type="text" id="search-input" placeholder="Rechercher un document..." class="search-box">
+                        <select id="filter-topic" class="filter-select">
+                            <option value="">Tous les topics</option>
+                        </select>
+                        <select id="filter-active" class="filter-select">
+                            <option value="">Tous</option>
+                            <option value="1">Actifs</option>
+                            <option value="0">Inactifs</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-upload">↑ Uploader des documents</button>
+                </div>
+
+                <!-- Zone upload (masquée par défaut) -->
+                <div class="upload-zone" id="upload-zone" style="display:none">
+                    <div class="upload-header">
+                        <label>Topic de destination *</label>
+                        <select id="upload-topic-select" class="filter-select">
+                            <option value="">-- Choisir un topic --</option>
+                        </select>
+                        <button class="btn btn-cancel btn-sm" id="btn-cancel-upload">✕</button>
+                    </div>
+                    <div class="drop-area" id="drop-area">
+                        <div class="drop-icon">📄</div>
+                        <div class="drop-text">Glissez des fichiers ici ou <label class="file-link" for="file-input">cliquez pour sélectionner</label></div>
+                        <div class="drop-hint">Formats acceptés : PDF, TXT</div>
+                        <input type="file" id="file-input" multiple accept=".pdf,.txt" style="display:none">
+                    </div>
+                    <div id="upload-queue"></div>
+                </div>
+
+                <div class="documents-table-wrap">
+                    <table class="documents-table" id="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Fichier</th>
+                                <th>Topic</th>
+                                <th>Format</th>
+                                <th class="col-num">Taille</th>
+                                <th class="col-num">Chunks</th>
+                                <th class="col-num">Indexé</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documents-tbody">
+                            <tr><td colspan="8" class="loading-state">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bandeau latéral diagnostics RAG -->
+        <aside class="diag-panel">
+            <div class="diag-header">
+                <span class="diag-title">Diagnostics RAG</span>
+                <span class="diag-count" id="diag-count">0 / 100</span>
+                <button class="diag-refresh" id="diag-refresh" title="Rafraîchir">↺</button>
+            </div>
+            <div class="diag-list" id="diag-list">
+                <div class="diag-empty">Aucune requête enregistrée</div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modale suppression -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h2>Confirmer la suppression</h2>
+            <p>Êtes-vous sûr de vouloir supprimer <strong id="delete-target-name"></strong> ?</p>
+            <p id="delete-warning" class="delete-warning"></p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancel-delete">Annuler</button>
+                <button class="btn btn-danger" id="confirm-delete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/admin/admin.js"></script>
+</body>
+</html>

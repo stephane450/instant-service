@@ -1,0 +1,9 @@
+{
+  "api": {},
+  "ui": {
+    "title": "InstantService Web Interface",
+    "theme": "light",
+    "refreshInterval": 5000
+  }
+}
+

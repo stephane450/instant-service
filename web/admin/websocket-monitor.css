@@ -1,0 +1,140 @@
+/* Styles spécifiques à la page WebSocket Monitor (web/admin/websocket-monitor.html)
+   S'appuie sur les variables et classes communes définies dans admin.css */
+
+.stat-value.warning { color: var(--warning); }
+.stat-value.danger  { color: var(--error-color); }
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.form-field label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.inline-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-basis: 100%;
+    margin-top: 4px;
+}
+
+.config-status { font-size: 13px; }
+.config-status.success { color: var(--success); }
+.config-status.error   { color: var(--error-color); }
+
+/* ── Clients ── */
+.documents-table tr.empty-state td {
+    text-align: center;
+    padding: 32px 10px;
+    color: var(--text-muted);
+}
+
+.client-id {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    color: var(--text-primary) !important;
+}
+
+.client-latency.warning { color: var(--warning); }
+.client-latency.danger  { color: var(--error-color); }
+
+.btn-disconnect {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    border: 1px solid var(--danger);
+    background: none;
+    color: var(--error-color);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-disconnect:hover { background: var(--danger); color: white; }
+
+/* ── Buffer ── */
+.monitor-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.buffer-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.buffer-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.buffer-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.buffer-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-base);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.3s;
+}
+
+.progress-fill.warning { background: var(--warning); }
+.progress-fill.danger  { background: var(--danger); }
+
+.progress-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    min-width: 48px;
+    text-align: right;
+}
+
+/* ── Actions ── */
+.action-result {
+    display: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+}
+
+.action-result.visible { display: block; }
+.action-result.success { border-color: var(--success); color: var(--success); }
+.action-result.error   { border-color: var(--error-color); color: var(--error-color); }

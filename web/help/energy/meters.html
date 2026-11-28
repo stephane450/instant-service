@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Compteurs, usages et localisations</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#compteurs-usages-et-localisations"
+id="toc-compteurs-usages-et-localisations">compteurs, usages et
+localisations</a>
+<ul>
+<li><a href="#1-comprendre-les-trois-dimensions"
+id="toc-1-comprendre-les-trois-dimensions">1. Comprendre les trois
+dimensions</a>
+<ul>
+<li><a href="#partir-du-besoin" id="toc-partir-du-besoin">Partir du
+besoin</a></li>
+</ul></li>
+<li><a href="#2-configurer-un-premier-bâtiment"
+id="toc-2-configurer-un-premier-bâtiment">2. Configurer un premier
+bâtiment</a></li>
+<li><a href="#3-organiser-les-localisations"
+id="toc-3-organiser-les-localisations">3. Organiser les
+localisations</a></li>
+<li><a href="#4-définir-les-usages" id="toc-4-définir-les-usages">4.
+Définir les usages</a>
+<ul>
+<li><a href="#usages-multiples" id="toc-usages-multiples">Usages
+multiples</a></li>
+</ul></li>
+<li><a href="#5-configurer-la-mesure-dun-compteur"
+id="toc-5-configurer-la-mesure-dun-compteur">5. Configurer la mesure
+d'un compteur</a>
+<ul>
+<li><a href="#champs-communs" id="toc-champs-communs">Champs
+communs</a></li>
+<li><a href="#source-contexte-ou-questdb"
+id="toc-source-contexte-ou-questdb">Source Contexte ou QuestDB</a></li>
+<li><a href="#index-cumulatif" id="toc-index-cumulatif">Index
+cumulatif</a></li>
+<li><a href="#puissance-ou-débit-à-intégrer"
+id="toc-puissance-ou-débit-à-intégrer">Puissance ou débit à
+intégrer</a></li>
+<li><a href="#estimation" id="toc-estimation">Estimation</a></li>
+</ul></li>
+<li><a href="#6-sous-comptage-et-lecture-des-résultats"
+id="toc-6-sous-comptage-et-lecture-des-résultats">6. Sous-comptage et
+lecture des résultats</a>
+<ul>
+<li><a href="#période-couverture-et-absence-de-données"
+id="toc-période-couverture-et-absence-de-données">Période, couverture et
+absence de données</a></li>
+</ul></li>
+<li><a href="#7-exploiter-et-maintenir-la-configuration"
+id="toc-7-exploiter-et-maintenir-la-configuration">7. Exploiter et
+maintenir la configuration</a>
+<ul>
+<li><a href="#grille-arborescence-et-modifications-groupées"
+id="toc-grille-arborescence-et-modifications-groupées">Grille,
+arborescence et modifications groupées</a></li>
+<li><a href="#droits-et-stockage" id="toc-droits-et-stockage">Droits et
+stockage</a></li>
+<li><a href="#diagnostic-rapide" id="toc-diagnostic-rapide">Diagnostic
+rapide</a></li>
+</ul></li>
+<li><a href="#description-des-compteurs"
+id="toc-description-des-compteurs">Description des compteurs</a></li>
+<li><a href="#consommation-par-période"
+id="toc-consommation-par-période">Consommation par période</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="compteurs-usages-et-localisations">compteurs, usages et
+localisations</h1>
+<p>L'Energy Manager transforme des historiques de mesures en
+consommations et les organise pour les consulter par bâtiment, usage ou
+périmètre de comptage. Ce guide accompagne la configuration et explique
+comment lire les résultats.</p>
+<h2 id="1-comprendre-les-trois-dimensions">1. Comprendre les trois
+dimensions</h2>
+<table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Question</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Localisation</strong></td>
+<td>Où se trouve le compteur ?</td>
+<td>Site Lyon → Bâtiment A → Étage 1</td>
+</tr>
+<tr>
+<td><strong>Usage</strong></td>
+<td>À quoi correspond sa consommation ?</td>
+<td>Électricité, Chauffage, Éclairage</td>
+</tr>
+<tr>
+<td><strong>Compteur parent</strong></td>
+<td>Dans quel comptage est-il inclus ?</td>
+<td>Général bâtiment → Général étage → Éclairage</td>
+</tr>
+</tbody>
+</table>
+<p>Ces dimensions sont indépendantes. Déplacer un compteur sous un autre
+ne change ni sa localisation ni ses usages. Une localisation ne crée pas
+automatiquement un compteur général. Un usage ne crée pas de relation
+parent/enfant.</p>
+<p>Un compteur possède au moins un usage, une localisation facultative
+et au plus un compteur parent. Plusieurs compteurs racines et plusieurs
+localisations racines sont possibles.</p>
+<h3 id="partir-du-besoin">Partir du besoin</h3>
+<table>
+<thead>
+<tr>
+<th>Je veux…</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Suivre un index électrique en kWh</td>
+<td>Compteur cumulatif, coefficient 1</td>
+</tr>
+<tr>
+<td>Convertir des impulsions en volume</td>
+<td>Compteur cumulatif, coefficient en volume par impulsion</td>
+</tr>
+<tr>
+<td>Calculer une énergie depuis une puissance</td>
+<td>Puissance ou débit, unité mesurée W/kW/MW et résultat en
+Wh/kWh/MWh/J…</td>
+</tr>
+<tr>
+<td>Calculer un volume depuis un débit</td>
+<td>Puissance ou débit, par exemple L/min vers m³</td>
+</tr>
+<tr>
+<td>Lire une série déjà alimentée dans QuestDB</td>
+<td>Source QuestDB, chemin de la série Historian</td>
+</tr>
+<tr>
+<td>Regrouper les mesures d'un bâtiment</td>
+<td>Localisation et ses descendants</td>
+</tr>
+<tr>
+<td>Comparer chauffage et éclairage</td>
+<td>Usages distincts affectés aux compteurs concernés</td>
+</tr>
+<tr>
+<td>Décrire le sous-comptage</td>
+<td>Compteurs parents et enfants</td>
+</tr>
+<tr>
+<td>Calculer kWh/m² ou un coût</td>
+<td><a href="KPI.md">KPI</a>, à partir du compteur et de constantes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-configurer-un-premier-bâtiment">2. Configurer un premier
+bâtiment</h2>
+<p>Exemple : un bâtiment dispose d'un index général électrique et de
+deux sous-compteurs, éclairage et chauffage.</p>
+<ol type="1">
+<li>Dans les <strong>Localisations</strong>, créez <strong>Site
+Lyon</strong>, puis <strong>Bâtiment A</strong> avec <strong>Site
+Lyon</strong> comme parent. Le type décrit le niveau : site, bâtiment,
+étage, zone…</li>
+<li>Dans les <strong>Usages</strong>, créez ou vérifiez
+<strong>Électricité</strong>, <strong>Éclairage</strong> et
+<strong>Chauffage</strong>. Choisissez des couleurs pour faciliter la
+lecture.</li>
+<li>Dans les <strong>Compteurs</strong>, créez <strong>Général bâtiment
+A</strong> : unité <code>kWh</code>, type cumulatif, coefficient
+<code>1</code>, localisation <strong>Bâtiment A</strong>, usage
+<strong>Électricité</strong>.</li>
+<li>Choisissez la source <strong>Contexte</strong> si l'application
+collecte la variable. Renseignez son chemin, par exemple
+<code>batiment_a.general.index</code>, et une cadence de 60 secondes. Ce
+chemin est un exemple : la variable doit exister dans votre projet.</li>
+<li>Créez <strong>Éclairage bâtiment A</strong> et <strong>Chauffage
+bâtiment A</strong>, avec leurs propres chemins et <strong>Général
+bâtiment A</strong> comme compteur parent.</li>
+<li>Affectez <strong>Électricité + Éclairage</strong> au premier enfant
+et <strong>Électricité + Chauffage</strong> au second. Les usages
+multiples sont des étiquettes, pas une répartition en pourcentages
+(section 4).</li>
+<li>Enregistrez, puis vérifiez les courbes et une période disposant de
+plusieurs relevés. Créer un compteur ne reconstitue pas un historique
+passé.</li>
+</ol>
+<p>Avec un général à 1 000 kWh, un éclairage à 200 kWh et un chauffage à
+600 kWh sur la même période, le reste à compter est <strong>200
+kWh</strong>. Le total Électricité de la vue de consommation retient le
+général, sans lui ajouter ces deux enfants.</p>
+<h2 id="3-organiser-les-localisations">3. Organiser les
+localisations</h2>
+<p>Une localisation possède un nom, un type et éventuellement une
+localisation parente. Les types sont des libellés libres : le projet
+choisit ses niveaux.</p>
+<pre class="text"><code>Site Lyon
+├── Bâtiment A
+│   ├── Étage 1
+│   └── Étage 2
+└── Bâtiment B</code></pre>
+<p>Un compteur est rattaché à un seul nœud, généralement le niveau le
+plus précis utile. Le filtre de localisation de la liste des compteurs
+comprend ses descendants. Les dashboards permettent de choisir
+l'inclusion des descendants. Un compteur sans localisation n'appartient
+à aucun sous-arbre de localisation. L'option <strong>Sans
+localisation</strong> est autorisée à la création et à la modification,
+y compris lors des affectations groupées. La localisation n'est pas
+héritée du compteur parent.</p>
+<p><strong>Comprendre le calcul.</strong> Les rattachements utilisent
+des identifiants, pas les noms. Renommer une localisation conserve son
+identité. Modifier sa parenté change les périmètres fondés sur ses
+ancêtres, sans déplacer les compteurs dans l'arbre de comptage. La
+localisation parente doit exister. Le serveur interdit de déplacer une
+localisation sous elle-même ou sous l'une de ses descendantes.</p>
+<p>Avant de supprimer une localisation, réaffectez les compteurs et
+vérifiez les dashboards qui la sélectionnent. Le serveur refuse une
+suppression lorsqu'elle possède des localisations filles ou qu'un
+compteur la référence, même désactivé. En présence de compteurs
+affectés, le message indique leur nombre et demande de les réaffecter.
+Vous pouvez choisir une autre localisation ou <strong>Sans
+localisation</strong>. Aucun compteur n'est déplacé automatiquement. Les
+sélections des dashboards restent à vérifier manuellement : ce contrôle
+ne bloque pas leurs références à une localisation.</p>
+<p><strong>Comprendre le calcul.</strong> À la création et à la
+modification d'un compteur, <code>location_id</code> peut être absent ou
+<code>null</code>. S'il est renseigné, il doit désigner une localisation
+existante. La suppression d'une localisation utilisée renvoie
+<code>409 Conflict</code>, comme celle d'une localisation ayant des
+filles.</p>
+<h2 id="4-définir-les-usages">4. Définir les usages</h2>
+<p>Un usage est une catégorie nommée, avec une couleur facultative. Vous
+pouvez adapter les catégories au projet : chauffage, ECS, ventilation,
+prises, eau, production, etc. Dans l’onglet <strong>Usages</strong>, le
+tableau présente le nom, la couleur et les actions de modification et de
+suppression. La création demande un nom et permet de choisir une couleur
+; il n’existe pas de type « suggéré » ou « personnalisé » à renseigner.
+Tous les usages suivent les mêmes règles.</p>
+<h3 id="usages-multiples">Usages multiples</h3>
+<p>Un compteur peut porter plusieurs usages. Sa consommation appartient
+alors entièrement à chacun : <strong>100 kWh</strong> étiquetés
+Électricité et Éclairage restent <strong>100 kWh dans chaque
+catégorie</strong>, jamais 50 + 50.</p>
+<p>Les catégories peuvent donc se recouvrir. Additionner tous leurs
+totaux peut compter plusieurs fois la même consommation. Pour une
+répartition par usage dans un dashboard, choisissez des catégories
+métier non recouvrantes et vérifiez les <a
+href="ENERGY_DASHBOARDS.md">règles de répartition des
+dashboards</a>.</p>
+<p><strong>Comprendre le calcul — vue de consommation par
+usage.</strong> Un sous-compteur n'est pas ajouté au total de son usage
+si son parent porte déjà cet usage avec la même unité et appartient au
+périmètre de localisation retenu. Il reste visible comme détail. Un
+parent hors périmètre ou dans une autre unité n’exclut pas l’enfant du
+total ; son activation n'intervient pas dans cette exclusion. Cette
+règle repose sur le parent direct ; elle ne justifie pas de sommer
+arbitrairement toutes les lignes d'une hiérarchie. Les dashboards
+appliquent leurs propres règles de sélection des ancêtres et descendants
+(section 6).</p>
+<p>Renommer un usage conserve son identifiant et les rattachements
+existants. Avant de le supprimer, remplacez-le sur les compteurs
+concernés et vérifiez les sélections des dashboards. Le serveur refuse
+la suppression tant qu'un compteur ou un dashboard, y compris privé,
+référence cet usage. Il indique le nombre de références à réaffecter ;
+aucun rattachement n'est retiré automatiquement. Les compteurs
+désactivés sont également pris en compte. Contrairement à la
+localisation, un usage ne peut pas simplement être retiré si c'est le
+dernier : le compteur doit conserver au moins un usage existant, sans
+doublon.</p>
+<p><strong>Comprendre le calcul.</strong> La création et la modification
+d'un compteur vérifient que <code>usage_ids</code> contient au moins un
+identifiant et que chaque usage existe. La suppression d'un usage
+référencé renvoie <code>409 Conflict</code>. Le contrôle inclut les
+usages sélectionnés dans les paramètres du dashboard et dans les
+réglages propres à ses widgets. Le nombre affiché correspond aux
+compteurs et aux dashboards concernés, chaque dashboard étant compté une
+fois.</p>
+<h2 id="5-configurer-la-mesure-dun-compteur">5. Configurer la mesure
+d'un compteur</h2>
+<h3 id="champs-communs">Champs communs</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nom</strong></td>
+<td>Libellé affiché ; l'identifiant distingue les compteurs
+homonymes.</td>
+</tr>
+<tr>
+<td><strong>Unité du résultat</strong></td>
+<td>Unité de consommation : énergie, volume ou masse.</td>
+</tr>
+<tr>
+<td><strong>Unité mesurée</strong></td>
+<td>Pour une puissance ou un débit : unité des relevés instantanés.</td>
+</tr>
+<tr>
+<td><strong>Usages</strong></td>
+<td>Au moins une catégorie existante.</td>
+</tr>
+<tr>
+<td><strong>Localisation</strong></td>
+<td>Rattachement géographique facultatif.</td>
+</tr>
+<tr>
+<td><strong>Compteur parent</strong></td>
+<td>Rattachement de sous-comptage facultatif.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>Contexte collecté localement ou série QuestDB alimentée
+ailleurs.</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>Index cumulatif, puissance ou estimation.</td>
+</tr>
+<tr>
+<td><strong>Activé</strong></td>
+<td>Active le compteur ; l'état ne se propage pas aux descendants.</td>
+</tr>
+<tr>
+<td><strong>Cadence</strong></td>
+<td>Intervalle de collecte locale, ou cadence attendue d'une source
+externe.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour un index cumulatif, changer le libellé d'unité ne convertit pas
+les valeurs : adaptez le coefficient d'index. Pour une puissance ou un
+débit, la conversion entre unité mesurée et unité du résultat est
+automatique pour les unités reconnues. La vue de consommation sépare les
+résultats par couple <strong>usage + unité</strong> et compare les
+libellés exactement, casse comprise : <code>mWh</code> et
+<code>MWh</code> sont distincts. Le nom et l'unité doivent être non
+vides ; le chemin de mesure est obligatoire pour un compteur cumulatif
+ou de puissance.</p>
+<h3 id="source-contexte-ou-questdb">Source Contexte ou QuestDB</h3>
+<p><strong>Historian</strong> est le stockage des mesures historiques
+dans <strong>QuestDB</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Chemin</th>
+<th>Collecte</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Contexte</strong></td>
+<td>Variable du contexte de l'application</td>
+<td>Abonnement Historian périodique créé pour le compteur.</td>
+</tr>
+<tr>
+<td><strong>QuestDB</strong></td>
+<td>Série existante au format Historian</td>
+<td>Aucun abonnement local ; un autre producteur fournit les
+mesures.</td>
+</tr>
+</tbody>
+</table>
+<p>Dans les deux cas, les calculs lisent les historiques dans QuestDB.
+Choisir QuestDB ne permet pas de saisir une requête SQL ni de lire une
+table arbitraire. La configuration Historian du serveur doit être
+disponible.</p>
+<p>La cadence vaut <strong>60 secondes par défaut</strong>. L'IHM la
+saisit en secondes ; la configuration la stocke en millisecondes. En
+source QuestDB, elle décrit la cadence attendue, notamment pour les
+alertes, sans piloter le producteur externe. La cadence minimale
+acceptée à l'enregistrement est <strong>1 seconde</strong>
+(<code>1000</code> ms).</p>
+<p><strong>Comprendre le calcul.</strong> Les abonnements locaux sont
+indexés par chemin. Deux compteurs utilisant la même variable ne
+disposent pas de collectes indépendantes à des cadences différentes.
+Préférez une définition de collecte cohérente par chemin.</p>
+<h3 id="index-cumulatif">Index cumulatif</h3>
+<p>Pour un index énergétique, un total de volume ou un nombre
+d'impulsions. Le coefficient <strong>unité par comptage</strong>
+convertit la progression de l'index.</p>
+<table>
+<thead>
+<tr>
+<th>Mesure brute</th>
+<th>Unité souhaitée</th>
+<th>Coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Index en kWh</td>
+<td>kWh</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>Index en Wh</td>
+<td>kWh</td>
+<td><code>0.001</code></td>
+</tr>
+<tr>
+<td>Impulsions de 10 litres</td>
+<td>m³</td>
+<td><code>0.01</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comprendre le calcul.</strong> Pour chaque paire d'index
+consécutifs :</p>
+<pre class="text"><code>si index_suivant &gt;= index_précédent : progression = index_suivant - index_précédent
+sinon : progression = index_suivant
+consommation = somme des progressions × coefficient</code></pre>
+<p>Les index <code>95, 100, 5</code> donnent <strong>10 unités</strong>
+avec un coefficient de 1 : 5 avant la baisse, puis 5 après le
+redémarrage supposé à zéro. Toute baisse est interprétée ainsi, y
+compris une mesure erronée. Le moteur ne connaît pas la capacité
+maximale du compteur et ne peut pas retrouver une consommation non
+observée avant un débordement. Vérifiez les baisses avec les <a
+href="ENERGY_ALERTS.md">alertes d'index</a>.</p>
+<h3 id="puissance-ou-débit-à-intégrer">Puissance ou débit à
+intégrer</h3>
+<p>Ce mode transforme une mesure instantanée en quantité cumulée :
+énergie, volume ou masse. Choisissez l'<strong>unité mesurée</strong>,
+puis l'<strong>unité du résultat</strong>. L'éditeur propose un résultat
+par défaut et affiche la conversion pour une valeur de 1 pendant une
+heure. Vous pouvez choisir une autre unité de résultat et, au besoin,
+fournir un facteur explicite ; les familles différentes produisent un
+avertissement. Les relevés stockés dans Historian restent dans l'unité
+mesurée.</p>
+<p>L'application relie les mesures par des segments de droite et
+additionne les surfaces sous la courbe, puis applique le facteur de
+conversion :</p>
+<pre class="text"><code>quantité = Σ [((mesure_i + mesure_(i+1)) / 2) × durée_entre_relevés_en_heures] × facteur</code></pre>
+<p>Une puissance constante de 2 kW pendant 3 h donne <strong>6
+kWh</strong>. Une puissance passant de 2 à 4 kW en 1 h donne <strong>3
+kWh</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Unités mesurées reconnues</th>
+<th>Unités de résultat avec proposition automatique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W</code>, <code>kW</code>, <code>MW</code></td>
+<td><code>Wh</code>, <code>kWh</code>, <code>MWh</code>, <code>J</code>,
+<code>kJ</code>, <code>MJ</code>, <code>GJ</code></td>
+</tr>
+<tr>
+<td><code>L/s</code>, <code>L/min</code>, <code>L/h</code>,
+<code>m³/s</code>, <code>m³/min</code>, <code>m³/h</code></td>
+<td><code>L</code>, <code>m³</code></td>
+</tr>
+<tr>
+<td><code>Nm³/s</code>, <code>Nm³/min</code>, <code>Nm³/h</code></td>
+<td><code>Nm³</code></td>
+</tr>
+<tr>
+<td><code>kg/s</code>, <code>kg/min</code>, <code>kg/h</code>,
+<code>t/s</code>, <code>t/min</code>, <code>t/h</code></td>
+<td><code>kg</code>, <code>t</code></td>
+</tr>
+</tbody>
+</table>
+<p>Par exemple, <strong>2 000 W pendant 1 h = 2 kWh</strong>, <strong>10
+L/min pendant 1 h = 0,6 m³</strong> et <strong>2 kg/s pendant 1 h = 7,2
+t</strong>. La base seconde, minute ou heure et les préfixes sont pris
+en compte automatiquement. Respectez exactement la casse et les symboles
+du catalogue (<code>m³</code>, pas <code>m3</code>).</p>
+<p>Les conversions entre familles sont autorisées avec un facteur
+explicite et un avertissement non bloquant. Par exemple,
+<code>kg/h</code> vers <code>m³</code> nécessite de prendre en compte
+une densité ; <code>m³/h</code> vers <code>Nm³</code> dépend des
+conditions physiques. Le serveur applique le facteur fourni sans déduire
+ces paramètres physiques. Aucun facteur n'est proposé automatiquement
+entre familles différentes.</p>
+<p>Si l'une des unités est hors catalogue, renseignez un <strong>facteur
+personnalisé par heure intégrée</strong>, fini et strictement positif.
+Il correspond à la quantité obtenue pour une valeur mesurée de 1 pendant
+une heure. Exemple : <code>pièces/min</code> vers <code>pièces</code>
+exige un facteur de <code>60</code>. Pour deux unités reconnues
+compatibles, le facteur calculé est une proposition : vous pouvez saisir
+un facteur différent pour un cas particulier. Le champ reste modifiable
+; laissez-le vide pour utiliser la proposition automatique. Le facteur
+saisi remplace entièrement le facteur proposé, il ne se multiplie pas
+avec lui. Il doit être fini et strictement positif.</p>
+<p>Les consommations par usage, les sources compteur des KPI, les
+dashboards et les alertes appliquent le même facteur et utilisent
+l'unité du résultat. Les débits d'alerte sont exprimés dans cette unité
+par heure, par exemple <code>m³/h</code>. Une longue absence de relevés
+peut fausser l'intégrale : les variations pendant la coupure restent
+inconnues.</p>
+<p><strong>Tracer la mesure sans intégration.</strong> Ouvrez les
+courbes du compteur et choisissez <strong>Mesure instantanée / index
+(sans intégration)</strong>. Une source en <code>W</code> reste affichée
+en <code>W</code>, une source en <code>L/min</code> en
+<code>L/min</code>, sans facteur de conversion. Les modes
+<strong>Consommation cumulée</strong> et <strong>Consommation
+journalière</strong> affichent l'intégrale convertie. Une comparaison
+avec un KPI impose son mode par période ; retirez le KPI de la sélection
+pour revenir à la mesure instantanée.</p>
+<h3 id="estimation">Estimation</h3>
+<p>Le modèle et l'éditeur permettent de renseigner une formule
+d'estimation. Ce mode n'est toutefois pas une source calculable
+équivalente à un compteur mesuré : la vue de consommation l'ignore, les
+KPI ne le proposent pas comme source compteur, les courbes mesurées ne
+sont pas disponibles et les dashboards refusent une sélection contenant
+un compteur estimé. Pour une formule exploitable, créez un KPI.</p>
+<h2 id="6-sous-comptage-et-lecture-des-résultats">6. Sous-comptage et
+lecture des résultats</h2>
+<p>Le compteur parent représente une mesure qui inclut physiquement ses
+enfants. Renseignez ce lien à partir du schéma réel de distribution. Le
+parent doit être un compteur existant. Le serveur interdit de choisir le
+compteur lui-même ou un de ses descendants comme parent. Le rattachement
+ne vérifie pas que les mesures correspondent physiquement au même
+périmètre.</p>
+<pre class="text"><code>Général bâtiment A          1 000 kWh
+├── Éclairage                 200 kWh
+└── Chauffage                 600 kWh
+Reste à compter               200 kWh</code></pre>
+<p>Le <strong>reste à compter</strong> vaut la consommation du parent
+moins celle de ses enfants directs. Il représente un écart de comptage,
+pas nécessairement une perte : des départs non instrumentés, des
+périodes différentes ou une mauvaise configuration peuvent l'expliquer.
+Il n'est pas calculé en soustrayant aussi les petits-enfants.</p>
+<p>Un reste négatif est conservé pour montrer que les enfants dépassent
+le parent. Dans la vue de consommation, le reste est omis si un enfant
+concerné n'a pas de mesure calculée ou si son unité diffère de celle du
+parent. Seuls les enfants directs présents dans le filtre de
+localisation participent à ce reste, quels que soient leurs usages. Un
+filtre peut donc exclure un enfant et modifier le reste affiché ;
+vérifiez le périmètre avant de l'interpréter.</p>
+<p><strong>Comprendre le calcul.</strong> Les compteurs sont distingués
+par leur identifiant. Deux compteurs lisant le même chemin restent deux
+objets distincts et peuvent donc dupliquer une mesure dans un calcul. Le
+moteur ne déduit pas leur équivalence.</p>
+<p>Les widgets agrégés des dashboards écartent les descendants lorsqu'un
+ancêtre est déjà retenu automatiquement. Une sélection explicite
+contenant à la fois un parent et ses descendants est refusée pour ces
+agrégats. Les tableaux et courbes par compteur peuvent les présenter
+côte à côte comme séries indépendantes.</p>
+<h3 id="période-couverture-et-absence-de-données">Période, couverture et
+absence de données</h3>
+<p>Un index est une valeur cumulée à un instant ; la consommation est
+une variation sur une période. Comparez les compteurs avec les mêmes
+bornes et vérifiez leur couverture avant d'interpréter les écarts.</p>
+<p>Les calculs de fenêtres des KPI et dashboards utilisent des valeurs
+aux bornes, exactes ou interpolées entre voisins valides, sans
+extrapoler au-delà des données. Une borne traversant une baisse d'index
+ne peut pas être interpolée de façon fiable. Les indicateurs de
+couverture et d'indisponibilité dépendent de la vue : les <a
+href="KPI.md">KPI</a> et les <a
+href="ENERGY_DASHBOARDS.md">dashboards</a> détaillent leurs règles.</p>
+<p>La vue de consommation par usage calcule, elle, les variations entre
+les seuls relevés présents dans l'intervalle demandé, bornes incluses,
+sans interpolation aux bornes. Moins de deux relevés donnent un total
+nul. Sa requête ne filtre pas la qualité des relevés et ne limite pas la
+durée entre deux points ; ses résultats peuvent donc différer de ceux
+des KPI et des dashboards.</p>
+<p>Une absence de mesure ne prouve pas une consommation nulle. Vérifiez
+les courbes brutes, la qualité des relevés et la disponibilité de
+QuestDB.</p>
+<h2 id="7-exploiter-et-maintenir-la-configuration">7. Exploiter et
+maintenir la configuration</h2>
+<h3 id="grille-arborescence-et-modifications-groupées">Grille,
+arborescence et modifications groupées</h3>
+<p>La <strong>Grille</strong> permet de comparer et filtrer les
+compteurs ; l'<strong>Arborescence</strong> montre leur filiation. Les
+filtres de nom, localisation, usage, état et rôle sont communs. Un
+ancêtre hors filtre peut rester visible pour situer un résultat.</p>
+<p>Le guide <a href="ENERGY_TREE.md">Arborescence des compteurs</a>
+décrit le déplacement de branches, l'isolation d'un sous-arbre, les
+affectations groupées et l'annulation. Le guide <a
+href="ENERGY_CSV.md">CSV</a> décrit l'import, l'export et les contrôles
+de cohérence.</p>
+<p>Pour modifier les affectations en masse dans un tableur, exportez les
+compteurs : les colonnes <code>usage_names</code> et
+<code>location_name</code> contiennent les noms lisibles des usages et
+des localisations. Conservez <code>id</code>, modifiez les noms, puis
+réimportez et vérifiez l’aperçu. Les noms doivent correspondre
+exactement à des références uniques ; plusieurs usages sont séparés par
+<code>|</code>. Une localisation vide retire le rattachement. Les
+anciens CSV utilisant <code>usage_ids</code> et <code>location_id</code>
+restent acceptés à l’import ; ces colonnes permettent aussi de
+distinguer les homonymes.</p>
+<p>Désactiver un compteur ne désactive pas ses enfants et n'efface pas
+les mesures déjà enregistrées. Pour une source externe, cette action
+n'arrête pas le producteur QuestDB. Supprimer un compteur retire sa
+configuration ; cette opération n'est pas une purge de son historique.
+Vérifiez auparavant ses enfants, les KPI qui le référencent et les
+sélections des dashboards. La suppression est refusée tant que des
+compteurs enfants lui sont rattachés ; réaffectez-les si vous souhaitez
+les conserver. Les références des KPI et des dashboards ne bloquent pas
+cette suppression : mettez leurs sélections à jour avant de supprimer le
+compteur.</p>
+<p><strong>Portée de la désactivation.</strong> Pour une source
+Contexte, elle désactive l'abonnement local associé au compteur. Les KPI
+refusent un compteur désactivé et les dashboards l'excluent par défaut,
+sauf option d'inclusion. La vue de consommation par usage continue de
+calculer ses historiques disponibles, même si le compteur est désactivé.
+Les contrôles de suppression des usages et des localisations continuent
+également de le prendre en compte.</p>
+<h3 id="droits-et-stockage">Droits et stockage</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Droit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consulter la liste complète des compteurs</td>
+<td><code>energy.view</code></td>
+</tr>
+<tr>
+<td>Créer ou modifier les compteurs</td>
+<td><code>energy.edit_meters</code></td>
+</tr>
+<tr>
+<td>Gérer les localisations</td>
+<td><code>energy.edit_locations</code></td>
+</tr>
+<tr>
+<td>Gérer les usages</td>
+<td><code>energy.edit_usages</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le droit <code>energy.view_public</code> ouvre les consultations
+prévues pour la vue occupant ; il ne donne pas accès à l'édition des
+référentiels.</p>
+<p>Si une localisation ou un usage ne peut pas être supprimé, réaffecter
+les compteurs concernés et vérifier les localisations filles. En cas
+d’erreur persistante, contacter l’administrateur.</p>
+<h3 id="diagnostic-rapide">Diagnostic rapide</h3>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Vérification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucune courbe</td>
+<td>Chemin exact, Historian actif, mesures présentes dans QuestDB, type
+mesuré.</td>
+</tr>
+<tr>
+<td>Consommation trop grande ou trop petite</td>
+<td>Unité mesurée, unité du résultat, facteur personnalisé ou
+coefficient d'index, baisses erronées.</td>
+</tr>
+<tr>
+<td>Compteur absent d'un filtre bâtiment</td>
+<td>Localisation affectée et parenté géographique.</td>
+</tr>
+<tr>
+<td>Total par usage supérieur au total physique</td>
+<td>Usages qui se recouvrent, doublons de sources, filiation.</td>
+</tr>
+<tr>
+<td>Reste négatif</td>
+<td>Périmètres des enfants, unités, couverture et mesures
+dupliquées.</td>
+</tr>
+<tr>
+<td>Parent, usage ou localisation introuvable à l'enregistrement</td>
+<td>Référence supprimée ou modification concurrente ; actualiser et
+réaffecter.</td>
+</tr>
+<tr>
+<td>Suppression d'une localisation refusée</td>
+<td>Réaffecter les compteurs concernés et supprimer ou déplacer ses
+localisations filles.</td>
+</tr>
+<tr>
+<td>Suppression d'un usage refusée</td>
+<td>Remplacer l'usage dans les compteurs et les dashboards, y compris
+privés.</td>
+</tr>
+<tr>
+<td>Impossible de vérifier les compteurs lors d'une suppression</td>
+<td>Vérifier l'accès à <code>energy_meters.json</code> et la validité de
+son JSON.</td>
+</tr>
+<tr>
+<td>Valeur manquante dans un KPI ou dashboard</td>
+<td>Couverture des bornes, qualité des données et limites du mode
+estimé.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour surveiller les consommations, les écarts et les baisses d'index,
+consultez les <a href="ENERGY_ALERTS.md">alertes Energy</a>. Pour les
+ratios et conversions avancées, consultez les <a
+href="KPI.md">KPI</a>.</p>
+<h2 id="description-des-compteurs">Description des compteurs</h2>
+<p>Le champ <code>description</code> est un texte libre facultatif,
+modifiable dans le formulaire du compteur et affiché sous son nom dans
+la grille et l’arborescence. Les anciennes configurations restent
+compatibles : la description est vide par défaut.</p>
+<p>La colonne CSV <code>description</code> figure dans le modèle et les
+exports. Une colonne absente conserve la description existante ; une
+cellule vide l’efface. Pour un nouveau compteur, elle est facultative.
+Les descriptions contenant des séparateurs, guillemets ou retours à la
+ligne suivent les règles CSV habituelles : champ entre guillemets,
+guillemets doublés.</p>
+<p>Lors d’un import CSV avec <code>usage_names</code>, l’aperçu propose
+les noms d’usages inconnus. L’option de création permet de les
+enregistrer lors de l’application avec la couleur par défaut
+<code>#667eea</code>. Le droit <code>energy.edit_usages</code> est
+requis. Voir <a href="ENERGY_CSV.md">le guide CSV</a> pour le
+détail.</p>
+<h2 id="consommation-par-période">Consommation par période</h2>
+<p>Le mode <strong>Consommation par période</strong> représente une
+quantité déjà consommée (kWh, m³, etc.), issue par exemple d'une facture
+ou d'un import externe. Choisissez une périodicité (jour, mois, année),
+un fuseau horaire et un chemin de série QuestDB. Aucun abonnement
+périodique au contexte n'est créé. Les valeurs peuvent être importées
+depuis l'onglet Relevés.</p>
+<p>Chaque quantité peut être horodatée <strong>à n'importe quel instant
+de sa période civile</strong> dans le fuseau configuré. Ainsi, 1 200 kWh
+datés du 15 janvier en Europe/Paris représentent la consommation de tout
+janvier. La date doit appartenir au mois concerné, même si la facture
+arrive en février. Une seule valeur est attendue par période ; une
+valeur nulle est valide, une période absente rend le résultat
+indisponible.</p>
+<p>Les KPI et widgets de dashboard additionnent les périodes complètes.
+Pour comparer avec d'autres compteurs, sélectionnez les mêmes bornes et
+le même fuseau ; les index sont différenciés et les puissances intégrées
+sur cette même fenêtre. Un widget à courbes ou barres par compteur peut
+présenter les sources côte à côte. Une formule KPI peut aussi calculer
+leur écart. Une valeur mensuelle ne peut pas être découpée par jour :
+aucun prorata n'est appliqué. Cette version couvre les périodes civiles
+; les factures couvrant des intervalles libres (par exemple du 15 au 15)
+ne sont pas représentées par ce mode.</p>
+<p>Le compteur doit utiliser la source <code>questdb</code>. En
+configuration CSV, utiliser <code>kind=period_consumption</code>,
+<code>source=questdb</code> et les colonnes <code>context_path</code>,
+<code>period</code> (<code>daily</code>, <code>monthly</code>,
+<code>yearly</code>) et <code>timezone</code>.</p>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<!--
+Copyright 2025 Stéphane Berruer
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Manager</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/common/help-panel.css">
+    <link rel="stylesheet" href="/energy/style.css?v=description-style-20261106-1">
+    <link rel="stylesheet" href="/energy/readings.css">
+    <link rel="stylesheet" href="/energy/kpi.css?v=dialog-help-20261106-1">
+    <link rel="stylesheet" href="/energy/dashboards/style.css?v=occupant-dashboard-20261103-12">
+    <link rel="stylesheet" href="/energy/alerts.css">
+    <link rel="stylesheet" href="/common/trend-drawer.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/energy/i18n.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/dashboards/i18n.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/meter-csv-i18n.js"></script>
+    <script src="/energy/meter-tree-i18n.js?v=descriptions-20261105-1"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+    <link rel="stylesheet" href="/energy/meter-csv.css">
+    <link rel="stylesheet" href="/energy/meter-tree.css?v=descriptions-20261105-1">
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js" data-required-rights="energy.view"></script>
+    <script src="/common/topbar.js"></script>
+    <div class="container">
+        <header>
+            <h1 data-i18n="energy.title">Energy Manager</h1>
+            <button type="button" class="btn btn-secondary" data-help-guide="energy.overview" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide Energy</span></button>
+            <a href="/energy/public.html" class="btn btn-secondary" data-i18n="energy.publicView">Voir la vue occupant</a>
+            <a href="/trends/?energy=1" class="btn btn-secondary" data-trend-link data-i18n="energy.compare" title="Comparer des consommations">Comparer des consommations</a>
+        </header>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="locations" data-i18n="energy.tab.locations">Localisations</button>
+            <button type="button" class="tab-btn" data-tab="usages" data-i18n="energy.tab.usages">Usages</button>
+            <button type="button" class="tab-btn" data-tab="meters" data-i18n="energy.tab.meters">Compteurs</button>
+            <button type="button" class="tab-btn" data-tab="readings">Données</button>
+            <button type="button" class="tab-btn" data-tab="alerts" data-i18n="energy.alerts.title">Alertes</button>
+            <button type="button" class="tab-btn" data-tab="kpi" data-i18n="kpi.title">KPI</button>
+            <button type="button" class="tab-btn" data-tab="dashboards" data-i18n="energy.dashboards.title">Dashboards</button>
+        </div>
+
+        <section id="tab-dashboards" class="tab-panel">
+            <div class="help-actions">
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.dashboards" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide dashboards</span></button>
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.dashboards-admin" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="settings" aria-hidden="true"></i><span>Administration des dashboards</span></button>
+            </div>
+            <div id="energyDashboards"></div>
+        </section>
+
+        <section id="tab-locations" class="tab-panel active">
+            <div class="toolbar">
+                <button id="newLocationBtn" class="btn btn-success" data-i18n="energy.newLocation">+ Nouvelle localisation</button>
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.meters" data-help-anchor="3-organiser-les-localisations" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide localisations</span></button>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th data-i18n="energy.table.name">Nom</th><th data-i18n="energy.table.type">Type</th><th data-i18n="energy.table.parent">Parent</th><th data-i18n="energy.table.actions">Actions</th></tr>
+                    </thead>
+                    <tbody id="locationsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="locationDialog" class="modal">
+            <div class="modal-content">
+                <form id="locationForm">
+                    <h2 id="locationDialogTitle" data-i18n="energy.location.new">Nouvelle localisation</h2>
+                    <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.dialog.location" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button></div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.location.name">Nom</label>
+                        <input type="text" id="locationNameInput" required>
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.location.type">Type (libre : Organisation, Site, Bâtiment, Zone...)</label>
+                        <input type="text" id="locationTypeInput" required placeholder="ex: Bâtiment" data-i18n-placeholder="energy.location.typeExample">
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.location.parent">Localisation parente</label>
+                        <select id="locationParentSelect"><option value="" data-i18n="energy.location.root">(racine)</option></select>
+                    </div>
+                    <div class="dialog-actions">
+                        <button type="button" class="btn btn-secondary" data-close="locationDialog" data-i18n="energy.action.cancel">Annuler</button>
+                        <button type="submit" class="btn btn-success" data-i18n="energy.action.save">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section id="tab-usages" class="tab-panel">
+            <div class="toolbar">
+                <button id="newUsageBtn" class="btn btn-success" data-i18n="energy.newUsage">+ Nouvel usage</button>
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.meters" data-help-anchor="4-définir-les-usages" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide usages</span></button>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th data-i18n="energy.table.name">Nom</th><th data-i18n="energy.table.color">Couleur</th><th data-i18n="energy.table.actions">Actions</th></tr>
+                    </thead>
+                    <tbody id="usagesBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="usageDialog" class="modal">
+            <div class="modal-content">
+                <form id="usageForm">
+                    <h2 id="usageDialogTitle" data-i18n="energy.usage.new">Nouvel usage</h2>
+                    <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.dialog.usage" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button></div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.usage.name">Nom</label>
+                        <input type="text" id="usageNameInput" required placeholder="ex: Chauffage" data-i18n-placeholder="energy.usage.example">
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.usage.color">Couleur</label>
+                        <input type="color" id="usageColorInput" value="#667eea">
+                    </div>
+                    <div class="dialog-actions">
+                        <button type="button" class="btn btn-secondary" data-close="usageDialog" data-i18n="energy.action.cancel">Annuler</button>
+                        <button type="submit" class="btn btn-success" data-i18n="energy.action.save">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section id="tab-readings" class="tab-panel">
+            <div class="readings-heading">
+                <div class="readings-title-row">
+                <h2>Données des compteurs</h2>
+                <button id="readingsHelp" type="button" class="btn btn-secondary" data-help-guide="energy.readings" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button>
+                </div>
+                <p>Consultez les relevés bruts et préparez vos imports de données.</p>
+            </div>
+            <form id="readingsForm" class="meter-filters readings-filters">
+                <div class="meter-filter-field"><span id="readingsMeterLabel">Compteur</span>
+                    <button id="readingsChooseMeter" class="btn btn-secondary" type="button" aria-haspopup="dialog" aria-labelledby="readingsMeterLabel readingsChooseMeter">Choisir un compteur…</button>
+                    <input id="readingsMeter" type="hidden">
+                </div>
+                <label>Du<input id="readingsFrom" type="datetime-local" required></label>
+                <label>Au<input id="readingsTo" type="datetime-local" required></label>
+                <label>Maximum de relevés<input id="readingsLimit" type="number" min="1" max="100000" value="5000" required></label>
+                <button id="readingsConsult" class="btn btn-primary" type="submit">Consulter</button>
+            </form>
+            <p class="readings-hint">Valeurs brutes, avant application du coefficient du compteur. Recherche dans le fuseau de votre navigateur ; résultats en UTC.</p>
+            <div class="toolbar readings-results-toolbar">
+                <p id="readingsStatus" class="readings-status" role="status" aria-live="polite"></p>
+                <a id="readingsExport" class="btn btn-secondary" download hidden>Exporter la période en CSV</a>
+            </div>
+            <p id="readingsPermissionHint" class="readings-hint"></p>
+            <div class="table-wrap readings-scroll">
+                <table class="data-table">
+                    <caption>Relevés bruts de la période sélectionnée</caption>
+                    <thead><tr><th scope="col">Date UTC</th><th scope="col">Valeur brute</th><th scope="col">Qualité</th><th id="readingsEditHeading" scope="col" hidden>Actions</th></tr></thead>
+                    <tbody id="readingsBody"><tr><td colspan="3" class="meter-filter-empty">Sélectionnez un compteur et une période, puis cliquez sur Consulter.</td></tr></tbody>
+                </table>
+            </div>
+            <nav id="readingsPagination" class="readings-pagination" aria-label="Pages des relevés" hidden>
+                <button id="readingsPrevious" class="btn btn-secondary" type="button">Précédent</button>
+                <span id="readingsPageInfo" role="status" aria-live="polite"></span>
+                <button id="readingsNext" class="btn btn-secondary" type="button">Suivant</button>
+            </nav>
+            <details id="readingsAdd" class="readings-import" hidden>
+                <summary>Ajouter un relevé</summary>
+                <form id="readingsAddForm" class="readings-import-content">
+                    <p>Ajout dans le compteur sélectionné. Valeur brute avant conversion d’unité ; date dans le fuseau du navigateur.</p>
+                    <div class="meter-filters">
+                        <label>Horodatage<input id="readingsAddDate" type="datetime-local" step="0.001" required></label>
+                        <label>Valeur brute<input id="readingsAddValue" required maxlength="16384"></label>
+                        <label>Type<select id="readingsAddType"><option value="float">Nombre décimal</option><option value="int">Entier</option><option value="bool">Booléen (true / false)</option><option value="string">Texte</option></select></label>
+                        <label>Qualité<select id="readingsAddQuality"><option>Good</option><option>Bad</option><option>Uncertain</option></select></label>
+                    </div>
+                    <button id="readingsAddSave" class="btn btn-success" type="submit">Ajouter le relevé</button>
+                </form>
+            </details>
+            <details id="readingsDelete" class="readings-import" hidden>
+                <summary>Supprimer des relevés sur une période</summary>
+                <div class="readings-import-content">
+                    <p class="readings-hint">Seuls les relevés ajoutés ou importés depuis cet onglet avec suivi d’origine sont concernés. La collecte automatique et les anciennes données sont préservées.</p>
+                    <p class="readings-hint">La période utilise les champs Du / Au ci-dessus : début inclus, fin exclue. Les relevés seront retirés de la série par archivage logique.</p>
+                    <div class="schema-form-field readings-delete-reason">
+                        <label for="readingsDeleteReason">Motif de suppression</label>
+                        <textarea id="readingsDeleteReason" maxlength="500" rows="3" placeholder="Ex. : relevés saisis par erreur sur cette période"></textarea>
+                    </div>
+                    <div class="toolbar readings-import-actions">
+                        <button id="readingsDeletePreview" type="button" class="btn btn-secondary">Prévisualiser la suppression</button>
+                    </div>
+                    <div id="readingsDeleteReport" class="readings-delete-preview" role="status" aria-live="polite" hidden>
+                        <h3 id="readingsDeleteCount"></h3>
+                        <dl class="readings-delete-context">
+                            <dt>Compteur</dt><dd id="readingsDeleteMeter"></dd>
+                            <dt>Du (inclus)</dt><dd id="readingsDeleteFrom"></dd>
+                            <dt>Au (exclu)</dt><dd id="readingsDeleteTo"></dd>
+                        </dl>
+                        <div class="table-wrap readings-delete-scroll">
+                            <table class="data-table"><thead><tr><th>Date UTC</th><th>Valeur brute</th><th>Qualité</th></tr></thead><tbody id="readingsDeleteBody"></tbody></table>
+                        </div>
+                        <p id="readingsDeleteNote" class="readings-hint"></p>
+                        <div class="toolbar readings-import-actions"><button id="readingsDeleteConfirm" type="button" class="btn btn-danger" disabled>Confirmer la suppression</button></div>
+                    </div>
+                </div>
+            </details>
+            <details id="readingsImport" class="readings-import" hidden>
+                <summary><span>Importer des relevés CSV</span><small>Ouvrir l’atelier d’import</small></summary>
+                <div class="readings-import-content">
+                <div class="readings-heading">
+                    <h3 id="readingsImportTitle">Préparer un import CSV</h3>
+                    <p>Utilisez le CSV exporté comme modèle, chargez votre fichier puis validez-le avant de l’importer dans le compteur sélectionné.</p>
+                </div>
+                <div class="schema-form-field readings-file-field">
+                    <label for="readingsCsvFile">Charger un fichier CSV (32 Mio maximum)</label>
+                    <input id="readingsCsvFile" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values">
+                </div>
+                <div class="schema-form-field readings-csv-field">
+                    <label for="readingsCsv">Relevés CSV</label>
+                    <textarea id="readingsCsv" spellcheck="false" aria-describedby="readingsCsvHelp" placeholder="timestamp;value;quality;value_type&#10;2026-11-01T00:00:00.000000Z;123.45;Good;float"></textarea>
+                    <small id="readingsCsvHelp" class="readings-hint">Format de l’export : timestamp;value;quality;value_type. Qualités : Good, Bad, Uncertain. Types : float, int, bool, string. Les deux dernières colonnes sont optionnelles (Good et float par défaut). Dates avec fuseau horaire ; séparateur décimal : point.</small>
+                </div>
+                <div class="toolbar readings-import-actions">
+                    <button id="readingsPreview" class="btn btn-secondary" type="button">Valider et prévisualiser</button>
+                    <button id="readingsApply" class="btn btn-success" type="button" disabled>Importer dans QuestDB</button>
+                </div>
+                <p class="readings-hint">Les relevés identiques sont ignorés. Une date existante avec une valeur ou une qualité différente bloque tout l’import. Importez une période sans collecte externe simultanée. Les factures couvrant une période ne sont pas prises en charge.</p>
+                <pre id="readingsReport" class="readings-report"></pre>
+                </div>
+            </details>
+            <dialog id="readingsMeterDialog" class="readings-dialog" aria-labelledby="readingsMeterTitle">
+                <h2 id="readingsMeterTitle">Choisir un compteur</h2>
+                <div class="schema-form-field"><label for="readingsMeterSearch">Rechercher un nom ou un chemin de série</label><input id="readingsMeterSearch" type="search" autocomplete="off"></div>
+                <p id="readingsMeterCount" class="readings-hint" role="status"></p>
+                <div id="readingsMeterChoices" class="readings-meter-choices" role="group" aria-label="Arborescence des compteurs"></div>
+                <div class="dialog-actions"><button id="readingsMeterClose" class="btn btn-secondary" type="button">Fermer</button></div>
+            </dialog>
+            <dialog id="readingsEditDialog" class="readings-dialog" aria-labelledby="readingsEditTitle">
+                <form id="readingsEditForm">
+                    <h2 id="readingsEditTitle">Corriger un relevé</h2>
+                    <dl class="readings-edit-context"><dt>Compteur</dt><dd id="readingsEditMeter"></dd><dt>Date UTC</dt><dd id="readingsEditDate"></dd><dt>Type et qualité</dt><dd id="readingsEditType"></dd><dt>Valeur actuelle</dt><dd id="readingsEditBefore"></dd></dl>
+                    <div class="schema-form-field"><label for="readingsEditValue">Nouvelle valeur brute</label><textarea id="readingsEditValue" rows="2" maxlength="16384" spellcheck="false"></textarea></div>
+                    <div class="schema-form-field"><label for="readingsEditReason">Motif de correction</label><textarea id="readingsEditReason" rows="3" maxlength="500" required></textarea></div>
+                    <p id="readingsEditStatus" class="readings-status" role="status" aria-live="polite"></p>
+                    <div class="dialog-actions"><button id="readingsEditCancel" type="button" class="btn btn-secondary">Fermer</button><button id="readingsEditSave" type="submit" class="btn btn-success">Enregistrer la correction</button></div>
+                </form>
+            </dialog>
+        </section>
+
+        <section id="tab-meters" class="tab-panel">
+            <div class="toolbar">
+                <button id="newMeterBtn" class="btn btn-success" data-i18n="energy.newMeter">+ Nouveau compteur</button>
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.meters" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide compteurs</span></button>
+                <div class="meter-view-switch" role="group" aria-label="Vue des compteurs" data-i18n-aria-label="energy.tree.view">
+                    <button id="meterViewGrid" type="button" class="btn btn-secondary" aria-pressed="true" aria-controls="meterGridPanel" data-i18n="energy.tree.grid">Grille</button>
+                    <button id="meterViewTree" type="button" class="btn btn-secondary" aria-pressed="false" aria-controls="meterTreePanel" data-i18n="energy.tree.tree">Arborescence</button>
+                </div>
+            </div>
+            <div class="meter-csv-toolbar">
+                <button type="button" class="btn btn-secondary" data-help-guide="energy.csv" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide CSV</span></button>
+                <button id="meterCsvOpen" type="button" class="btn btn-primary" data-i18n="energy.csv.import">Importer CSV / coller</button>
+                <button id="meterCsvTemplate" type="button" class="btn btn-secondary" data-i18n="energy.csv.template">Modèle CSV</button>
+                <label><span data-i18n="energy.csv.scope">Périmètre d’export</span><select id="meterCsvScope"><option value="all" data-i18n="energy.csv.all">Tous les compteurs</option><option value="filtered" data-i18n="energy.csv.filtered">Résultats filtrés</option><option value="selected" data-i18n="energy.csv.selected">Sélection</option></select></label>
+                <label><input id="meterCsvAncestors" type="checkbox"><span data-i18n="energy.csv.ancestors">Inclure les ancêtres</span></label>
+                <button id="meterCsvExport" type="button" class="btn btn-secondary" data-i18n="energy.csv.export">Exporter CSV</button>
+                <button id="meterCsvCopy" type="button" class="btn btn-secondary" data-i18n="energy.csv.copy">Copier le tableau</button>
+                <button id="meterCsvReferences" type="button" class="btn btn-secondary" data-i18n="energy.csv.references">Exporter les référentiels</button>
+                <span id="meterCsvSelectionCount" role="status"></span>
+                <span id="meterCsvTransferStatus" role="status"></span>
+            </div>
+            <div class="meter-filters" role="group" aria-label="Filtres des compteurs" data-i18n-aria-label="energy.meterFilters.title">
+                <label><span data-i18n="energy.meterFilters.search">Recherche</span><input id="meterFilterSearch" type="search" autocomplete="off" placeholder="Nom ou chemin contexte" data-i18n-placeholder="energy.meterFilters.searchPlaceholder"></label>
+                <div class="meter-filter-field"><span id="meterFilterLocationHeading" data-i18n="energy.table.location">Localisation</span><details id="meterFilterLocationPicker" class="meter-filter-picker"><summary aria-labelledby="meterFilterLocationHeading meterFilterLocationLabel"><span id="meterFilterLocationLabel"></span></summary><div id="meterFilterLocationOptions" class="meter-filter-popover" role="group" aria-labelledby="meterFilterLocationHeading"></div></details><input type="hidden" id="meterFilterLocation"></div>
+                <div class="meter-filter-field"><span id="meterFilterUsageHeading" data-i18n="energy.table.usage">Usage</span><details id="meterFilterUsagePicker" class="meter-filter-picker"><summary aria-labelledby="meterFilterUsageHeading meterFilterUsageLabel"><span class="meter-filter-usage-summary"><span id="meterFilterUsageColor" class="meter-filter-swatch" aria-hidden="true"></span><span id="meterFilterUsageLabel"></span></span></summary><div id="meterFilterUsageOptions" class="meter-filter-popover" role="group" aria-labelledby="meterFilterUsageHeading"></div></details><input type="hidden" id="meterFilterUsage"></div>
+                <label><span data-i18n="energy.meterFilters.status">État</span><select id="meterFilterStatus"><option value="" data-i18n="energy.meterFilters.allStatuses">Tous les états</option><option value="enabled" data-i18n="energy.meterFilters.enabled">Activés</option><option value="disabled" data-i18n="energy.meterFilters.disabled">Désactivés</option></select></label>
+                <label><span data-i18n="energy.meterFilters.role">Comptage</span><select id="meterFilterRole"><option value="" data-i18n="energy.meterFilters.allRoles">Tous les compteurs</option><option value="general" data-i18n="energy.meterFilters.general">Généraux</option><option value="submeter" data-i18n="energy.meterFilters.submeter">Sous-compteurs</option></select></label>
+                <button id="meterFiltersReset" type="button" class="btn btn-secondary" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres" data-i18n-title="energy.meterFilters.reset" data-i18n-aria-label="energy.meterFilters.reset"><i data-lucide="filter-x"></i></button>
+                <span id="meterFilterCount" role="status" class="meter-filter-count"></span>
+            </div>
+            <input id="meterFilterBranch" type="hidden">
+            <div id="meterBranchScope" class="meter-branch-scope" hidden>
+                <span id="meterBranchLabel" role="status"></span>
+                <button id="meterBranchClear" type="button" class="btn btn-secondary" data-i18n="energy.tree.clearBranch">Tous les compteurs</button>
+            </div>
+            <div id="meterGridPanel" class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th><input id="meterCsvSelectAll" type="checkbox" aria-label="Sélectionner les compteurs visibles" data-i18n-aria-label="energy.csv.selectVisible"></th><th data-i18n="energy.table.name">Nom</th><th data-i18n="energy.table.alerts">Alertes</th><th data-i18n="energy.table.usage">Usage</th><th data-i18n="energy.table.location">Localisation</th><th data-i18n="energy.table.mode">Mode</th><th data-i18n="energy.table.contextPath">Chemin contexte</th><th data-i18n="energy.table.unit">Unité</th><th data-i18n="energy.table.enabled">Activé</th><th data-i18n="energy.table.actions">Actions</th></tr>
+                    </thead>
+                    <tbody id="metersBody"></tbody>
+                </table>
+            </div>
+            <div id="meterTreePanel" hidden>
+                <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.tree" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide arborescence</span></button></div>
+                <p class="meter-tree-help" data-i18n="energy.tree.help">La filiation des compteurs structure l’arbre. Les filtres conservent les ancêtres de contexte ; les compteurs hors filtre ne sont pas sélectionnables.</p>
+                <div class="meter-tree-toolbar">
+                    <button id="meterTreeExpandAll" type="button" class="btn btn-secondary" data-i18n="energy.tree.expandAll">Tout déplier</button>
+                    <button id="meterTreeCollapseAll" type="button" class="btn btn-secondary" data-i18n="energy.tree.collapseAll">Tout replier</button>
+                    <button id="meterTreeSelectVisible" type="button" class="btn btn-secondary" data-i18n="energy.tree.selectMatches">Sélectionner les résultats filtrés</button>
+                    <span id="meterTreeSummary" role="status"></span>
+                </div>
+                <fieldset id="meterTreeWritePanel" class="meter-tree-write-panel">
+                    <legend data-i18n="energy.tree.bulkEdit">Agir sur la sélection</legend>
+                    <label><span data-i18n="energy.tree.parentTarget">Nouveau parent</span><select id="meterTreeParentTarget"></select></label>
+                    <button id="meterTreeMove" type="button" class="btn btn-secondary" data-i18n="energy.tree.moveSelection">Déplacer vers ce parent</button>
+                    <button id="meterTreeRootDrop" type="button" class="btn btn-secondary meter-tree-root-drop" data-i18n="energy.tree.rootDrop">Déposer ici pour remettre à la racine</button>
+                    <label><span data-i18n="energy.table.location">Localisation</span><select id="meterTreeLocationTarget"></select></label>
+                    <button id="meterTreeSetLocation" type="button" class="btn btn-secondary" data-i18n="energy.tree.applyLocation">Affecter la localisation</button>
+                    <div id="meterTreeBulkUsages"></div>
+                    <button id="meterTreeEnable" type="button" class="btn btn-secondary" data-i18n="energy.tree.enableSelection">Activer la sélection</button>
+                    <button id="meterTreeDisable" type="button" class="btn btn-secondary" data-i18n="energy.tree.disableSelection">Désactiver la sélection</button>
+                </fieldset>
+                <div class="meter-tree-toolbar">
+                    <button id="meterTreeUndo" type="button" class="btn btn-secondary" disabled data-i18n="energy.tree.undo">Annuler la dernière modification</button>
+                    <span id="meterTreeWriteStatus" role="status" aria-live="polite"></span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table meter-tree-table">
+                        <thead><tr><th data-i18n="energy.tree.selection">Sélection</th><th data-i18n="energy.tree.meter">Compteur et filiation</th><th data-i18n="energy.table.usage">Usage</th><th data-i18n="energy.table.location">Localisation</th><th data-i18n="energy.tree.unitStatus">Unité et état</th><th data-i18n="energy.tree.branch">Branche</th><th data-i18n="energy.table.actions">Actions</th></tr></thead>
+                        <tbody id="meterTreeBody"></tbody>
+                    </table>
+                </div>
+                <div class="meter-tree-toolbar">
+                    <button id="meterTreePrevious" type="button" class="btn btn-secondary" data-i18n="energy.tree.previous">Précédent</button>
+                    <span id="meterTreePage" role="status"></span>
+                    <button id="meterTreeNext" type="button" class="btn btn-secondary" data-i18n="energy.tree.next">Suivant</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-alerts" class="tab-panel">
+            <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.alerts" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide alertes</span></button></div>
+            <form id="energyAlertFilters" class="energy-alert-filters">
+                <label><span data-i18n="energy.alerts.view">Afficher</span><select id="energyAlertView"><option value="active" data-i18n="energy.alerts.active">En cours</option><option value="unacknowledged" data-i18n="energy.alerts.unacknowledged">À acquitter</option><option value="all" data-i18n="energy.alerts.history">Historique</option></select></label>
+                <label><span data-i18n="energy.table.name">Nom</span><input id="energyAlertMeter" type="search" list="energyAlertMeterOptions" autocomplete="off"><datalist id="energyAlertMeterOptions"></datalist></label>
+                <label><span data-i18n="energy.alerts.from">Depuis</span><input id="energyAlertFrom" type="datetime-local"></label>
+                <label><span data-i18n="energy.alerts.to">Jusqu’à</span><input id="energyAlertTo" type="datetime-local"></label>
+                <button type="submit" class="btn btn-secondary" title="Actualiser" aria-label="Actualiser" data-i18n-title="kpi.refresh" data-i18n-aria-label="kpi.refresh"><i data-lucide="refresh-cw"></i></button>
+            </form>
+            <p id="energyAlertStatus" class="energy-alert-status" role="status"></p>
+            <div class="table-wrap">
+                <table class="data-table energy-alert-table">
+                    <thead><tr><th data-i18n="energy.alerts.triggered">Déclenchement</th><th data-i18n="energy.alerts.meter">Compteur</th><th data-i18n="energy.alerts.rule">Règle</th><th data-i18n="energy.alerts.value">Valeur déclenchante</th><th data-i18n="energy.alerts.condition">Condition</th><th data-i18n="energy.alerts.acknowledgement">Acquittement</th><th data-i18n="energy.table.actions">Actions</th></tr></thead>
+                    <tbody id="energyAlertRows"></tbody>
+                </table>
+            </div>
+            <div class="energy-alert-pagination">
+                <button id="energyAlertsPrevious" class="btn btn-secondary" type="button" title="Page précédente" aria-label="Page précédente" data-i18n-title="energy.alerts.previous" data-i18n-aria-label="energy.alerts.previous"><i data-lucide="chevron-left"></i></button>
+                <span id="energyAlertsPage" role="status"></span>
+                <button id="energyAlertsNext" class="btn btn-secondary" type="button" title="Page suivante" aria-label="Page suivante" data-i18n-title="energy.alerts.next" data-i18n-aria-label="energy.alerts.next"><i data-lucide="chevron-right"></i></button>
+            </div>
+        </section>
+        <dialog id="energyAlertDialog" class="energy-alert-dialog" aria-labelledby="energyAlertDialogTitle">
+            <h2 id="energyAlertDialogTitle"></h2>
+            <div id="energyAlertJournal"></div>
+            <form id="energyAlertAcknowledgement">
+                <label for="energyAlertComment" data-i18n="energy.alerts.comment">Commentaire</label>
+                <textarea id="energyAlertComment" maxlength="2000" rows="3"></textarea>
+                <button type="submit" class="btn btn-success" data-i18n="energy.alerts.acknowledge">Acquitter</button>
+            </form>
+            <p id="energyAlertDialogStatus" role="status"></p>
+            <div class="dialog-actions"><button id="energyAlertDialogClose" type="button" class="btn btn-secondary" data-i18n="energy.action.close">Fermer</button></div>
+        </dialog>
+
+        <div id="meterDialog" class="modal">
+            <div class="modal-content">
+                <form id="meterForm">
+                    <h2 id="meterDialogTitle" data-i18n="energy.meter.new">Nouveau compteur</h2>
+                    <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.dialog.meter" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button></div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.meter.name">Nom</label>
+                        <input type="text" id="meterNameInput" required>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="meterDescriptionInput" data-i18n="energy.meter.description">Description</label>
+                        <textarea id="meterDescriptionInput" rows="3"></textarea>
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.meter.unit">Unité du résultat (kWh, m³, Nm³, L, kg...)</label>
+                        <input type="text" id="meterUnitInput" required placeholder="ex: kWh" data-i18n-placeholder="energy.meter.unitExample" list="meterUnitSuggestions">
+                        <datalist id="meterUnitSuggestions">
+                            <option value="kWh">
+                            <option value="MWh">
+                            <option value="Wh">
+                            <option value="kW">
+                            <option value="m³">
+                            <option value="Nm³">
+                            <option value="L">
+                            <option value="m³/h">
+                        </datalist>
+                    </div>
+                    <div class="schema-form-field">
+                        <label id="meterUsageLabel" data-i18n="energy.meter.usages">Usages</label>
+                        <div id="meterUsageOptions" class="meter-usage-options" role="group" aria-labelledby="meterUsageLabel"></div>
+                    </div>
+                    <div class="schema-form-field">
+                        <label id="meterLocationLabel" data-i18n="energy.meter.location">Localisation</label>
+                        <div class="location-picker">
+                            <button type="button" id="meterLocationToggle" class="location-picker-toggle" aria-expanded="false" aria-controls="meterLocationTree" data-i18n="energy.meter.noneLocation">Aucune localisation</button>
+                            <div id="meterLocationTree" class="location-tree" role="group" aria-labelledby="meterLocationLabel" hidden></div>
+                            <input type="hidden" id="meterLocationSelect" value="">
+                        </div>
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.meter.parent">Compteur parent (sous-comptage)</label>
+                        <select id="meterParentSelect"><option value="" data-i18n="energy.meter.none">(aucun)</option></select>
+                    </div>
+                    <div class="schema-form-field">
+                        <label data-i18n="energy.meter.kind">Mode de mesure</label>
+                        <select id="meterKindSelect">
+                            <option value="Cumulative" data-i18n="energy.meter.kind.cumulative">Index cumulatif (kWh, m³...)</option>
+                            <option value="Power" data-i18n="energy.meter.kind.power">Puissance ou débit à intégrer</option>
+                            <option value="PeriodConsumption" data-i18n="energy.meter.kind.periodConsumption">Consommation par période</option>
+                            <option value="Estimated" data-i18n="energy.meter.kind.estimated">Estimé (sans compteur)</option>
+                        </select>
+                    </div>
+                    <div class="schema-form-field hidden" id="meterPeriodField">
+                        <label for="meterPeriodSelect" data-i18n="energy.meter.period">Période couverte</label>
+                        <select id="meterPeriodSelect">
+                            <option value="daily" data-i18n="energy.meter.period.daily">Jour</option>
+                            <option value="monthly" selected data-i18n="energy.meter.period.monthly">Mois</option>
+                            <option value="yearly" data-i18n="energy.meter.period.yearly">Année</option>
+                        </select>
+                        <label for="meterPeriodTimezone" data-i18n="energy.meter.period.timezone">Fuseau horaire</label>
+                        <select id="meterPeriodTimezone"></select>
+                        <p data-i18n="energy.meter.period.hint">Une valeur par période, datée à n'importe quel instant de celle-ci dans ce fuseau. Elle représente toute la période. Importez les quantités consommées dans les relevés, ou utilisez une série externe. Aucune répartition automatique sur des périodes plus fines.</p>
+                    </div>
+                    <div class="schema-form-field" id="meterSourceField">
+                        <label data-i18n="energy.meter.source">Source des données</label>
+                        <select id="meterSourceSelect">
+                            <option value="context" data-i18n="energy.meter.source.context">Collecter depuis le contexte</option>
+                            <option value="questdb" data-i18n="energy.meter.source.questdb">Utiliser une série QuestDB existante</option>
+                        </select>
+                        <small id="meterSourceHint"></small>
+                    </div>
+                    <div class="schema-form-field" id="meterContextPathField">
+                        <label>Chemin du contexte</label>
+                        <input type="text" id="meterContextPathInput" placeholder="ex: energie.compteur_chauffage.index" data-i18n-placeholder="energy.meter.contextPathExample">
+                    </div>
+                    <div class="schema-form-field hidden" id="meterInputUnitField">
+                        <label for="meterInputUnitInput" data-i18n="energy.meter.inputUnit">Unité mesurée (W, kW, L/min, m³/h, kg/s...)</label>
+                        <input type="text" id="meterInputUnitInput" list="meterInputUnitSuggestions">
+                        <datalist id="meterInputUnitSuggestions"></datalist>
+                        <p id="meterConversionPreview" role="status"></p>
+                        <p data-i18n="energy.meter.rawCurveHint">Les courbes instantanées conservent cette unité. Les consommations utilisent l’unité du résultat.</p>
+                    </div>
+                    <div class="schema-form-field hidden" id="meterIntegrationFactorField">
+                        <label for="meterIntegrationFactorInput" data-i18n="energy.meter.integrationFactor">Facteur par heure intégrée (modifiable)</label>
+                        <input type="number" id="meterIntegrationFactorInput" step="any" min="0">
+                        <p data-i18n="energy.meter.integrationFactorHint">Vide : utiliser le facteur proposé. Saisissez une valeur pour le remplacer. Pour une unité hors catalogue, ce facteur est obligatoire : quantité obtenue pour une valeur mesurée de 1 pendant une heure.</p>
+                    </div>
+                    <div class="schema-form-field" id="meterUnitPerCountField">
+                        <label data-i18n="energy.meter.unitPerCount">Poids d'une unité (unit_per_count)</label>
+                        <input type="number" id="meterUnitPerCountInput" step="any" value="1">
+                    </div>
+                    <div class="schema-form-field" id="meterFormulaField">
+                        <label data-i18n="energy.meter.formula">Formule d'estimation</label>
+                        <input type="text" id="meterFormulaInput" placeholder="non évalué dans cette version" data-i18n-placeholder="energy.meter.formulaPlaceholder">
+                    </div>
+                    <div class="schema-form-field" id="meterSamplingIntervalField">
+                        <label>Cadence d'échantillonnage Historian (secondes)</label>
+                        <input type="number" id="meterSamplingIntervalInput" min="1" step="1" value="60">
+                    </div>
+                    <fieldset class="meter-alert-rules-fieldset">
+                        <legend data-i18n="energy.alert.rules">Règles d'alerte</legend>
+                        <div id="meterAlertRules" class="meter-alert-rules"></div>
+                        <button type="button" id="addMeterAlertRuleBtn" class="btn btn-secondary" data-i18n="energy.alert.addRule">+ Ajouter une règle</button>
+                    </fieldset>
+                    <div class="schema-form-field">
+                        <label><input type="checkbox" id="meterEnabledInput" checked> <span data-i18n="energy.meter.enabled">Activé</span></label>
+                    </div>
+                    <div class="dialog-actions">
+                        <button type="button" class="btn btn-secondary" data-close="meterDialog" data-i18n="energy.action.cancel">Annuler</button>
+                        <button type="submit" class="btn btn-success" data-i18n="energy.action.save">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section id="tab-kpi" class="tab-panel">
+            <div class="help-actions"><button type="button" class="btn btn-secondary" data-help-guide="energy.kpi" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide KPI</span></button></div>
+            <div class="toolbar kpi-toolbar">
+                <label><span data-i18n="kpi.category">Catégorie</span><select id="kpiCategoryFilter"></select></label>
+                <label><span data-i18n="kpi.period">Période</span><select id="kpiPeriod">
+                    <option value="day" data-i18n="kpi.lastDay">Dernières 24 heures</option>
+                    <option value="week" data-i18n="kpi.lastWeek">Derniers 7 jours</option>
+                    <option value="month" data-i18n="kpi.thisMonth">Mois en cours</option>
+                    <option value="year" data-i18n="kpi.thisYear">Année en cours</option>
+                    <option value="custom" data-i18n="kpi.customPeriod">Personnalisée</option>
+                </select></label>
+                <button type="button" id="kpiRefresh" class="btn btn-secondary" title="Actualiser" data-i18n-title="kpi.refresh"><i data-lucide="refresh-cw"></i><span data-i18n="kpi.calculate">Calculer</span></button>
+                <button type="button" id="kpiNew" class="btn btn-success" data-kpi-write><i data-lucide="plus"></i><span data-i18n="kpi.new">Nouveau KPI</span></button>
+                <button type="button" id="kpiCategories" class="btn btn-secondary" data-kpi-write><i data-lucide="folder-cog"></i><span data-i18n="kpi.categories">Catégories</span></button>
+            </div>
+            <div id="kpiCustomPeriod" class="kpi-toolbar" hidden>
+                <label><span data-i18n="kpi.from">Début</span><input id="kpiFrom" type="datetime-local" step="1" required></label>
+                <label><span data-i18n="kpi.to">Fin</span><input id="kpiTo" type="datetime-local" step="1" required></label>
+            </div>
+            <p id="kpiStatus" class="kpi-status" role="status" aria-live="polite"></p>
+            <div id="kpiResults" class="kpi-grid"></div>
+            <details id="kpiCoverage" class="kpi-coverage" hidden>
+                <summary data-i18n="kpi.coverage">Couverture des sources</summary>
+                <div class="table-wrap"><table class="data-table"><thead><tr>
+                    <th data-i18n="kpi.path">Chemin</th><th data-i18n="kpi.samples">Relevés</th><th data-i18n="kpi.from">Début</th><th data-i18n="kpi.to">Fin</th><th data-i18n="kpi.status">Statut</th>
+                </tr></thead><tbody id="kpiCoverageBody"></tbody></table></div>
+            </details>
+        </section>
+
+        <dialog id="kpiDialog" class="kpi-dialog" aria-labelledby="kpiDialogTitle">
+            <form id="kpiForm">
+                <div class="kpi-dialog-heading">
+                    <h2 id="kpiDialogTitle" data-i18n="kpi.new">Nouveau KPI</h2>
+                    <button id="kpiHelp" type="button" class="btn btn-secondary" data-help-guide="energy.dialog.kpi" aria-controls="contextHelpPanel" aria-expanded="false"><i data-lucide="book-open" aria-hidden="true"></i><span>Aide</span></button>
+                </div>
+                <div class="kpi-fields">
+                    <label><span data-i18n="kpi.name">Nom</span><input id="kpiName" required maxlength="160"></label>
+                    <label><span data-i18n="kpi.unit">Unité</span><input id="kpiUnit" maxlength="80" list="kpiUnits"></label>
+                    <datalist id="kpiUnits"><option value="kWh/DJU"><option value="L/pièce"><option value="€/m²"><option value="%"><option value="h"><option value="DJU"></datalist>
+                    <label><span data-i18n="kpi.category">Catégorie</span><select id="kpiCategory"></select></label>
+                    <label><span data-i18n="kpi.calculationPeriod">Périodicité de la courbe</span><select id="kpiCalculationPeriod"><option value="daily" data-i18n="kpi.daily">Journalière</option><option value="monthly" data-i18n="kpi.monthly">Mensuelle</option><option value="yearly" data-i18n="kpi.yearly">Annuelle</option></select></label>
+                    <label><span data-i18n="kpi.timezone">Fuseau horaire</span><select id="kpiTimezone" required></select></label>
+                    <label><span data-i18n="kpi.objective.mode">Objectif</span><select id="kpiObjectiveMode">
+                        <option value="none" data-i18n="kpi.objective.none">Aucun</option>
+                        <option value="fixed" data-i18n="kpi.objective.fixed">Valeur cible fixe</option>
+                        <option value="previous_year" data-i18n="kpi.objective.previousYear">Évolution par rapport à la même période de l’année précédente</option>
+                    </select></label>
+                    <div id="kpiObjectiveSettings" class="kpi-wide kpi-fields" hidden>
+                        <label><span data-i18n="kpi.objective.direction">Sens de comparaison</span><select id="kpiObjectiveDirection">
+                            <option value="at_most" data-i18n="kpi.objective.atMost">Au plus (≤)</option>
+                            <option value="at_least" data-i18n="kpi.objective.atLeast">Au moins (≥)</option>
+                        </select></label>
+                        <label><span id="kpiObjectiveFixedLabel" data-i18n="kpi.objective.fixedValue">Cible (unité du KPI)</span><span id="kpiObjectiveChangeLabel" data-i18n="kpi.objective.change">Évolution en % (−5 pour une baisse de 5 %)</span><input id="kpiObjectiveValue" type="number" step="any"></label>
+                        <p class="kpi-meta kpi-wide" data-i18n="kpi.objective.help">Même périodicité et même fuseau que le KPI. Comparaison sur les périodes complètes uniquement, sans prorata.</p>
+                    </div>
+                    <label class="kpi-wide"><span data-i18n="kpi.formula">Formule</span><input id="kpiFormula" required maxlength="2048" spellcheck="false"></label>
+                </div>
+                <details id="kpiFormulaHelp" class="kpi-expression-help">
+                    <summary data-i18n="kpi.help.title">Fonctions et exemples</summary>
+                    <p data-i18n="kpi.help.variables">La formule utilise les noms des variables définies dans les sources. Dans une transformation de relevés, value désigne chaque valeur Historian, avant agrégation et application du facteur.</p>
+                    <dl>
+                        <dt><code>min(a, b, ...), max(a, b, ...)</code></dt><dd data-i18n="kpi.help.bounds">Minimum ou maximum des valeurs.</dd>
+                        <dt><code>abs(x), signum(x)</code></dt><dd data-i18n="kpi.help.absolute">Valeur absolue ; signe (-1 ou 1).</dd>
+                        <dt><code>sqrt(x), exp(x), ln(x)</code></dt><dd data-i18n="kpi.help.exponential">Racine carrée, exponentielle, logarithme naturel.</dd>
+                        <dt><code>floor(x), ceil(x), round(x)</code></dt><dd data-i18n="kpi.help.rounding">Arrondi inférieur, supérieur ou au plus proche.</dd>
+                        <dt><code>sin, cos, tan, asin, acos, atan, atan2(y, x)</code></dt><dd data-i18n="kpi.help.trigonometry">Trigonométrie : angles en radians.</dd>
+                        <dt><code>sinh, cosh, tanh, asinh, acosh, atanh</code></dt><dd data-i18n="kpi.help.hyperbolic">Fonctions hyperboliques et leurs inverses.</dd>
+                        <dt><code>+ - * / % ^ ( ) · pi · e</code></dt><dd data-i18n="kpi.help.syntax">Opérations, reste (%), puissance (^), parenthèses et constantes. Décimales avec un point, arguments séparés par des virgules.</dd>
+                    </dl>
+                    <p><code>max(18 - value, 0)</code> : <span data-i18n="kpi.help.degreeDays">écart positif sous 18 °C (15 °C → 3 ; 20 °C → 0). Pour des DJU, choisir « Intégrale (heures) » et un facteur de 0.041666666666666664 (1/24).</span></p>
+                </details>
+                <div class="kpi-source-heading"><h3 data-i18n="kpi.sources">Sources</h3><button type="button" id="kpiAddSource" class="btn btn-secondary"><i data-lucide="plus"></i><span data-i18n="kpi.addSource">Ajouter une source</span></button></div>
+                <div id="kpiSources"></div>
+                <div id="kpiPreviewResult" class="kpi-status" role="status" aria-live="polite"></div>
+                <div class="dialog-actions">
+                    <button type="button" id="kpiCancel" class="btn btn-secondary" data-i18n="energy.action.cancel">Annuler</button>
+                    <button type="button" id="kpiPreview" class="btn btn-secondary"><i data-lucide="play"></i><span data-i18n="kpi.preview">Aperçu</span></button>
+                    <button type="submit" class="btn btn-success" data-kpi-write><i data-lucide="save"></i><span data-i18n="energy.action.save">Enregistrer</span></button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="kpiCategoryDialog" class="kpi-dialog" aria-labelledby="kpiCategoryTitle">
+            <h2 id="kpiCategoryTitle" data-i18n="kpi.categories">Catégories</h2>
+            <form id="kpiCategoryForm" class="kpi-toolbar">
+                <label><span data-i18n="kpi.name">Nom</span><input id="kpiCategoryName" required maxlength="160"></label>
+                <button type="submit" class="btn btn-success" data-kpi-write><i data-lucide="save"></i><span data-i18n="energy.action.save">Enregistrer</span></button>
+            </form>
+            <div id="kpiCategoryList"></div>
+            <p id="kpiCategoryStatus" class="kpi-status" role="status"></p>
+            <div class="dialog-actions"><button type="button" id="kpiCategoryClose" class="btn btn-secondary" data-i18n="energy.action.close">Fermer</button></div>
+        </dialog>
+
+        <div id="alertDetailsDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="alertDetailsTitle">
+            <div class="modal-content">
+                <h2 id="alertDetailsTitle" data-i18n="energy.alert.activeTitleDefault">Alertes actives</h2>
+                <div id="alertDetailsContent" class="alert-detail-list"></div>
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-secondary" data-close="alertDetailsDialog" data-i18n="energy.action.close">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <dialog id="meterCsvDialog" class="meter-csv-dialog" aria-labelledby="meterCsvTitle">
+        <h2 id="meterCsvTitle" data-i18n="energy.csv.import">Importer CSV / coller</h2>
+        <div class="meter-csv-body">
+        <p data-i18n="energy.csv.help">CSV UTF-8 avec en-têtes ; séparateur point-virgule, virgule ou tabulation. Un identifiant connu est mis à jour ; nouveau ou vide, il crée un compteur. Les colonnes absentes sont conservées. Aucune suppression de compteur.</p>
+        <p data-i18n="energy.csv.blankHelp">Une cellule parent ou localisation vide retire le rattachement. Les alertes absentes ou vides sont conservées ; [] les supprime. Usages : identifiants séparés par |. Pour créer une branche, renseignez les identifiants des parents.</p>
+        <label><span data-i18n="energy.csv.file">Fichier CSV UTF-8</span><input id="meterCsvFile" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>
+        <label for="meterCsvText" data-i18n="energy.csv.paste">Contenu CSV ou tableau copié depuis Excel</label>
+        <textarea id="meterCsvText" rows="10" spellcheck="false"></textarea>
+        <label><input id="meterCsvCreateUsages" type="checkbox"> <span data-i18n="energy.csv.createUsages">Créer les usages inconnus saisis par nom (couleur par défaut)</span></label>
+        <p id="meterCsvStatus" role="alert"></p>
+        <div id="meterCsvPreview" aria-live="polite"></div>
+        </div>
+        <div class="dialog-actions">
+            <button id="meterCsvClose" type="button" class="btn btn-secondary" data-i18n="energy.action.cancel">Annuler</button>
+            <button id="meterCsvReport" type="button" class="btn btn-secondary" disabled data-i18n="energy.csv.report">Télécharger le rapport</button>
+            <button id="meterCsvValidate" type="button" class="btn btn-primary" data-i18n="energy.csv.validate">Valider et prévisualiser</button>
+            <button id="meterCsvApply" type="button" class="btn btn-success" disabled data-i18n="energy.csv.apply">Appliquer l’import</button>
+        </div>
+    </dialog>
+    <script src="/common/lucide.min.js"></script>
+    <script src="/common/trend-drawer.js"></script>
+    <script src="/common/timezones.js"></script>
+    <script src="/energy/meter-filters.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/alert-rules.js"></script>
+    <script src="/energy/meter-csv.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/meter-csv-preview.js"></script>
+    <script src="/energy/meter-csv-ui.js"></script>
+    <script src="/energy/meter-tree-model.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-tree-guides.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-tree-operations.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-tree-editors.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-tree.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-views.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/meter-units.js?v=descriptions-20261105-1"></script>
+    <script src="/energy/app.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/readings-api.js"></script>
+    <script src="/energy/readings-picker.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/readings-editor.js"></script>
+    <script src="/energy/readings-delete-preview.js"></script>
+    <script src="/energy/readings-manage.js"></script>
+    <script src="/energy/readings.js"></script>
+    <script src="/common/help-panel.js"></script>
+    <script src="/help/guides.js"></script>
+    <script src="/common/help-bindings.js"></script>
+    <script src="/energy/alerts.js"></script>
+    <script src="/energy/kpi/source-picker.js?v=period-consumption-20261105-1"></script>
+    <script src="/energy/kpi/source-editor.js?v=source-picker-20261105-3"></script>
+    <script src="/energy/kpi/objectives.js"></script>
+    <script src="/energy/kpi/dashboard.js"></script>
+    <script src="/energy/kpi.js?v=source-picker-20261105-3"></script>
+    <script src="/energy/dashboards/model.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/api.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/usage-widget.js?v=partial-periods-20261106-1"></script>
+    <script src="/energy/dashboards/render.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/editor.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/layout.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/list.js?v=occupant-dashboard-20261103-12"></script>
+    <script src="/energy/dashboards/app.js?v=occupant-dashboard-20261103-12"></script>
+</body>
+</html>

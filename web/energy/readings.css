@@ -1,0 +1,169 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Réutilise meter-filters, schema-form-field, table-wrap et data-table.
+ * Mise en page de la consultation, des ateliers et de l'aperçu de suppression. */
+.readings-heading { margin-bottom: 16px; }
+.readings-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+.readings-title-row h2 { margin: 0; }
+.readings-title-row button { flex-shrink: 0; }
+.readings-title-row [data-help-guide] { display: inline-flex; align-items: center; gap: 8px; }
+.readings-title-row [data-help-guide] svg { width: 16px; height: 16px; }
+.readings-heading h2, .readings-heading h3 {
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.readings-heading p, .readings-hint {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+/* Conserve l'apparence partagée des filtres, avec quatre champs et une action. */
+.meter-filters.readings-filters {
+    grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(180px, 1fr)) minmax(140px, 1fr) auto;
+    margin-bottom: 8px;
+}
+.readings-filters input[type="datetime-local"] { color-scheme: dark; }
+.readings-filters > .btn { min-height: 36px; }
+.readings-status {
+    min-height: 20px;
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+.readings-scroll { max-height: max(24rem, calc(100dvh - 360px)); overflow: auto; }
+.readings-scroll caption {
+    padding: 12px;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+}
+.readings-scroll th { white-space: nowrap; }
+.readings-scroll td:first-child { font-variant-numeric: tabular-nums; }
+.readings-import {
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-panel);
+}
+.readings-csv-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 150px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+}
+.readings-csv-field textarea::placeholder { color: var(--text-muted); opacity: 1; }
+.readings-csv-field textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.readings-csv-field small { display: block; margin-top: 6px; }
+.readings-import-actions { flex-wrap: wrap; margin-bottom: 10px; }
+.readings-report {
+    max-height: 320px;
+    overflow: auto;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-base);
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.readings-report:empty { display: none; }
+@media (max-width: 1100px) {
+    .meter-filters.readings-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readings-filters > .btn { justify-self: start; }
+}
+@media (max-width: 600px) {
+    .meter-filters.readings-filters { grid-template-columns: minmax(0, 1fr); }
+    .readings-import { padding: 14px; }
+}
+
+/* Navigation cohérente avec les tableaux du module ; hidden doit rester prioritaire. */
+.readings-pagination { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+.readings-pagination[hidden] { display: none; }
+.readings-pagination .btn:disabled { opacity: .5; cursor: default; }
+
+.readings-results-toolbar { flex-wrap: wrap; justify-content: space-between; }
+.readings-results-toolbar .readings-status { margin: 0; }
+.readings-results-toolbar a.btn { text-decoration: none; }
+.readings-results-toolbar a[hidden] { display: none; }
+
+/* Le sélecteur de fichier reprend les boutons de l'atelier CSV existant. */
+.readings-file-field input { width: 100%; color: var(--text-secondary); font: inherit; font-size: 13px; }
+.readings-file-field input::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-weight: 500; cursor: pointer; }
+.readings-file-field input::file-selector-button:hover { background: var(--bg-input); border-color: var(--border-light); }
+.readings-file-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.readings-import-actions .btn:disabled { opacity: .5; cursor: default; filter: none; }
+
+/* Atelier replié : seule la ligne d'ouverture occupe l'espace sous le tableau. */
+.readings-import { padding: 0; }
+.readings-import[hidden], #readingsEditHeading[hidden] { display: none; }
+.readings-import > summary { cursor: pointer; padding: 14px 18px; font-size: 13px; font-weight: 600; }
+.readings-import > summary small { margin-left: 12px; font-weight: 400; color: var(--text-secondary); }
+.readings-import > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readings-import-content { padding: 0 18px 18px; }
+.readings-delete-reason { max-width: 720px; margin-top: 16px; }
+.readings-delete-reason textarea { box-sizing: border-box; width: 100%; }
+#readingsDeleteReport { overflow-wrap: anywhere; }
+.readings-delete-preview { margin-top: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-base); }
+.readings-delete-preview[hidden] { display: none; }
+.readings-delete-preview h3 { margin: 0 0 12px; font-size: 15px; }
+.readings-delete-context { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; margin: 0 0 16px; font-size: 13px; }
+.readings-delete-context dt { color: var(--text-secondary); }
+.readings-delete-context dd { margin: 0; }
+.readings-delete-scroll { max-height: 280px; overflow: auto; }
+#readingsChooseMeter { width: 100%; height: 36px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.readings-dialog { margin: auto; width: min(760px, calc(100vw - 32px)); max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-panel); color: var(--text-primary); }
+.readings-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.readings-dialog h2 { margin-bottom: 16px; font-size: 18px; }
+.readings-dialog input[type="search"], .readings-dialog textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 13px; }
+.readings-dialog textarea { resize: vertical; }
+.readings-dialog input:focus-visible, .readings-dialog textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readings-meter-choices { max-height: 48dvh; overflow: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 4px; }
+.readings-meter-choice { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+/* Les guides communs passent à y=24 px : centrer le bouton au même niveau. */
+.readings-meter-expand { position: relative; z-index: 1; align-self: flex-start; flex: 0 0 26px; width: 26px; height: 26px; margin-top: 11px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elevated); color: var(--text-secondary); cursor: pointer; }
+.readings-meter-expand:disabled { border-color: transparent; background: transparent; cursor: default; }
+.readings-meter-select { position: relative; z-index: 1; }
+.readings-meter-select { flex: 1; min-width: 0; display: grid; gap: 4px; text-align: left; padding: 10px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 13px; cursor: pointer; }
+.readings-meter-select small { color: var(--text-muted); overflow-wrap: anywhere; }
+.readings-meter-select:hover, .readings-meter-select[aria-pressed="true"] { background: var(--bg-elevated); }
+.readings-meter-select[aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent); }
+.readings-meter-select:disabled { opacity: .5; cursor: default; }
+.readings-meter-select:focus-visible, .readings-meter-expand:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.readings-edit-context { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 12px; margin-bottom: 20px; font-size: 13px; }
+.readings-edit-context dt { color: var(--text-muted); }
+.readings-edit-context dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 600px) { .readings-edit-context { grid-template-columns: 1fr; gap: 4px; } .readings-dialog { padding: 16px; } .readings-import > summary small { display: block; margin: 6px 0 0; } }
+
+.readings-meter-select > span { padding-top: 5px; line-height: 18px; }

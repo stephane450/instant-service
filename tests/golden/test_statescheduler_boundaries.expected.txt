@@ -1,0 +1,42 @@
+
+=== Bornes d'un intervalle simple (Lundi 06:00-22:00, etat Jour=1) ===
+Lundi 05:59 (avant le debut) -> null [OK]
+Lundi 06:00 (debut, inclus) -> 1 [OK]
+Lundi 06:01 -> 1 [OK]
+Lundi 21:59 (derniere minute) -> 1 [OK]
+Lundi 22:00 (fin, exclue) -> null [OK]
+
+=== Intervalle a cheval sur minuit (Vendredi 22:00 -> Samedi 06:00, etat Nuit=0) ===
+Vendredi 21:59 (avant le debut) -> null [OK]
+Vendredi 22:00 (debut, inclus) -> 0 [OK]
+Vendredi 23:59 (derniere minute avant minuit) -> 0 [OK]
+Vendredi 24:00 (fin de journee, exclue) -> null [OK]
+Samedi 00:00 (juste apres minuit) -> 0 [OK]
+Samedi 00:01 -> 0 [OK]
+Samedi 05:59 (derniere minute avant fin) -> 0 [OK]
+Samedi 06:00 (fin, exclue) -> null [OK]
+
+=== Intervalle a cheval sur la semaine (Dimanche 23:00 -> Lundi 01:00, etat Transition=2) ===
+Dimanche 22:59 (avant le debut) -> null [OK]
+Dimanche 23:00 (debut, inclus) -> 2 [OK]
+Dimanche 23:59 (derniere minute avant minuit) -> 2 [OK]
+Lundi 00:00 (juste apres minuit, nouvelle semaine) -> 2 [OK]
+Lundi 00:59 (derniere minute avant fin) -> 2 [OK]
+Lundi 01:00 (fin, exclue) -> null [OK]
+
+=== Gestion des etats (coherence avec les intervalles) ===
+Etats definis: 3
+Intervalles definis: 5
+Etats (JSON) avant renommage: [{"value":0,"name":"Nuit","color":"#1a202c","is_default":false},{"value":1,"name":"Jour","color":"#f6e05e","is_default":true},{"value":2,"name":"Transition","color":"#ed8936","is_default":false}]
+Etats (JSON) apres renommage: [{"value":0,"name":"Nuit","color":"#1a202c","is_default":false},{"value":1,"name":"Jour","color":"#f6e05e","is_default":true},{"value":2,"name":"Transition2","color":"#ed8936","is_default":false}]
+Lundi 00:30 apres renommage (valeur inchangee) -> 2 [OK]
+
+=== Suppression d'un etat : les intervalles qui le referencent disparaissent aussi ===
+Dimanche 23:30 apres suppression de l'etat 2 -> null [OK]
+Lundi 00:30 apres suppression de l'etat 2 -> null [OK]
+Etats restants: 2
+Intervalles restants: 3
+Lundi 14:00 apres clear() (plus aucun intervalle) -> null [OK]
+Intervalles apres clear(): 0
+is_empty() apres clear(): true
+Etats apres clear_states(): 0

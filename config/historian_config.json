@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "questdb": {
+    "ilp_address": "127.0.0.1:9009",
+    "pg_address": "127.0.0.1:8812",
+    "pool": {
+      "connect_timeout_ms": 5000,
+      "create_timeout_ms": 5000,
+      "max_size": 4,
+      "recycle_timeout_ms": 5000,
+      "wait_timeout_ms": 5000
+    },
+    "rest_url": "http://127.0.0.1:9000"
+  },
+  "retention": {
+    "days": 365,
+    "enabled": true
+  },
+  "writer": {
+    "batch_size": 1000,
+    "connect_timeout_ms": 5000,
+    "flush_interval_ms": 1000,
+    "retry_attempts": 3,
+    "retry_delay_ms": 100,
+    "write_timeout_ms": 5000
+  }
+}

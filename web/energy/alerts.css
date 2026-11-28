@@ -1,0 +1,147 @@
+.tabs { flex-wrap: wrap; }
+
+.energy-alert-filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.energy-alert-filters label {
+    display: grid;
+    gap: 4px;
+    flex: 1 1 160px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.energy-alert-filters input,
+.energy-alert-filters select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 40px;
+    padding: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+}
+
+.energy-alert-status {
+    min-height: 24px;
+    margin: 8px 0;
+}
+
+.energy-alert-status.error,
+#energyAlertDialogStatus.error {
+    color: var(--error-color);
+}
+
+.energy-alert-pagination {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.energy-alert-table td {
+    vertical-align: top;
+}
+
+.energy-alert-table td small {
+    display: block;
+    margin-top: 4px;
+}
+
+.energy-alert-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.energy-alert-actions button,
+.energy-alert-pagination button,
+.energy-alert-filters > button {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+}
+
+.energy-alert-dialog {
+    margin: auto;
+    width: 680px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    box-sizing: border-box;
+    padding: 24px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border-radius: 8px;
+    overflow: auto;
+}
+
+.energy-alert-dialog::backdrop {
+    background: rgb(0 0 0 / 35%);
+}
+
+.energy-alert-dialog h2 {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.energy-alert-dialog dl {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+    gap: 8px 12px;
+}
+
+.energy-alert-dialog dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.energy-alert-dialog li {
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.energy-alert-dialog dl,
+.energy-alert-dialog ol,
+#energyAlertDialogStatus {
+    margin: 16px 0;
+}
+
+.energy-alert-dialog ol {
+    padding-left: 24px;
+}
+
+#energyAlertAcknowledgement {
+    display: grid;
+    gap: 8px;
+}
+
+#energyAlertAcknowledgement[hidden] {
+    display: none;
+}
+
+#energyAlertComment {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    font: inherit;
+}
+
+@media (max-width: 600px) {
+    .energy-alert-dialog { padding: 16px; }
+    .energy-alert-filters label { flex-basis: 100%; }
+}

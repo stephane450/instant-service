@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Créer ou modifier une localisation</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#créer-ou-modifier-une-localisation"
+id="toc-créer-ou-modifier-une-localisation">Créer ou modifier une
+localisation</a>
+<ul>
+<li><a href="#renseigner-les-champs"
+id="toc-renseigner-les-champs">Renseigner les champs</a></li>
+<li><a href="#enregistrer-ou-annuler"
+id="toc-enregistrer-ou-annuler">Enregistrer ou annuler</a></li>
+<li><a href="#si-lenregistrement-échoue"
+id="toc-si-lenregistrement-échoue">Si l’enregistrement échoue</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="créer-ou-modifier-une-localisation">Créer ou modifier une
+localisation</h1>
+<p>Une localisation situe vos compteurs dans un site, un bâtiment, un
+étage ou une zone.</p>
+<h2 id="renseigner-les-champs">Renseigner les champs</h2>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Que saisir ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Un nom reconnaissable, par exemple « Bâtiment A » ou « Étage 2
+».</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Un libellé libre obligatoire : Site, Bâtiment, Étage, Zone…</td>
+</tr>
+<tr>
+<td>Localisation parente</td>
+<td>Le lieu qui contient celui-ci. Choisir « racine » pour un lieu de
+premier niveau.</td>
+</tr>
+</tbody>
+</table>
+<p>Exemple : pour créer un étage dans un bâtiment, saisir « Étage 2 »,
+choisir le type « Étage » et sélectionner « Bâtiment A » comme
+parent.</p>
+<h2 id="enregistrer-ou-annuler">Enregistrer ou annuler</h2>
+<p><strong>Enregistrer</strong> valide les champs et conserve la
+localisation. <strong>Annuler</strong> ferme le dialogue sans conserver
+les changements saisis.</p>
+<p>En modification, changer le parent déplace la localisation dans la
+hiérarchie. Cela ne modifie pas la filiation des compteurs. Une
+localisation ne peut pas être son propre parent ni être déplacée sous
+l’un de ses descendants.</p>
+<h2 id="si-lenregistrement-échoue">Si l’enregistrement échoue</h2>
+<p>Vérifier que le nom et le type sont renseignés et que le parent
+choisi existe. Corriger le champ signalé puis enregistrer de
+nouveau.</p>
+</body>
+</html>

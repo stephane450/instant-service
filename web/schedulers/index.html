@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <base href="/schedulers/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="scheduler.title">Configuration StateScheduler</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/schedulers/style.css?v=scheduler-picker-bacnet">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/schedulers/i18n.js"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+    <script src="branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script src="/common/topbar.js"></script>
+    <div class="container">
+        <header>
+            <h1><img id="brandLogoIcon" src="icons/clock.svg" alt="" class="icon-inline"> <span id="brandModuleTitle">Configuration StateScheduler</span></h1>
+            <div class="current-state">
+                <div style="margin-bottom: 4px;">
+                    <span id="currentDateTime" style="font-size: 0.9em; opacity: 0.8;">--</span>
+                </div>
+                <span data-i18n="scheduler.state.current">État actuel:</span>
+                <span id="currentState" class="state-value">--</span>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div id="schedulerDirectoryActions" class="scheduler-directory-actions">
+                <button id="openSchedulerDirectory" type="button" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="schedulerDirectory">
+                    <span class="scheduler-directory-caption" data-i18n="scheduler.directory.selected">Planning sélectionné</span>
+                    <span id="schedulerDirectoryCurrent" data-i18n="scheduler.directory.choose">Choisir un planning</span>
+                    <span class="scheduler-directory-chevron" aria-hidden="true"></span>
+                </button>
+                <button id="openSchedulerMismatches" type="button" class="btn btn-secondary" aria-haspopup="dialog" data-i18n="scheduler.directory.mismatches">Divergences</button>
+            </div>
+            <button id="refreshBtn" class="btn btn-primary"><img src="icons/refresh.svg" alt="" class="icon"> <span data-i18n="scheduler.action.refresh">Actualiser</span></button>
+            <button type="button" class="btn btn-secondary" id="loadBacnetBtn" data-i18n="scheduler.bacnet.load" hidden>Charger depuis BACnet</button>
+            <button type="button" class="btn btn-primary" id="publishBacnetBtn" data-i18n="scheduler.bacnet.publish" hidden>Publier le planning local vers BACnet</button>
+            <button id="clearBtn" class="btn btn-danger"><img src="icons/trash.svg" alt="" class="icon"> <span data-i18n="scheduler.action.clear">Tout effacer</span></button>
+            <a href="holidays_editor.html" class="btn btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;"><img src="icons/calendar.svg" alt="" style="width:20px;height:20px;filter:brightness(0) invert(1);"> <span data-i18n="scheduler.action.holidays">Gérer les jours fériés</span></a>
+        </div>
+
+        <dialog id="schedulerDirectory" class="scheduler-directory" aria-labelledby="schedulerDirectoryTitle">
+            <div class="scheduler-directory-heading">
+                <h2 id="schedulerDirectoryTitle" data-i18n="scheduler.directory.title">Plannings</h2>
+                <button id="closeSchedulerDirectory" type="button" class="btn btn-secondary" data-i18n="scheduler.directory.close">Fermer</button>
+            </div>
+            <label class="scheduler-directory-search">
+                <span data-i18n="scheduler.directory.search">Rechercher un planning</span>
+                <input id="schedulerSearch" type="search" autocomplete="off">
+            </label>
+            <div class="scheduler-directory-filters">
+                <button id="schedulerScopeAll" type="button" class="btn btn-secondary" aria-pressed="false" data-i18n="scheduler.directory.all">Tous</button>
+                <button id="schedulerScopeMismatches" type="button" class="btn btn-secondary" aria-pressed="false" data-i18n="scheduler.directory.mismatches">Divergences</button>
+            </div>
+            <p id="schedulerDirectoryEmpty" role="status" hidden></p>
+            <div id="schedulerDirectoryViewport" class="scheduler-directory-viewport">
+                <ul id="schedulerDirectoryList" class="scheduler-directory-list"></ul>
+            </div>
+        </dialog>
+
+        <details id="bacnetSchedule" class="bacnet-schedule" hidden>
+            <summary><span data-i18n="scheduler.bacnet.title">Planning BACnet importé</span> <span id="bacnetActive" class="bacnet-active"></span></summary>
+            <p id="bacnetDefault"></p>
+            <p id="bacnetComparison" role="status"></p>
+            <button type="button" class="btn btn-secondary" id="compareBacnetClock" data-i18n="scheduler.exceptions.compareClock">Comparer les horloges</button>
+            <p id="bacnetClockReport" role="status" hidden></p>
+            <dl id="bacnetWeek"></dl>
+        </details>
+
+        <div class="main-content">
+            <div class="schedule-view">
+                <h2 id="scheduleViewTitle" data-i18n="scheduler.schedule.weeklyTitle">Planning hebdomadaire local</h2>
+                <div class="tabs" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">
+                    <button id="tabWeekly" class="btn btn-secondary" data-i18n="scheduler.view.weeklyTab">Hebdomadaire</button>
+                    <button id="tabSpecial" class="btn btn-secondary" data-i18n="scheduler.view.specialTab" style="display:none;">Périodes spéciales</button>
+                </div>
+                <div id="scheduleGrid" class="schedule-grid">
+                    <!-- Généré dynamiquement -->
+                </div>
+                <div id="scheduleGridSpecial" class="schedule-grid hidden">
+                    <!-- Affiche uniquement les intervalles avec dates (jours fériés / périodes spéciales) -->
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="states-config">
+                    <h3><img src="icons/palette.svg" alt="" class="icon-inline"> <span data-i18n="scheduler.states.available">États disponibles</span></h3>
+                    <p class="paint-hint" data-i18n="scheduler.states.paintHint">Cliquez sur un état pour le sélectionner, puis cliquez ou glissez sur la grille pour créer un intervalle.</p>
+                    <div id="statesList" class="states-list">
+                        <!-- Généré dynamiquement -->
+                    </div>
+                    <form id="addStateForm" class="add-state-form">
+                        <div class="add-state-row first-row">
+                            <input type="text" id="stateName" placeholder="Nom" data-i18n-placeholder="scheduler.states.name" required class="state-name-input">
+                            <input type="number" id="stateValue" placeholder="Valeur" data-i18n-placeholder="scheduler.states.value" required class="state-value-input">
+                        </div>
+                        <div class="add-state-row second-row">
+                            <input type="color" id="stateColor" value="#667eea" title="Couleur" data-i18n-title="scheduler.states.color" class="state-color-input">
+                            <label class="state-default-label">
+                                <input type="checkbox" id="stateDefault"> <span data-i18n="scheduler.states.default">Par défaut</span>
+                            </label>
+                            <button type="submit" class="btn-icon"><img src="icons/plus.svg" alt="" class="icon"></button>
+                        </div>
+                    </form>
+                </div>
+                <div class="add-interval">
+                    <h3><img src="icons/plus.svg" alt="" class="icon-inline"> <span data-i18n="scheduler.states.addInterval">Ajouter un intervalle</span></h3>
+                    <form id="addIntervalForm">
+                        <div class="form-group">
+                            <label for="day" data-i18n="scheduler.interval.day">Jour:</label>
+                            <select id="day" required>
+                                <option value="0" data-i18n="scheduler.day.monday">Lundi</option>
+                                <option value="1" data-i18n="scheduler.day.tuesday">Mardi</option>
+                                <option value="2" data-i18n="scheduler.day.wednesday">Mercredi</option>
+                                <option value="3" data-i18n="scheduler.day.thursday">Jeudi</option>
+                                <option value="4" data-i18n="scheduler.day.friday">Vendredi</option>
+                                <option value="5" data-i18n="scheduler.day.saturday">Samedi</option>
+                                <option value="6" data-i18n="scheduler.day.sunday">Dimanche</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="startHour" data-i18n="scheduler.interval.start">Début:</label>
+                                <input type="number" id="startHour" min="0" max="23" value="8" required>
+                                <span>:</span>
+                                <input type="number" id="startMinute" min="0" max="59" value="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="endHour" data-i18n="scheduler.interval.end">Fin:</label>
+                                <input type="number" id="endHour" min="0" max="23" value="18" required>
+                                <span>:</span>
+                                <input type="number" id="endMinute" min="0" max="59" value="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="state" data-i18n="scheduler.interval.state">État:</label>
+                            <select id="state" required>
+                                <!-- Généré dynamiquement -->
+                            </select>
+                        </div>
+
+                        <div class="form-group date-range">
+                            <label>
+                                <input type="checkbox" id="enableDates"> <span data-i18n="scheduler.interval.specificPeriod">Période spécifique</span>
+                            </label>
+                        </div>
+
+                        <div id="dateFields" class="date-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="startDate" data-i18n="scheduler.interval.startDate">Date début:</label>
+                                <input type="date" id="startDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate" data-i18n="scheduler.interval.endDate">Date fin:</label>
+                                <input type="date" id="endDate">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success"><img src="icons/check.svg" alt="" class="icon"> <span data-i18n="scheduler.interval.add">Ajouter</span></button>
+                    </form>
+                </div>
+
+                <div class="intervals-list">
+                    <h3><img src="icons/list.svg" alt="" class="icon-inline"> <span data-i18n="scheduler.interval.configured">Intervalles configurés</span> <span id="intervalsListScope" class="intervals-scope"></span></h3>
+                    <div id="intervalsList">
+                        <!-- Généré dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section id="scheduleExceptions" class="schedule-exceptions" aria-labelledby="exceptionsTitle" hidden>
+            <header class="exceptions-heading">
+                <div>
+                    <h2 id="exceptionsTitle" data-i18n="scheduler.exceptions.title">Exceptions horaires</h2>
+                    <p data-i18n="scheduler.exceptions.hint">Lorsqu’elles se chevauchent, la priorité 1 est la plus forte. À priorité égale, la première exception active l’emporte.</p>
+                </div>
+                <button id="manageExceptions" type="button" class="btn btn-primary" data-i18n="scheduler.exceptions.manage" hidden>Modifier les exceptions</button>
+            </header>
+            <p id="exceptionsEffectivePeriod"></p>
+            <p id="exceptionsEmpty" data-i18n="scheduler.exceptions.empty">Aucune exception configurée.</p>
+            <ol id="exceptionsList" class="exceptions-list" aria-label="Exceptions"></ol>
+        </section>
+
+        <dialog id="exceptionsDialog" class="exceptions-dialog" aria-labelledby="exceptionsDialogTitle">
+            <form id="exceptionsForm">
+                <h2 id="exceptionsDialogTitle" data-i18n="scheduler.exceptions.manage">Modifier les exceptions</h2>
+                <fieldset class="exception-rule">
+                    <legend data-i18n="scheduler.exceptions.effectivePeriod">Période de validité</legend>
+                    <div class="exception-grid">
+                        <label><span data-i18n="scheduler.exceptions.start">Du</span><input type="date" id="exceptionEffectiveStart"></label>
+                        <label><span data-i18n="scheduler.exceptions.end">Au</span><input type="date" id="exceptionEffectiveEnd"></label>
+                    </div>
+                    <p data-i18n="scheduler.exceptions.openBounds">Laissez une date vide pour une borne ouverte.</p>
+                </fieldset>
+                <div id="exceptionFields" class="exception-fields"></div>
+                <button id="addException" type="button" class="btn btn-secondary" data-i18n="scheduler.exceptions.add">Ajouter une exception</button>
+                <p id="exceptionFormError" role="alert"></p>
+                <footer class="exceptions-actions">
+                    <button id="cancelExceptions" type="button" class="btn btn-secondary" data-i18n="scheduler.schedule.jsonCancel">Annuler</button>
+                    <button id="saveExceptions" type="submit" class="btn btn-primary" data-i18n="scheduler.exceptions.save">Enregistrer</button>
+                </footer>
+            </form>
+        </dialog>
+
+        <div id="jsonModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 data-i18n="scheduler.schedule.jsonTitle">Configuration JSON</h2>
+                <textarea id="jsonEditor" rows="20"></textarea>
+                <div class="modal-actions">
+                    <button id="applyJsonBtn" class="btn btn-primary" data-i18n="scheduler.schedule.jsonApply">Appliquer</button>
+                    <button id="cancelJsonBtn" class="btn btn-secondary" data-i18n="scheduler.schedule.jsonCancel">Annuler</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script src="app.js?v=bacnet-full-transfer"></script>
+    <script src="exceptions.js?v=full-transfer"></script>
+    <script src="scheduler-directory.js?v=4"></script>
+</body>
+</html>

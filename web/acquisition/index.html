@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="acquisition.title">Acquisition terrain</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/common/schema-form.css?v=20261018-4">
+    <link rel="stylesheet" href="style.css?v=acquisition-assistant">
+    <link rel="stylesheet" href="/common/ai/panel.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/common/ai/i18n.js?v=acquisition-mapping-batch"></script>
+    <script src="/acquisition/i18n.js?v=20261018-4"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js" data-required-rights="acquisition.view"></script>
+    <script src="/common/topbar.js"></script>
+    <script src="/common/schema-form.js?v=20261018-4"></script>
+    <div class="acquisition-layout">
+    <div class="container">
+        <header class="acquisition-header">
+            <h1 data-i18n="acquisition.title">Acquisition terrain</h1>
+            <button type="button" class="btn btn-secondary" id="editor-assistant-toggle"
+                aria-controls="editor-assistant" aria-expanded="false" hidden
+                data-i18n="editor.assistant.toggle">Assistant IA</button>
+        </header>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="connections" data-i18n="acquisition.connections">Connexions</button>
+            <button type="button" class="tab-btn" data-tab="mappings" data-i18n="acquisition.mappings">Mappings</button>
+        </div>
+
+        <section id="tab-connections" class="tab-panel active">
+            <div class="toolbar">
+                <button id="refreshBtn" class="btn btn-primary" data-i18n="acquisition.refresh">Actualiser</button>
+                <button id="newConnectionBtn" class="btn btn-success" data-i18n="acquisition.newConnection">+ Nouvelle connexion</button>
+            </div>
+
+            <div class="connections-table-wrap">
+                <table class="connections-table">
+                    <thead>
+                        <tr><th data-i18n="acquisition.id">Identifiant</th><th data-i18n="acquisition.name">Nom</th><th data-i18n="acquisition.protocol">Protocole</th><th data-i18n="acquisition.enabled">Activée</th><th data-i18n="acquisition.actions">Actions</th><th data-i18n="acquisition.diagnostics.connection">Diagnostic connexion</th></tr>
+                    </thead>
+                    <tbody id="connectionsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="connectionDialog" class="modal">
+            <div class="modal-content">
+                <form id="connectionForm">
+                    <h2 id="connectionDialogTitle" data-i18n="acquisition.connection.new">Nouvelle connexion</h2>
+
+                    <div class="schema-form-field">
+                        <label for="connIdInput" data-i18n="acquisition.id">Identifiant</label>
+                        <input type="text" id="connIdInput" required>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="connNameInput" data-i18n="acquisition.name">Nom</label>
+                        <input type="text" id="connNameInput" required>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="connProtocolSelect" data-i18n="acquisition.protocol">Protocole</label>
+                        <select id="connProtocolSelect"></select>
+                    </div>
+                    <div class="schema-form-field">
+                        <label><input type="checkbox" id="connEnabledInput"> <span data-i18n="acquisition.enabled">Activée</span></label>
+                    </div>
+
+                    <div id="protocolConfigContainer"></div>
+
+                    <div class="dialog-actions">
+                        <button type="button" id="cancelConnectionBtn" class="btn btn-secondary" data-i18n="acquisition.cancel">Annuler</button>
+                        <button type="submit" id="saveConnectionBtn" class="btn btn-success" data-i18n="acquisition.save">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section id="tab-mappings" class="tab-panel">
+            <div class="toolbar mapping-filters">
+                <label class="filter-label"><span data-i18n="acquisition.connectionFilter">Connexion :</span>
+                    <select id="mappingConnectionFilter"><option value="" data-i18n="acquisition.all">Toutes</option></select>
+                </label>
+                <input id="mappingSearch" class="grid-input" type="search" placeholder="Rechercher un chemin, une adresse…" data-i18n-placeholder="acquisition.batch.search" aria-label="Rechercher" data-i18n-aria-label="acquisition.batch.search">
+                <label class="filter-label"><span data-i18n="acquisition.diagnostics.statusFilter">État :</span>
+                    <select id="mappingStatusFilter">
+                        <option value="" data-i18n="acquisition.all">Toutes</option>
+                        <option value="error" data-i18n="acquisition.runtime.error">En erreur</option>
+                        <option value="ok" data-i18n="acquisition.runtime.ok">Opérationnel</option>
+                        <option value="waiting" data-i18n="acquisition.runtime.waiting">En attente</option>
+                        <option value="stopped" data-i18n="acquisition.runtime.stopped">Arrêté</option>
+                    </select>
+                </label>
+                <button id="openAssistantBtn" class="btn btn-primary" data-i18n="acquisition.assistance.open">Assistant de création</button>
+                <button id="newMappingBtn" class="btn btn-success" data-i18n="acquisition.newMapping">+ Nouveau mapping</button>
+            </div>
+
+            <div class="mapping-transfers">
+                <fieldset class="mapping-transfer-group">
+                    <legend data-i18n="acquisition.csv.importGroup">Importer des points</legend>
+                    <p class="mapping-transfer-help" data-i18n="acquisition.csv.templateHelp">Le modèle fournit les colonnes et une ligne d’exemple à adapter.</p>
+                    <div class="mapping-transfer-actions">
+                        <button id="importMappingsBtn" class="btn btn-primary" data-i18n="acquisition.batch.import">Importer CSV</button>
+                        <button id="pasteMappingsBtn" class="btn btn-secondary" data-i18n="acquisition.csv.paste">Coller un tableau</button>
+                        <button id="templateMappingsBtn" class="btn btn-secondary" data-i18n="acquisition.csv.template">Télécharger le modèle CSV</button>
+                    </div>
+                </fieldset>
+                <fieldset class="mapping-transfer-group">
+                    <legend data-i18n="acquisition.csv.exportGroup">Exporter ou copier des points</legend>
+                    <label class="mapping-export-label" for="mappingExportScope" data-i18n="acquisition.csv.sharedScope">Points à exporter ou copier</label>
+                    <div class="mapping-transfer-actions">
+                        <select id="mappingExportScope" class="grid-input">
+                            <option value="all" data-i18n="acquisition.csv.project">Tout le projet</option>
+                            <option value="filtered" data-i18n="acquisition.csv.filtered">Résultats filtrés</option>
+                        </select>
+                        <button id="exportMappingsBtn" class="btn btn-secondary" data-i18n="acquisition.csv.export">Exporter CSV</button>
+                        <button id="copyMappingsBtn" class="btn btn-secondary" data-i18n="acquisition.csv.copy">Copier le tableau</button>
+                    </div>
+                    <span id="mappingTransferStatus" role="status"></span>
+                </fieldset>
+            </div>
+            <div class="mapping-draft-actions">
+                <span id="mappingChanges" role="status" aria-live="polite"></span>
+                <div class="mapping-transfer-actions">
+                    <button id="validateMappingsBtn" class="btn btn-primary" data-i18n="acquisition.validation.validate">Vérifier le brouillon</button>
+                    <button id="discardMappingsBtn" class="btn btn-secondary" data-i18n="acquisition.batch.discard">Abandonner</button>
+                    <button id="applyMappingsBtn" class="btn btn-success" data-i18n="acquisition.batch.apply">Valider et appliquer</button>
+                </div>
+            </div>
+            <div class="toolbar">
+                <button id="mappingPrevious" class="btn btn-secondary" data-i18n="acquisition.batch.previous">Précédent</button>
+                <span id="mappingPage" role="status"></span>
+                <button id="mappingNext" class="btn btn-secondary" data-i18n="acquisition.batch.next">Suivant</button>
+            </div>
+            <section id="mappingValidationPanel" hidden>
+                <p id="mappingValidationSummary" role="status" aria-live="polite"></p>
+                <ul id="mappingValidationIssues"></ul>
+                <div class="mapping-transfer-actions">
+                    <button id="validationPrevious" class="btn btn-secondary" hidden data-i18n="acquisition.batch.previous">Précédent</button>
+                    <span id="validationPage" role="status"></span>
+                    <button id="validationNext" class="btn btn-secondary" hidden data-i18n="acquisition.batch.next">Suivant</button>
+                </div>
+            </section>
+            <div id="mappingRuntimeSummary" role="status" aria-live="polite" hidden></div>
+            <div class="connections-table-wrap">
+                <table class="connections-table mappings-grid">
+                    <thead>
+                        <tr><th data-i18n="acquisition.connection">Connexion</th><th data-i18n="acquisition.contextPath">Chemin contexte</th><th data-i18n="acquisition.address">Adresse</th><th data-i18n="acquisition.direction">Direction</th><th data-i18n="acquisition.deadband">Deadband</th><th data-i18n="acquisition.scaling">Scaling</th><th></th><th data-i18n="acquisition.runtime">État runtime</th></tr>
+                    </thead>
+                    <tbody id="mappingsBody"></tbody>
+                    <tbody id="mappingDraftBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div id="mappingDialog" class="modal">
+            <div class="modal-content">
+                <form id="mappingForm">
+                    <h2 id="mappingDialogTitle" data-i18n="acquisition.mapping.new">Nouveau mapping</h2>
+
+                    <div class="schema-form-field">
+                        <label for="mappingConnectionSelect" data-i18n="acquisition.connection">Connexion</label>
+                        <select id="mappingConnectionSelect" required></select>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="mappingContextPathInput" data-i18n="acquisition.contextPath.label">Chemin du contexte (context_path)</label>
+                        <input type="text" id="mappingContextPathInput" required placeholder="ex: sensors.zone1.temperature" data-i18n-placeholder="acquisition.contextPath.example">
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="mappingAddressInput" data-i18n="acquisition.address.label">Adresse technique</label>
+                        <input type="text" id="mappingAddressInput" required>
+                        <div id="mappingAddressHelp" class="schema-form-description"></div>
+                        <div class="address-validate-row">
+                            <button type="button" id="validateAddressBtn" class="btn btn-secondary btn-sm" data-i18n="acquisition.address.verify">Vérifier l'adresse</button>
+                            <span id="mappingAddressValidation"></span>
+                        </div>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="mappingDirectionSelect" data-i18n="acquisition.direction">Direction</label>
+                        <select id="mappingDirectionSelect">
+                            <option value="read" data-i18n="acquisition.direction.readHelp">Lecture (terrain → contexte)</option>
+                            <option value="write" data-i18n="acquisition.direction.writeHelp">Écriture (contexte → terrain)</option>
+                            <option value="bidirectional" data-i18n="acquisition.direction.bidirectional">Bidirectionnel</option>
+                        </select>
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="mappingDeadbandInput" data-i18n="acquisition.deadband">Deadband</label>
+                        <input type="number" id="mappingDeadbandInput" step="any" value="0">
+                    </div>
+                    <div class="schema-form-field">
+                        <label for="mappingDescriptionInput" data-i18n="acquisition.description">Description</label>
+                        <input type="text" id="mappingDescriptionInput">
+                    </div>
+
+                    <fieldset class="schema-form-object">
+                        <legend><label><input type="checkbox" id="mappingScalingEnabled"> <span data-i18n="acquisition.scaling.label">Mise à l'échelle (scaling)</span></label></legend>
+                        <div id="mappingScalingFields" class="scaling-fields">
+                            <div class="schema-form-field"><label for="mappingRawMin" data-i18n="acquisition.scaling.rawMin">Brut min</label><input type="number" step="any" id="mappingRawMin" value="0"></div>
+                            <div class="schema-form-field"><label for="mappingRawMax" data-i18n="acquisition.scaling.rawMax">Brut max</label><input type="number" step="any" id="mappingRawMax" value="100"></div>
+                            <div class="schema-form-field"><label for="mappingEngMin" data-i18n="acquisition.scaling.engMin">Ingénierie min</label><input type="number" step="any" id="mappingEngMin" value="0"></div>
+                            <div class="schema-form-field"><label for="mappingEngMax" data-i18n="acquisition.scaling.engMax">Ingénierie max</label><input type="number" step="any" id="mappingEngMax" value="100"></div>
+                            <div class="schema-form-field"><label><input type="checkbox" id="mappingClamp"> <span data-i18n="acquisition.scaling.clamp">Limiter aux bornes (clamp)</span></label></div>
+                        </div>
+                    </fieldset>
+
+                    <div class="dialog-actions">
+                        <button type="button" id="cancelMappingBtn" class="btn btn-secondary" data-i18n="acquisition.cancel">Annuler</button>
+                        <button type="submit" id="saveMappingBtn" class="btn btn-success" data-i18n="acquisition.save">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="mappingImportDialog" class="modal">
+        <div class="modal-content">
+            <h2 data-i18n="acquisition.csv.importTitle">Importer un CSV ou coller un tableau</h2>
+            <p data-i18n="acquisition.csv.help">Utilisez le modèle ou un export. CSV avec en-têtes, séparateur point-virgule, virgule ou tabulation. Une ligne remplace tous les réglages du point ; un identifiant vide crée un nouveau point. Les points absents sont conservés en mode mise à jour et supprimés du périmètre en mode remplacement.</p>
+            <label for="mappingImportMode" data-i18n="acquisition.csv.mode">Mode d’import</label>
+            <select id="mappingImportMode" class="grid-input">
+                <option value="update" data-i18n="acquisition.csv.update">Mettre à jour et ajouter</option>
+                <option value="replace" data-i18n="acquisition.csv.replace">Remplacer</option>
+            </select>
+            <label for="mappingImportScope" data-i18n="acquisition.csv.scope">Périmètre à modifier</label>
+            <select id="mappingImportScope" class="grid-input"></select>
+            <div class="csv-file-picker">
+                <input id="mappingImportFile" type="file" hidden accept=".csv,.tsv,text/csv,text/tab-separated-values">
+                <button id="chooseImportFileBtn" type="button" class="btn btn-secondary" aria-describedby="mappingImportFileName" data-i18n="acquisition.csv.chooseFile">Choisir un fichier CSV</button>
+                <span id="mappingImportFileName" role="status" aria-live="polite"></span>
+            </div>
+            <label for="mappingImportText" data-i18n="acquisition.csv.text">Contenu du fichier ou tableau copié avec en-têtes</label>
+            <textarea id="mappingImportText" class="grid-input" rows="12"></textarea>
+            <button id="previewImportBtn" class="btn btn-primary" data-i18n="acquisition.csv.preview">Vérifier et afficher le bilan</button>
+            <pre id="mappingImportPreview" role="status" aria-live="polite"></pre>
+            <p data-i18n="acquisition.csv.sample">Aperçu des 10 premières lignes importées :</p>
+            <pre id="mappingImportSample"></pre>
+            <pre id="mappingImportError" role="alert"></pre>
+            <div class="dialog-actions">
+                <button id="cancelImportBtn" class="btn btn-secondary" data-i18n="acquisition.cancel">Annuler</button>
+                <button id="confirmImportBtn" disabled class="btn btn-success" data-i18n="acquisition.batch.add">Ajouter au brouillon</button>
+            </div>
+        </div>
+    </div>
+    <div id="pointDiagnosticDialog" class="modal">
+        <div class="modal-content">
+            <h2 id="pointDiagnosticTitle"></h2>
+            <p data-i18n="acquisition.diagnostics.applied">Diagnostic de la configuration appliquée.</p>
+            <p id="pointDiagnosticDraft" data-i18n="acquisition.diagnostics.draft">Ce point a des modifications en attente ; son diagnostic concerne la version appliquée.</p>
+            <p id="pointDiagnosticState" role="status"></p>
+            <p id="pointDiagnosticSuccess"></p>
+            <ul id="pointDiagnosticErrors"></ul>
+            <div class="dialog-actions">
+                <button id="editDiagnosticPointBtn" class="btn btn-primary" data-i18n="acquisition.edit">Modifier</button>
+                <button id="closePointDiagnosticBtn" class="btn btn-secondary" data-i18n="acquisition.diagnostics.close">Fermer</button>
+            </div>
+        </div>
+    </div>
+    <div id="assistanceDialog" class="modal">
+        <div class="modal-content assistance-content">
+            <h2 data-i18n="acquisition.assistance.open">Assistant de création</h2>
+            <p data-i18n="acquisition.assistance.help">Sélectionnez des candidats, vérifiez leurs chemins et ajoutez-les au brouillon. Les objets IO doivent être déclarés dans le projet ; l’assistant ne les crée pas.</p>
+            <div class="assistance-body">
+            <div class="assistance-settings">
+            <div class="schema-form-field"><label for="assistantConnection" data-i18n="acquisition.connection">Connexion</label><select id="assistantConnection"></select></div>
+            <div class="schema-form-field"><label for="assistantCapability" data-i18n="acquisition.assistance.operation">Opération</label><select id="assistantCapability"></select></div>
+            <p id="assistantNetwork"></p>
+            <div id="assistantParams"></div>
+            <div class="mapping-transfer-actions">
+                <button id="assistantRun" class="btn btn-primary" data-i18n="acquisition.assistance.prepare">Préparer les candidats</button>
+                <button id="assistantBack" class="btn btn-secondary" data-i18n="acquisition.assistance.back">Revenir au parent</button>
+                <button id="assistantCancel" class="btn btn-secondary" data-i18n="acquisition.assistance.cancel">Annuler l’opération</button>
+            </div>
+            <div class="schema-form-field"><label for="assistantPrefix" data-i18n="acquisition.assistance.prefix">Préfixe des chemins créés à la sélection</label><input id="assistantPrefix" type="text" value="sensors"></div>
+            <div class="schema-form-field">
+                <label for="assistantPathRule" data-i18n="acquisition.assistance.pathRule">Règle de découpage du nom (facultative)</label>
+                <input id="assistantPathRule" type="text" placeholder="{4}.{*}" aria-describedby="assistantPathRuleHelp assistantPathRuleError">
+                <div id="assistantPathRuleHelp" class="assistant-rule-help">
+                    <strong data-i18n="acquisition.assistance.ruleHelpTitle">Construire un chemin à partir du nom</strong>
+                    <ul>
+                        <li><code>{n}</code> <span data-i18n="acquisition.assistance.ruleHelpCount">prend les n caractères suivants.</span></li>
+                        <li><code>{*}</code> <span data-i18n="acquisition.assistance.ruleHelpRest">prend tous les caractères restants.</span></li>
+                        <li><code>.</code> <span data-i18n="acquisition.assistance.ruleHelpDot">sépare les niveaux du chemin.</span></li>
+                    </ul>
+                    <p><span data-i18n="acquisition.assistance.ruleHelpExample">Exemple avec le nom ZONECAPTEUR :</span><br><code>{4}.{*}</code> → <code>ZONE.CAPTEUR</code><br><code>{4}.{3}.{*}</code> → <code>ZONE.CAP.TEUR</code></p>
+                    <p data-i18n="acquisition.assistance.ruleHelpEmpty">Laissez vide pour conserver le nom complet. Le préfixe, s’il est renseigné, est ajouté devant.</p>
+                    <p data-i18n="acquisition.assistance.ruleHelpUpdate">Modifier la règle ou le préfixe recalcule les chemins sélectionnés, y compris ceux retouchés à la main. Vérifiez l’aperçu avant l’ajout.</p>
+                </div>
+                <small id="assistantPathRuleError" role="alert"></small>
+            </div>
+            </div>
+            <div class="assistance-results">
+            <p id="assistantMessage" role="status" aria-live="polite"></p>
+            <div class="schema-form-field"><label for="assistantSearch" data-i18n="acquisition.assistance.search">Rechercher dans les résultats</label><input id="assistantSearch" type="text"></div>
+            <div class="mapping-transfer-actions">
+                <button id="assistantSelectAll" class="btn btn-secondary" data-i18n="acquisition.assistance.selectAll">Sélectionner les résultats filtrés</button>
+                <button id="assistantClear" class="btn btn-secondary" data-i18n="acquisition.assistance.clear">Vider la sélection</button>
+                <label><input id="assistantSelectedOnly" type="checkbox"> <span data-i18n="acquisition.assistance.selectedOnly">Afficher la sélection uniquement</span></label>
+                <button id="assistantPreview" class="btn btn-secondary" disabled data-i18n="acquisition.assistance.preview">Lire les valeurs sélectionnées</button>
+                <span id="assistantSelection" role="status"></span>
+            </div>
+            <div class="connections-table-wrap"><table class="connections-table">
+                <thead><tr><th data-i18n="acquisition.assistance.select">Sélection</th><th data-i18n="acquisition.name">Nom</th><th data-i18n="acquisition.address">Adresse</th><th data-i18n="acquisition.contextPath">Chemin contexte</th><th data-i18n="acquisition.actions">Actions</th><th data-i18n="acquisition.assistance.value">Valeur équipement</th></tr></thead>
+                <tbody id="assistantRows"></tbody>
+            </table></div>
+            <div class="mapping-transfer-actions">
+                <button id="assistantPrevious" class="btn btn-secondary" data-i18n="acquisition.batch.previous">Précédent</button>
+                <span id="assistantPage" role="status"></span>
+                <button id="assistantNext" class="btn btn-secondary" data-i18n="acquisition.batch.next">Suivant</button>
+            </div>
+            </div>
+            </div>
+            <div class="dialog-actions">
+                <button id="assistantClose" class="btn btn-secondary" data-i18n="acquisition.diagnostics.close">Fermer</button>
+                <button id="assistantAdd" class="btn btn-success" disabled data-i18n="acquisition.batch.add">Ajouter au brouillon</button>
+            </div>
+        </div>
+    </div>
+        <div id="assistant-panel-mount"></div>
+    </div>
+    <script src="mapping-workspace.js"></script>
+    <script src="mapping-csv.js"></script>
+    <script src="mapping-csv-ui.js"></script>
+    <script src="diagnostics.js"></script>
+    <dialog id="bacnetScheduleLinkDialog" class="modal-content" aria-labelledby="bacnetScheduleLinkTitle">
+        <h2 id="bacnetScheduleLinkTitle"></h2>
+        <form id="bacnetScheduleLinkForm">
+            <div class="schema-form-field">
+                <label for="bacnetScheduleLinkTarget">StateScheduler</label>
+                <select id="bacnetScheduleLinkTarget" required></select>
+            </div>
+            <p id="bacnetScheduleLinkMessage" role="status" aria-live="polite"></p>
+            <div class="dialog-actions">
+                <button id="bacnetScheduleLinkCancel" type="button" class="btn btn-secondary" data-i18n="acquisition.cancel">Annuler</button>
+                <button id="bacnetScheduleLinkSubmit" type="submit" class="btn btn-success" data-i18n="acquisition.bacnet.linkSubmit">Ajouter au brouillon</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="bacnet-schedule-link.js?v=schedule-mappings"></script>
+    <script src="assistance.js?v=schedule-mappings"></script>
+    <script src="app.js?v=bacnet-properties"></script>
+    <script src="/common/ai/panel.js?v=acquisition-batch"></script>
+    <script src="/common/ai/provider.js"></script>
+    <script src="/common/ai/resizer.js"></script>
+    <script src="assistant.js?v=acquisition-mapping-batch"></script>
+    <script src="/common/ai/conversation.js?v=acquisition-batch"></script>
+</body>
+</html>

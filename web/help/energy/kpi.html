@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>KPI, périodes et objectifs</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#création-et-calcul-des-kpi-dans-lihm-énergie"
+id="toc-création-et-calcul-des-kpi-dans-lihm-énergie">création et calcul
+des KPI dans l'IHM Énergie</a>
+<ul>
+<li><a href="#1-comment-fonctionne-un-kpi"
+id="toc-1-comment-fonctionne-un-kpi">1. Comment fonctionne un KPI</a>
+<ul>
+<li><a href="#partir-du-besoin-métier"
+id="toc-partir-du-besoin-métier">Partir du besoin métier</a></li>
+<li><a href="#créer-son-premier-kpi--consommation-par-m²"
+id="toc-créer-son-premier-kpi--consommation-par-m²">Créer son premier
+KPI : consommation par m²</a></li>
+<li><a href="#objectifs" id="toc-objectifs">Objectifs</a></li>
+</ul></li>
+<li><a href="#2-les-sources" id="toc-2-les-sources">2. Les sources</a>
+<ul>
+<li><a href="#dépendances-entre-kpi"
+id="toc-dépendances-entre-kpi">Dépendances entre KPI</a></li>
+</ul></li>
+<li><a href="#3-source--historian---les-champs"
+id="toc-3-source--historian---les-champs">3. Source « Historian » : les
+champs</a></li>
+<li><a href="#4-les-modes-dagrégation"
+id="toc-4-les-modes-dagrégation">4. Les modes d'Agrégation</a>
+<ul>
+<li><a href="#dernière-valeur" id="toc-dernière-valeur">Dernière
+valeur</a></li>
+<li><a href="#delta-dindex" id="toc-delta-dindex">Delta d'index</a></li>
+<li><a href="#somme-des-relevés" id="toc-somme-des-relevés">Somme des
+relevés</a></li>
+<li><a href="#moyenne-temporelle" id="toc-moyenne-temporelle">Moyenne
+temporelle</a></li>
+<li><a href="#minimum-et-maximum" id="toc-minimum-et-maximum">Minimum et
+Maximum</a></li>
+<li><a href="#intégrale-heures" id="toc-intégrale-heures">Intégrale
+(heures)</a></li>
+<li><a href="#quel-mode-choisir-" id="toc-quel-mode-choisir-">Quel mode
+choisir ?</a></li>
+<li><a href="#contraintes" id="toc-contraintes">Contraintes</a></li>
+<li><a href="#bornes-et-couverture-de-la-période"
+id="toc-bornes-et-couverture-de-la-période">Bornes et couverture de la
+période</a></li>
+</ul></li>
+<li><a href="#5-les-formules" id="toc-5-les-formules">5. Les
+formules</a>
+<ul>
+<li><a href="#exemples" id="toc-exemples">Exemples</a></li>
+<li><a href="#opérateurs-et-fonctions"
+id="toc-opérateurs-et-fonctions">Opérateurs et fonctions</a></li>
+</ul></li>
+<li><a href="#6-exemple-complet--les-degrés-jours-unifiés-dju"
+id="toc-6-exemple-complet--les-degrés-jours-unifiés-dju">6. Exemple
+complet : les degrés-jours unifiés (DJU)</a></li>
+<li><a href="#7-que-faire-en-cas-derreur-"
+id="toc-7-que-faire-en-cas-derreur-">7. Que faire en cas d'erreur
+?</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="création-et-calcul-des-kpi-dans-lihm-énergie">création et calcul
+des KPI dans l'IHM Énergie</h1>
+<h2 id="1-comment-fonctionne-un-kpi">1. Comment fonctionne un KPI</h2>
+<p>Un KPI est une <strong>formule</strong> appliquée à des
+<strong>variables</strong>. Chaque variable est définie dans une
+<strong>source</strong>. Pour le calcul, l'application :</p>
+<ol type="1">
+<li>lit chaque source sur la période choisie (24 h, 7 jours, mois en
+cours, année en cours ou personnalisée) ;</li>
+<li>réduit chaque source à un nombre ;</li>
+<li>injecte ces nombres dans la formule.</li>
+</ol>
+<p>Une <strong>agrégation</strong> transforme plusieurs relevés en une
+seule valeur : somme, moyenne, minimum, etc.</p>
+<h3 id="partir-du-besoin-métier">Partir du besoin métier</h3>
+<table>
+<thead>
+<tr>
+<th>Je veux calculer…</th>
+<th>Sources nécessaires</th>
+<th>Calcul</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Une consommation</td>
+<td>Compteur actif</td>
+<td>Source <strong>Compteur</strong></td>
+</tr>
+<tr>
+<td>Une énergie à partir d'une puissance</td>
+<td>Historian, puissance en kW</td>
+<td><strong>Intégrale (heures)</strong></td>
+</tr>
+<tr>
+<td>Une puissance moyenne</td>
+<td>Historian, puissance en kW</td>
+<td><strong>Moyenne temporelle</strong></td>
+</tr>
+<tr>
+<td>Une consommation par m²</td>
+<td>Compteur + constante surface</td>
+<td><code>energie / surface</code></td>
+</tr>
+<tr>
+<td>Une consommation par pièce</td>
+<td>Énergie + quantité produite sur la période</td>
+<td><code>energie / production</code></td>
+</tr>
+<tr>
+<td>Un coût énergétique</td>
+<td>Énergie + constante tarif par unité d'énergie</td>
+<td><code>energie * tarif</code></td>
+</tr>
+<tr>
+<td>Une consommation rapportée au climat</td>
+<td>Énergie + KPI DJU</td>
+<td><code>energie / dju</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="créer-son-premier-kpi--consommation-par-m²">Créer son premier
+KPI : consommation par m²</h3>
+<ol type="1">
+<li>Ouvrez <strong>Nouveau KPI</strong>, saisissez le nom
+<strong>Consommation par m²</strong> et l'unité
+<strong>kWh/m²</strong>.</li>
+<li>Choisissez une périodicité <strong>mensuelle</strong> et le fuseau
+du site, par exemple <code>Europe/Paris</code>.</li>
+<li>Ajoutez une source <strong>Compteur</strong>, nommez-la
+<code>energie</code> et choisissez un compteur dont la consommation est
+exprimée en kWh.</li>
+<li>Ajoutez une source <strong>Constante</strong>, nommez-la
+<code>surface</code> et saisissez <code>600</code> pour 600 m².</li>
+<li>Saisissez la formule <code>energie / surface</code>.</li>
+<li>Sélectionnez une période couverte par les mesures, puis utilisez
+<strong>Aperçu</strong>. Pour 1 200 kWh sur la période, le résultat
+attendu est <strong>2 kWh/m²</strong>.</li>
+<li>Vérifiez la couverture des sources, puis enregistrez.</li>
+</ol>
+<p>L'unité est déclarative : l'application ne vérifie pas la cohérence
+dimensionnelle et ne convertit pas les unités à partir de leur libellé.
+Vérifiez les unités des sources et appliquez les conversions nécessaires
+dans les formules ou facteurs.</p>
+<p>Dans la fenêtre <strong>Nouveau KPI</strong> / <strong>Modifier le
+KPI</strong>, vous renseignez :</p>
+<ul>
+<li><strong>Nom</strong>, <strong>Unité</strong>,
+<strong>Catégorie</strong>, <strong>Fuseau horaire</strong>.</li>
+<li><strong>Périodicité de la courbe</strong> : journalière, mensuelle
+ou annuelle.</li>
+<li><strong>Objectif</strong> (optionnel) : valeur cible fixe, ou
+évolution par rapport à la même période de l'année précédente.</li>
+<li><strong>Formule</strong>.</li>
+<li><strong>Sources</strong> (bouton <strong>Ajouter une
+source</strong>).</li>
+</ul>
+<p>La périodicité découpe la courbe en jours, mois ou années
+calendaires. Le fuseau horaire fixe leurs limites : avec
+<code>Europe/Paris</code>, une journée de changement d'heure peut durer
+23 ou 25 heures. La formule est recalculée sur chaque intervalle ; pour
+un ratio, les sources sont agrégées sur l'intervalle avant la division.
+Par exemple, sur un an affiché avec une périodicité mensuelle, chaque
+point représente le KPI recalculé sur son mois. La carte calcule le KPI
+sur l'ensemble de la période sélectionnée ; elle n'additionne pas les
+ratios mensuels.</p>
+<h3 id="objectifs">Objectifs</h3>
+<p>Un objectif définit une cible et le sens de réussite : une valeur
+<strong>au plus égale</strong> à la cible (par exemple une consommation)
+ou <strong>au moins égale</strong> (par exemple une production).</p>
+<ul>
+<li><strong>Cible fixe</strong> : une valeur saisie, dans l'unité du
+KPI.</li>
+<li><strong>Référence N−1</strong> : le KPI est recalculé sur la même
+période calendaire de l'année précédente, dans le même fuseau. Avec une
+évolution de <strong>−5 %</strong>, la cible vaut
+<code>référence × 0.95</code> : une référence de 100 donne une cible de
+95.</li>
+</ul>
+<p>La comparaison exige une période calendaire complète correspondant à
+la périodicité du KPI. Sur une carte, une sélection couvrant plusieurs
+intervalles est incompatible avec cette comparaison ; la courbe compare
+chaque intervalle séparément. Une période en cours, tronquée ou dont la
+couverture est incomplète ne reçoit pas de verdict « atteint » ou « non
+atteint ». Sans données de référence N−1, la cible historique est
+indisponible ; la valeur du KPI peut rester consultable.</p>
+<h2 id="2-les-sources">2. Les sources</h2>
+<p>Chaque source a un <strong>nom de variable</strong> (lettres,
+chiffres et _, en commençant par une lettre) et un <strong>Type de
+source</strong>. Les noms sont uniques dans un KPI ; <code>pi</code> et
+<code>e</code> sont réservés aux constantes mathématiques.
+<strong>Historian</strong> désigne les séries historiques stockées dans
+<strong>QuestDB</strong>. Le chemin identifie la série ; aucune requête
+SQL n'est à saisir dans le KPI.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Constante</strong></td>
+<td>Un nombre fixe (surface, tarif, etc.).</td>
+</tr>
+<tr>
+<td><strong>Historian</strong></td>
+<td>Une série de mesures lue par son <strong>chemin</strong>, qui doit
+être agrégée.</td>
+</tr>
+<tr>
+<td><strong>Compteur</strong></td>
+<td>La consommation d'un compteur actif, avec une référence à
+choisir.</td>
+</tr>
+<tr>
+<td><strong>Autre KPI</strong></td>
+<td>Le résultat d'un autre KPI sur la même période.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour les sources <strong>Compteur</strong> et <strong>Autre
+KPI</strong>, cliquez sur le bouton <strong>…</strong> à côté de la
+référence (infobulle <strong>Choisir une source…</strong>). La fenêtre
+de sélection affiche les compteurs dans leur arborescence et les KPI par
+catégorie. Dépliez les branches ou saisissez une recherche : les
+résultats s’actualisent à chaque frappe et les branches correspondantes
+s’ouvrent. La recherche ignore la casse et les accents ; elle porte sur
+le nom, la description, l’identifiant, l’unité et le chemin du compteur
+ou la catégorie du KPI. Les descriptions, unités et formules affichées
+aident à distinguer les références. Cliquez sur une source pour la
+reporter dans le formulaire ; fermer la fenêtre sans choisir conserve la
+sélection précédente et les autres champs de la source.</p>
+<p>Les compteurs désactivés ou « estimés » ne peuvent pas être
+sélectionnés ; leurs ancêtres peuvent rester visibles pour situer une
+branche. Le KPI en cours d’édition et les KPI qui en dépendent,
+directement ou indirectement, ne sont pas proposés pour éviter les
+dépendances circulaires.</p>
+<p>Une source <strong>Compteur</strong> de type puissance ou débit
+intègre les relevés puis applique la conversion configurée sur le
+compteur, par exemple <code>W</code> vers <code>kWh</code> ou
+<code>L/min</code> vers <code>m³</code>. Sa valeur est dans l'unité du
+résultat du compteur ; aucune conversion supplémentaire n'est nécessaire
+dans la formule du KPI. Une source <strong>Historian</strong> reste une
+série brute : ses transformations, agrégations et facteurs sont
+configurés explicitement dans le KPI.</p>
+<h3 id="dépendances-entre-kpi">Dépendances entre KPI</h3>
+<p>Les chaînes sont possibles : un KPI peut dépendre d'un autre qui
+utilise lui-même un troisième KPI. Les références inconnues et les
+dépendances circulaires, par exemple A → B → A, sont refusées à la
+validation.</p>
+<p>Le KPI référencé est recalculé avec les mêmes bornes temporelles que
+le KPI appelant. Sa propre périodicité de courbe ne modifie pas ces
+bornes : un KPI mensuel utilisant un KPI habituellement affiché par jour
+obtient son résultat sur le mois, sans sommer ses résultats journaliers.
+Les objectifs des KPI référencés n'interviennent pas dans la formule.
+Une erreur se propage aux dépendants.</p>
+<h2 id="3-source--historian---les-champs">3. Source « Historian » : les
+champs</h2>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chemin</strong></td>
+<td>Chemin de la série de mesures.</td>
+</tr>
+<tr>
+<td><strong>Agrégation</strong></td>
+<td>Comment résumer les mesures en un nombre (section 4).</td>
+</tr>
+<tr>
+<td><strong>Facteur multiplicatif</strong></td>
+<td>Nombre multiplié au résultat final. Par défaut 1.</td>
+</tr>
+<tr>
+<td><strong>Transformation des relevés (value)</strong></td>
+<td>Formule appliquée à <strong>chaque mesure avant</strong>
+l'agrégation.</td>
+</tr>
+</tbody>
+</table>
+<p>L'ordre de calcul est toujours : <strong>transformation, agrégation,
+puis facteur</strong>. Le facteur attend un nombre, pas une expression :
+saisissez par exemple <code>0.041666666666666664</code> pour 1/24, et
+non <code>1 / 24</code>.</p>
+<p><strong>Comprendre le calcul — delta transformé.</strong> Si la
+transformation est <code>f(value)</code> et le facteur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+le delta vaut :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mi>k</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">é</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\Delta = k\left(f(x_{\mathrm{fin}})-f(x_{\mathrm{début}})\right)
+</annotation></semantics></math> Une transformation non linéaire change
+donc la signification d'un delta d'index.</p>
+<h2 id="4-les-modes-dagrégation">4. Les modes d'Agrégation</h2>
+<p>Exemple commun : une puissance en kW, mesurée à 0 h (2), 1 h (4) et 3
+h (4).</p>
+<table>
+<thead>
+<tr>
+<th>Libellé de la liste</th>
+<th>Ce que ça calcule</th>
+<th>Résultat de l'exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dernière valeur</strong></td>
+<td>La dernière mesure de la période.</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>Delta d'index</strong></td>
+<td>Dernier relevé moins le premier.</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>Somme des relevés</strong></td>
+<td>Addition de toutes les mesures.</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>Moyenne temporelle</strong></td>
+<td>Moyenne pondérée par le temps.</td>
+<td>≈ 3,67</td>
+</tr>
+<tr>
+<td><strong>Minimum</strong></td>
+<td>La plus petite valeur.</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>Maximum</strong></td>
+<td>La plus grande valeur.</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>Intégrale (heures)</strong></td>
+<td>Surface sous la courbe, en heures.</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dernière-valeur">Dernière valeur</h3>
+<p>Pour le <strong>dernier état connu sur la période choisie</strong> :
+température, niveau, dernier index lu.</p>
+<h3 id="delta-dindex">Delta d'index</h3>
+<p>Pour un <strong>index cumulatif</strong> qui ne fait qu'augmenter,
+comme un compteur. Index 1000, 1040, 1100 : la consommation est 1100 −
+1000 = <strong>100</strong>.</p>
+<ul>
+<li>Seules les valeurs aux deux bornes du calcul comptent ; elles
+peuvent être interpolées.</li>
+<li>Une remise à zéro pendant la période n'est pas corrigée : le
+résultat peut être sous-estimé ou négatif. Dans ce cas, utilisez une
+source de type <strong>Compteur</strong>, qui tient compte des remises à
+zéro internes à la période. Une borne située entre deux relevés
+traversant une remise à zéro reste indisponible.</li>
+</ul>
+<h3 id="somme-des-relevés">Somme des relevés</h3>
+<p>Additionne les valeurs, sans tenir compte du temps écoulé. Convient
+aux <strong>quantités par relevé</strong> (pièces produites à chaque
+relevé).</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+S = \sum_{i=1}^{n} x_i
+</annotation></semantics></math></p>
+<p>Ici,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+est le nombre de relevés retenus et
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+la quantité du relevé
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
+<p>À éviter sur une puissance : le résultat n'est ni une énergie ni une
+moyenne.</p>
+<h3 id="moyenne-temporelle">Moyenne temporelle</h3>
+<p>La valeur <strong>moyenne dans le temps</strong>, calculée en
+supposant une évolution en ligne droite entre deux mesures. Elle
+correspond à l'intégrale divisée par la durée couverte.</p>
+<p>Dans l'exemple, la puissance passe de 2 à 4 kW pendant la première
+heure, puis reste à 4 kW pendant deux heures. La moyenne temporelle vaut
+donc <code>11 kWh / 3 h ≈ 3,67 kW</code>, tandis que la moyenne simple
+des trois relevés vaut 3,33 kW. À utiliser pour une puissance moyenne ou
+une température moyenne.</p>
+<p><strong>Comprendre le calcul.</strong> Avec les instants
+<code>t_i</code> en secondes et les valeurs <code>x_i</code> après
+transformation, la méthode des trapèzes donne :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">¯</mo></mover><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>t</mi><mi>n</mi></msub><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub></mrow></mfrac><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mi>n</mi></msub></msubsup><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>t</mi><mi>n</mi></msub><mo>−</mo><msub><mi>t</mi><mn>1</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\overline{x} = \frac{1}{t_n-t_1}\int_{t_1}^{t_n} x(t)\,dt
+= \frac{\displaystyle\sum_{i=1}^{n-1}\frac{x_i+x_{i+1}}{2}(t_{i+1}-t_i)}{t_n-t_1}
+</annotation></semantics></math></p>
+<p>La fonction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x(t)</annotation></semantics></math>
+représente l’évolution linéaire entre les mesures ;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>1</mn></msub><annotation encoding="application/x-tex">t_1</annotation></semantics></math>
+et
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>n</mi></msub><annotation encoding="application/x-tex">t_n</annotation></semantics></math>
+délimitent la durée couverte. Les
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+points incluent les bornes calculées.</p>
+<p>La somme porte sur chaque paire de points consécutifs. Le facteur
+multiplicatif de la source est appliqué ensuite.</p>
+<h3 id="minimum-et-maximum">Minimum et Maximum</h3>
+<p>Pour un <strong>creux</strong> ou un <strong>pic</strong> : puissance
+de base, puissance maximale appelée.</p>
+<h3 id="intégrale-heures">Intégrale (heures)</h3>
+<p>Pour passer d'une <strong>puissance à une énergie</strong> : 2 kW
+pendant 1 h donnent 2 kWh. L'application suppose une évolution en ligne
+droite entre deux mesures.</p>
+<p>Dans l'exemple : (2+4)/2 × 1 h + (4+4)/2 × 2 h = 3 + 8 = <strong>11
+kWh</strong>.</p>
+<p><strong>Comprendre le calcul.</strong> Avec les mêmes conventions que
+pour la moyenne :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>h</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>3600</mn></mfrac><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mi>n</mi></msub></msubsup><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>x</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac><mfrac><mrow><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub></mrow><mn>3600</mn></mfrac></mrow><annotation encoding="application/x-tex">
+I_h = \frac{1}{3600}\int_{t_1}^{t_n} x(t)\,dt
+= \sum_{i=1}^{n-1}\frac{x_i+x_{i+1}}{2}\frac{t_{i+1}-t_i}{3600}
+</annotation></semantics></math></p>
+<p>Les instants sont exprimés en secondes : le diviseur
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3600</mn><annotation encoding="application/x-tex">3600</annotation></semantics></math>
+convertit les durées en heures. Pour une puissance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+en kW,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>h</mi></msub><annotation encoding="application/x-tex">I_h</annotation></semantics></math>
+s’exprime en kWh.</p>
+<p>Le facteur multiplicatif est appliqué ensuite. Les durées sont les
+durées réelles écoulées, y compris lors d'un changement d'heure.</p>
+<h3 id="quel-mode-choisir-">Quel mode choisir ?</h3>
+<table>
+<thead>
+<tr>
+<th>Ma donnée est…</th>
+<th>Je veux…</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un index de compteur cumulatif</td>
+<td>La consommation sur la période</td>
+<td><strong>Delta d'index</strong></td>
+</tr>
+<tr>
+<td>Une puissance</td>
+<td>L'énergie consommée</td>
+<td><strong>Intégrale (heures)</strong></td>
+</tr>
+<tr>
+<td>Une puissance ou une température</td>
+<td>Le niveau moyen</td>
+<td><strong>Moyenne temporelle</strong></td>
+</tr>
+<tr>
+<td>Une puissance</td>
+<td>Le pic ou le creux</td>
+<td><strong>Maximum</strong> / <strong>Minimum</strong></td>
+</tr>
+<tr>
+<td>Une quantité par relevé</td>
+<td>Le total</td>
+<td><strong>Somme des relevés</strong></td>
+</tr>
+<tr>
+<td>Un état</td>
+<td>La valeur actuelle</td>
+<td><strong>Dernière valeur</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="contraintes">Contraintes</h3>
+<ul>
+<li><strong>Delta d'index</strong>, <strong>Moyenne temporelle</strong>
+et <strong>Intégrale (heures)</strong> exigent <strong>au moins 2 points
+de calcul</strong>, valeurs aux bornes incluses.</li>
+<li>Les dates des relevés doivent être strictement croissantes.</li>
+<li>L'application n'impose pas de durée maximale entre deux relevés.
+Pour <strong>Moyenne temporelle</strong> et <strong>Intégrale
+(heures)</strong>, une longue coupure sans relevé est interpolée en
+ligne droite et peut fausser le résultat. Un relevé présent mais
+invalide ou de mauvaise qualité rend le calcul concerné indisponible. Le
+tableau <strong>Couverture des sources</strong> (nombre de relevés,
+début, fin) aide à repérer les problèmes, sans garantir l'absence de
+lacunes.</li>
+</ul>
+<h3 id="bornes-et-couverture-de-la-période">Bornes et couverture de la
+période</h3>
+<p>Pour <strong>Delta d'index</strong>, <strong>Moyenne
+temporelle</strong> et <strong>Intégrale (heures)</strong>,
+l'application utilise les valeurs aux bornes de la période. Si une borne
+ne correspond pas à un relevé, elle est interpolée entre deux relevés
+voisins valides, éventuellement situés en dehors de la période. Aucune
+valeur n'est extrapolée au-delà des relevés disponibles.</p>
+<p>L'<strong>interpolation linéaire</strong> suppose une évolution
+régulière entre deux relevés : à mi-chemin entre les instants de mesure,
+la valeur estimée est la moyenne des deux valeurs.</p>
+<p>Une carte peut calculer la portion disponible de chaque source et
+signaler une couverture partielle. Les sources peuvent alors couvrir des
+durées différentes : un ratio mérite d'être vérifié avant
+interprétation. Les courbes exigent une couverture des bornes de chaque
+intervalle. Lorsqu'une source ne dispose pas de données suffisantes sur
+un intervalle, sa contribution à la formule vaut <strong>0</strong>. Un
+avertissement indique les sources et périodes concernées sur les
+courbes, les cartes et l'aperçu ; il est propagé aux KPI dépendants. Un
+zéro réellement mesuré ne produit pas d'avertissement. Les erreurs de
+lecture, les données de mauvaise qualité et les formules invalides
+restent des erreurs. Par exemple, sur une sélection de 24 h avec des
+mesures disponibles uniquement de 10 h à 16 h, une carte peut intégrer
+ces 6 h ou calculer leur moyenne, avec une couverture partielle. Une
+courbe demandant un point pour la journée entière ne utilise zéro pour
+cette source sans couverture de ses bornes, avec un avertissement.</p>
+<p><strong>Dernière valeur</strong>, <strong>Somme des relevés</strong>,
+<strong>Minimum</strong> et <strong>Maximum</strong> utilisent
+uniquement les relevés à partir du début inclus et avant la fin exclue
+de la période. Le tableau d'exemple ci-dessus illustre les agrégations
+sur les trois points fournis ; dans une sélection finissant exactement à
+3 h, le relevé de 3 h est exclu de ces quatre modes.</p>
+<h2 id="5-les-formules">5. Les formules</h2>
+<p>Il existe <strong>deux endroits</strong> où écrire une formule, avec
+le même langage.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>S'applique…</th>
+<th>Variables disponibles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Transformation des relevés (value)</strong></td>
+<td>À chaque mesure d'une source Historian, avant l'agrégation.</td>
+<td><code>value</code></td>
+</tr>
+<tr>
+<td><strong>Formule</strong> (du KPI)</td>
+<td>Au résultat final, après agrégation des sources.</td>
+<td>Les noms des variables des sources</td>
+</tr>
+</tbody>
+</table>
+<h3 id="exemples">Exemples</h3>
+<ul>
+<li><strong>Formule du KPI</strong> <code>energie / production</code>,
+avec les variables <code>energie</code> et <code>production</code>
+définies dans les sources. Résultat : kWh par pièce.</li>
+<li><strong>Transformation</strong> <code>value * 1000</code> :
+conversion d'unité (kW → W, par exemple).</li>
+<li><strong>Transformation</strong> <code>max(value, 0)</code> :
+remplace les valeurs négatives par zéro ; les relevés restent pris en
+compte dans l'agrégation.</li>
+</ul>
+<h3 id="opérateurs-et-fonctions">Opérateurs et fonctions</h3>
+<p>L'aide dépliable <strong>Fonctions et exemples</strong> de la fenêtre
+les liste.</p>
+<table>
+<thead>
+<tr>
+<th>Syntaxe</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+ - * / % ^ ( )</code></td>
+<td>Opérations, reste (<code>%</code>), puissance (<code>^</code>),
+parenthèses.</td>
+</tr>
+<tr>
+<td><code>pi</code>, <code>e</code></td>
+<td>Constantes.</td>
+</tr>
+<tr>
+<td><code>min(a, b, ...)</code>, <code>max(a, b, ...)</code></td>
+<td>Minimum, maximum.</td>
+</tr>
+<tr>
+<td><code>abs(x)</code>, <code>signum(x)</code></td>
+<td>Valeur absolue, signe (−1 ou 1).</td>
+</tr>
+<tr>
+<td><code>sqrt(x)</code>, <code>exp(x)</code>, <code>ln(x)</code></td>
+<td>Racine carrée, exponentielle, logarithme naturel.</td>
+</tr>
+<tr>
+<td><code>floor(x)</code>, <code>ceil(x)</code>,
+<code>round(x)</code></td>
+<td>Arrondi inférieur, supérieur, au plus proche.</td>
+</tr>
+<tr>
+<td><code>sin</code>, <code>cos</code>, <code>tan</code>,
+<code>asin</code>, <code>acos</code>, <code>atan</code>,
+<code>atan2(y, x)</code></td>
+<td>Trigonométrie, en radians.</td>
+</tr>
+<tr>
+<td><code>sinh</code>, <code>cosh</code>, <code>tanh</code>,
+<code>asinh</code>, <code>acosh</code>, <code>atanh</code></td>
+<td>Fonctions hyperboliques et leurs inverses.</td>
+</tr>
+</tbody>
+</table>
+<p>Règles d'écriture :</p>
+<ul>
+<li>Utilisez un <strong>point</strong> comme séparateur décimal.</li>
+<li>Séparez les arguments par des <strong>virgules</strong>.</li>
+<li>Une formule est limitée à 2048 octets UTF-8 (soit 2048 caractères
+pour une expression ASCII).</li>
+<li>Une division par zéro ou un résultat non fini rend le KPI
+indisponible ; l'erreur n'est pas remplacée par zéro.
+<strong>Aperçu</strong> permet de vérifier le calcul sur les données de
+la période, au-delà de la seule validité syntaxique.</li>
+</ul>
+<h2 id="6-exemple-complet--les-degrés-jours-unifiés-dju">6. Exemple
+complet : les degrés-jours unifiés (DJU)</h2>
+<p>Pour calculer des DJU à partir d'une température extérieure :</p>
+<ol type="1">
+<li>Créez un KPI nommé <strong>DJU base 18</strong>, avec l'unité
+<strong>°C·jour</strong>, une périodicité <strong>journalière</strong>
+et le fuseau horaire du site, par exemple
+<code>Europe/Paris</code>.</li>
+<li>Ajoutez une source de type <strong>Historian</strong>, nommez sa
+variable <code>dju</code> et renseignez le <strong>Chemin</strong> de la
+température extérieure en °C.</li>
+<li><strong>Agrégation</strong> : <strong>Intégrale
+(heures)</strong>.</li>
+<li><strong>Transformation des relevés (value)</strong> :
+<code>max(18 - value, 0)</code>.</li>
+<li><strong>Facteur multiplicatif</strong> :
+<code>0.041666666666666664</code> (soit 1/24).</li>
+<li><strong>Formule</strong> du KPI : <code>dju</code>.</li>
+<li>Choisissez une période couverte par l'historique, vérifiez le
+résultat avec <strong>Aperçu</strong>, puis enregistrez.</li>
+</ol>
+<p>Fonctionnement :</p>
+<ul>
+<li>La transformation garde l'écart sous 18 °C : 15 °C donne 3, 20 °C
+donne 0.</li>
+<li>L'intégrale cumule cet écart dans le temps, en °C·heure.</li>
+<li>Le facteur 1/24 convertit les °C·heure en °C·jour.</li>
+</ul>
+<p>Ce calcul fournit des degrés-jours intégrés à partir des mesures
+disponibles, avec interpolation linéaire des écarts transformés ; il ne
+reproduit pas nécessairement une méthode conventionnelle fondée sur les
+températures minimales et maximales.</p>
+<p>Pour calculer un ratio, créez un autre KPI avec une source
+<strong>Autre KPI</strong> nommée <code>dju</code>, pointant vers
+<strong>DJU base 18</strong>, et une source <strong>Compteur</strong>
+nommée <code>energie</code>. Utilisez la formule
+<code>energie / dju</code> et l'unité <strong>kWh/DJU</strong>. Les deux
+sources sont recalculées sur la même période demandée. Si les DJU valent
+zéro, le ratio est indisponible.</p>
+<h2 id="7-que-faire-en-cas-derreur-">7. Que faire en cas d'erreur ?</h2>
+<p>Un KPI en erreur n'empêche pas le calcul des autres. Il bloque
+seulement ceux qui en dépendent.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause probable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aucune donnée sur la période</td>
+<td>Aucune mesure dans la fenêtre choisie.</td>
+</tr>
+<tr>
+<td>Au moins deux échantillons requis</td>
+<td>Un mode à 2 relevés minimum avec moins de 2 relevés.</td>
+</tr>
+<tr>
+<td>Dates strictement croissantes</td>
+<td>Dates en double ou désordonnées dans l'historique.</td>
+</tr>
+<tr>
+<td>Échantillon / transformation / agrégation non fini</td>
+<td>Valeur invalide, ou formule donnant un nombre invalide (division par
+zéro, par exemple).</td>
+</tr>
+</tbody>
+</table>
+<p>Pour vérifier une formule, utilisez le bouton <strong>Aperçu</strong>
+avant d'enregistrer.</p>
+</body>
+</html>

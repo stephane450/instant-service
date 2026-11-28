@@ -1,0 +1,430 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Palette et base visuelle communes au module. */
+:root {
+    color-scheme: dark;
+    --bg-base: #181c24;
+    --bg-panel: #23272f;
+    --border: #3a3f4b;
+    --text-primary: #e0e0e0;
+    --text-secondary: #9ca3af;
+    --accent: #9aabff;
+    --error-color: #f87171;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding-top: 60px;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* L’arbre utilise tout l’espace restant sous les commandes compactes. */
+main {
+    width: 100%;
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+    min-height: 380px;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+header, .input-row, .status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header, .status {
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+h1 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.badge {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.status, #limited {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#limited {
+    margin: 0;
+    flex-shrink: 0;
+    max-height: 100px;
+    overflow: auto;
+}
+
+/* Chemin, recherche et actualisation tiennent sur une seule rangée sur grand écran. */
+.browser-controls {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(240px, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+#pathForm {
+    margin: 0;
+    min-width: 0;
+}
+
+label > span, form > label {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+input:not([type=checkbox]) {
+    width: 100%;
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font: inherit;
+}
+
+.input-row {
+    gap: 6px;
+}
+
+button {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 11px;
+    background: #2a2f38;
+    color: var(--text-primary);
+    cursor: pointer;
+    font: inherit;
+    white-space: nowrap;
+}
+
+button:hover {
+    border-color: var(--accent);
+}
+
+button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.debug-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+}
+
+.debug-tabs [aria-selected="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.debug-panel {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.alarm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+
+.alarm-controls label:first-child {
+    flex: 1 1 220px;
+}
+
+.alarm-controls select {
+    max-width: 100%;
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font: inherit;
+}
+
+.active-alarm td:first-child {
+    color: var(--error-color);
+    font-weight: 600;
+}
+
+.search {
+    min-width: 0;
+}
+
+.auto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    white-space: nowrap;
+}
+
+.auto span {
+    margin: 0;
+}
+
+/* Le tableau possède son propre défilement et conserve ses en-têtes visibles. */
+.table-wrap {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-panel);
+    z-index: 1;
+    text-align: left;
+    padding: 12px 16px;
+    color: var(--text-secondary);
+}
+
+td {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    max-width: 480px;
+}
+
+/* Indentation de l’arbre, valeurs scalaires et chemins secondaires. */
+.path {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.value {
+    font-family: ui-monospace, monospace;
+    white-space: pre-wrap;
+}
+
+/* Une erreur reste identifiable par sa couleur et son texte explicite. */
+.error {
+    color: var(--error-color);
+}
+
+.selected {
+    background: #9aabff14;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Les commandes se replient avant de comprimer la zone de navigation. */
+@media (max-width: 1100px) {
+    .browser-controls {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    #refresh { justify-self: start; }
+    .auto { justify-self: end; }
+}
+
+/* Adaptation aux écrans étroits sans masquer les colonnes de diagnostic. */
+@media (max-width: 700px) {
+    .browser-controls { gap: 8px; }
+    .status { flex-wrap: wrap; gap: 2px 10px; }
+    main {
+        padding: 12px;
+    }
+    h1 {
+        font-size: 18px;
+    }
+    td, th {
+        padding: 10px;
+    }
+    .badge {
+        font-size: 12px;
+    }
+}
+
+/* Les guides occupent toute la hauteur des lignes, chemin secondaire compris. */
+.tree-cell {
+    position: relative;
+    min-width: 300px;
+}
+
+.tree-guides {
+    position: absolute;
+    inset: 0 0 0 16px;
+    pointer-events: none;
+}
+
+.tree-guides > span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+}
+
+.tree-continuation::before,
+.tree-branch::before,
+.tree-stem::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid #667386;
+}
+
+.tree-branch::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 22px;
+    width: 16px;
+    border-top: 1px solid #667386;
+}
+
+.tree-last::before {
+    bottom: auto;
+    height: 22px;
+}
+
+.tree-stem::before {
+    top: 22px;
+}
+
+.object-name {
+    display: flex;
+    align-items: center;
+    min-width: 190px;
+    min-height: 24px;
+    gap: 12px;
+}
+
+.toggle, .leaf {
+    width: 24px;
+    height: 24px;
+    line-height: 22px;
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.toggle {
+    padding: 0;
+    border-color: transparent;
+    background: var(--bg-panel);
+    color: var(--accent);
+    font-size: 18px;
+}
+
+.leaf {
+    display: inline-block;
+    color: #667386;
+    font-size: 10px;
+}
+
+tr[data-kind="object"] .object-name > span:last-child,
+tr[data-kind="section"] .object-name > span:last-child {
+    font-weight: 600;
+}
+
+tr[data-kind="section"] td {
+    background: #9aabff0a;
+    border-top-color: #667386;
+}
+
+tr[data-kind="section"] .object-name {
+    color: var(--accent);
+}
+
+tr[data-depth]:not([data-depth="0"]) .tree-cell {
+    border-top-color: transparent;
+}
+
+tbody tr:hover td {
+    background: #9aabff0c;
+}
+
+tr.selected td {
+    background: #9aabff20;
+}
+
+@media (max-width: 700px) {
+    .tree-guides { left: 10px; }
+}
+
+@media (max-width: 480px) {
+    .browser-controls { grid-template-columns: minmax(0, 1fr); }
+    .auto { justify-self: start; }
+    main { min-height: 520px; }
+}
+
+/* Le suivi reste dans la barre compacte ; les cases appartiennent aux lignes de l’arbre. */
+.watch-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+.refresh-choice {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+@media (max-width: 1100px) {
+    .watch-controls { justify-content: flex-end; }
+}
+@media (max-width: 480px) {
+    .watch-controls { justify-content: flex-start; }
+}

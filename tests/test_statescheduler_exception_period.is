@@ -1,0 +1,29 @@
+// Copyright 2025 Stéphane Berruer
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+// Vérifie la validité globale et les règles calendaires en mode autonome.
+global exception_period_demo {
+    sched: StateScheduler;
+}
+
+function main() {
+    sched.add_state(0, "Repos", "#777777", true);
+    sched.add_interval(0, 8, 0, 18, 0, 1);
+    sched.configure_exceptions_json("{\"effective_period\":{\"start\":\"2026-01-05\",\"end\":\"2026-01-31\"},\"exceptions\":[{\"calendar\":{\"type\":\"calendar\",\"calendar\":{\"name\":\"Fermetures\",\"entries\":[{\"type\":\"monthWeek\",\"month\":1,\"week\":6,\"weekday\":1},{\"type\":\"datePattern\",\"year\":null,\"month\":1,\"day\":15,\"weekday\":255}]}},\"priority\":4,\"transitions\":[{\"time\":\"09:00:00\",\"state\":2},{\"time\":\"12:00:00\",\"state\":null}]}]}");
+    println("Avant validite: " + str(sched.get_state_at_date(0, 10, 0, "2026-01-04")));
+    println("Date recurrente: " + str(sched.get_state_at_date(0, 10, 0, "2026-01-15")));
+    println("Derniere semaine: " + str(sched.get_state_at_date(0, 9, 0, "2026-01-26")));
+    println("Restitution: " + str(sched.get_state_at_date(0, 12, 0, "2026-01-26")));
+    println("Fin incluse: " + str(sched.get_state_at_date(0, 10, 0, "2026-01-31")));
+    println("Apres validite: " + str(sched.get_state_at_date(0, 10, 0, "2026-02-01")));
+}

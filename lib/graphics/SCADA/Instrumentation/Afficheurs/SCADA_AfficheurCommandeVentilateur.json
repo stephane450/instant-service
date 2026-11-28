@@ -1,0 +1,795 @@
+{
+  "background": "transparent",
+  "fitWidth": false,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": true,
+    "snapToGrid": true
+  },
+  "height": 80,
+  "name": "SCADA_AfficheurCommandeVentilateur",
+  "propertyDefinitions": [
+    { "name": "valeur", "type": "number", "defaultExpression": "0" },
+    { "name": "libelle", "type": "string", "defaultExpression": "\"Commande ventilateur\"" },
+    { "name": "unite", "type": "string", "defaultExpression": "\"%\"" },
+    { "name": "repere", "type": "string", "defaultExpression": "\"SC-101\"" }
+  ],
+  "referencePoint": {
+    "x": 0,
+    "y": 0
+  },
+  "shapes": [
+    {
+      "fill": "#cfdee8",
+      "fillOpacity": 1,
+      "fillType": "linear",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#f1f7fb",
+      "gradientColor2": "#b5cad9",
+      "id": "frame",
+      "name": "frame",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 154.1818181818182,
+          "y": 0
+        },
+        {
+          "x": 155.31636363636363,
+          "y": 0.10909090909090909
+        },
+        {
+          "x": 156.40727272727273,
+          "y": 0.44363636363636366
+        },
+        {
+          "x": 157.4109090909091,
+          "y": 0.9818181818181819
+        },
+        {
+          "x": 158.29818181818183,
+          "y": 1.7018181818181817
+        },
+        {
+          "x": 159.01818181818183,
+          "y": 2.5890909090909093
+        },
+        {
+          "x": 159.55636363636364,
+          "y": 3.592727272727273
+        },
+        {
+          "x": 159.8909090909091,
+          "y": 4.6836363636363645
+        },
+        {
+          "x": 160,
+          "y": 5.818181818181818
+        },
+        {
+          "x": 160,
+          "y": 74.18181818181819
+        },
+        {
+          "x": 159.8909090909091,
+          "y": 75.31636363636365
+        },
+        {
+          "x": 159.55636363636364,
+          "y": 76.40727272727273
+        },
+        {
+          "x": 159.01818181818183,
+          "y": 77.41090909090909
+        },
+        {
+          "x": 158.29818181818183,
+          "y": 78.29818181818182
+        },
+        {
+          "x": 157.4109090909091,
+          "y": 79.01818181818183
+        },
+        {
+          "x": 156.40727272727273,
+          "y": 79.55636363636364
+        },
+        {
+          "x": 155.31636363636363,
+          "y": 79.89090909090909
+        },
+        {
+          "x": 154.1818181818182,
+          "y": 80
+        },
+        {
+          "x": 5.818181818181818,
+          "y": 80
+        },
+        {
+          "x": 4.6836363636363645,
+          "y": 79.89090909090909
+        },
+        {
+          "x": 3.592727272727273,
+          "y": 79.55636363636364
+        },
+        {
+          "x": 2.5890909090909093,
+          "y": 79.01818181818183
+        },
+        {
+          "x": 1.7018181818181817,
+          "y": 78.29818181818182
+        },
+        {
+          "x": 0.9818181818181819,
+          "y": 77.41090909090909
+        },
+        {
+          "x": 0.44363636363636366,
+          "y": 76.40727272727273
+        },
+        {
+          "x": 0.10909090909090909,
+          "y": 75.31636363636365
+        },
+        {
+          "x": 0,
+          "y": 74.18181818181819
+        },
+        {
+          "x": 0,
+          "y": 5.818181818181818
+        },
+        {
+          "x": 0.10909090909090909,
+          "y": 4.6836363636363645
+        },
+        {
+          "x": 0.44363636363636366,
+          "y": 3.592727272727273
+        },
+        {
+          "x": 0.9818181818181819,
+          "y": 2.5890909090909093
+        },
+        {
+          "x": 1.7018181818181817,
+          "y": 1.7018181818181817
+        },
+        {
+          "x": 2.5890909090909093,
+          "y": 0.9818181818181819
+        },
+        {
+          "x": 3.592727272727273,
+          "y": 0.44363636363636366
+        },
+        {
+          "x": 4.6836363636363645,
+          "y": 0.10909090909090909
+        },
+        {
+          "x": 5.818181818181818,
+          "y": 0
+        }
+      ],
+      "stroke": "#7894a7",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0.7272727272727273,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#f8fbfd",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "face",
+      "name": "face",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 152.72727272727272,
+          "y": 3.6363636363636367
+        },
+        {
+          "x": 153.44,
+          "y": 3.709090909090909
+        },
+        {
+          "x": 154.11636363636364,
+          "y": 3.9127272727272726
+        },
+        {
+          "x": 154.7490909090909,
+          "y": 4.247272727272727
+        },
+        {
+          "x": 155.3018181818182,
+          "y": 4.698181818181818
+        },
+        {
+          "x": 155.75272727272727,
+          "y": 5.250909090909091
+        },
+        {
+          "x": 156.08727272727273,
+          "y": 5.883636363636364
+        },
+        {
+          "x": 156.2909090909091,
+          "y": 6.56
+        },
+        {
+          "x": 156.36363636363637,
+          "y": 7.272727272727273
+        },
+        {
+          "x": 156.36363636363637,
+          "y": 72.72727272727273
+        },
+        {
+          "x": 156.2909090909091,
+          "y": 73.44000000000001
+        },
+        {
+          "x": 156.08727272727273,
+          "y": 74.11636363636363
+        },
+        {
+          "x": 155.75272727272727,
+          "y": 74.74909090909091
+        },
+        {
+          "x": 155.3018181818182,
+          "y": 75.30181818181819
+        },
+        {
+          "x": 154.7490909090909,
+          "y": 75.75272727272727
+        },
+        {
+          "x": 154.11636363636364,
+          "y": 76.08727272727273
+        },
+        {
+          "x": 153.44,
+          "y": 76.2909090909091
+        },
+        {
+          "x": 152.72727272727272,
+          "y": 76.36363636363636
+        },
+        {
+          "x": 7.272727272727273,
+          "y": 76.36363636363636
+        },
+        {
+          "x": 6.56,
+          "y": 76.2909090909091
+        },
+        {
+          "x": 5.883636363636364,
+          "y": 76.08727272727273
+        },
+        {
+          "x": 5.250909090909091,
+          "y": 75.75272727272727
+        },
+        {
+          "x": 4.698181818181818,
+          "y": 75.30181818181819
+        },
+        {
+          "x": 4.247272727272727,
+          "y": 74.74909090909091
+        },
+        {
+          "x": 3.9127272727272726,
+          "y": 74.11636363636363
+        },
+        {
+          "x": 3.709090909090909,
+          "y": 73.44000000000001
+        },
+        {
+          "x": 3.6363636363636367,
+          "y": 72.72727272727273
+        },
+        {
+          "x": 3.6363636363636367,
+          "y": 7.272727272727273
+        },
+        {
+          "x": 3.709090909090909,
+          "y": 6.56
+        },
+        {
+          "x": 3.9127272727272726,
+          "y": 5.883636363636364
+        },
+        {
+          "x": 4.247272727272727,
+          "y": 5.250909090909091
+        },
+        {
+          "x": 4.698181818181818,
+          "y": 4.698181818181818
+        },
+        {
+          "x": 5.250909090909091,
+          "y": 4.247272727272727
+        },
+        {
+          "x": 5.883636363636364,
+          "y": 3.9127272727272726
+        },
+        {
+          "x": 6.56,
+          "y": 3.709090909090909
+        },
+        {
+          "x": 7.272727272727273,
+          "y": 3.6363636363636367
+        }
+      ],
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#829aa9",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "accent",
+      "name": "accent",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 10.181818181818182,
+          "y": 10.181818181818182
+        },
+        {
+          "x": 10.327272727272726,
+          "y": 10.196363636363637
+        },
+        {
+          "x": 10.458181818181819,
+          "y": 10.24
+        },
+        {
+          "x": 10.58909090909091,
+          "y": 10.305454545454547
+        },
+        {
+          "x": 10.69818181818182,
+          "y": 10.392727272727273
+        },
+        {
+          "x": 10.785454545454545,
+          "y": 10.501818181818182
+        },
+        {
+          "x": 10.850909090909092,
+          "y": 10.632727272727273
+        },
+        {
+          "x": 10.894545454545455,
+          "y": 10.763636363636364
+        },
+        {
+          "x": 10.90909090909091,
+          "y": 10.90909090909091
+        },
+        {
+          "x": 10.90909090909091,
+          "y": 21.81818181818182
+        },
+        {
+          "x": 10.894545454545455,
+          "y": 21.963636363636365
+        },
+        {
+          "x": 10.850909090909092,
+          "y": 22.094545454545454
+        },
+        {
+          "x": 10.785454545454545,
+          "y": 22.225454545454546
+        },
+        {
+          "x": 10.69818181818182,
+          "y": 22.334545454545456
+        },
+        {
+          "x": 10.58909090909091,
+          "y": 22.421818181818182
+        },
+        {
+          "x": 10.458181818181819,
+          "y": 22.487272727272728
+        },
+        {
+          "x": 10.327272727272726,
+          "y": 22.53090909090909
+        },
+        {
+          "x": 10.181818181818182,
+          "y": 22.545454545454547
+        },
+        {
+          "x": 9.454545454545455,
+          "y": 22.545454545454547
+        },
+        {
+          "x": 9.30909090909091,
+          "y": 22.53090909090909
+        },
+        {
+          "x": 9.178181818181818,
+          "y": 22.487272727272728
+        },
+        {
+          "x": 9.047272727272727,
+          "y": 22.421818181818182
+        },
+        {
+          "x": 8.938181818181818,
+          "y": 22.334545454545456
+        },
+        {
+          "x": 8.850909090909092,
+          "y": 22.225454545454546
+        },
+        {
+          "x": 8.785454545454545,
+          "y": 22.094545454545454
+        },
+        {
+          "x": 8.741818181818182,
+          "y": 21.963636363636365
+        },
+        {
+          "x": 8.727272727272727,
+          "y": 21.81818181818182
+        },
+        {
+          "x": 8.727272727272727,
+          "y": 10.90909090909091
+        },
+        {
+          "x": 8.741818181818182,
+          "y": 10.763636363636364
+        },
+        {
+          "x": 8.785454545454545,
+          "y": 10.632727272727273
+        },
+        {
+          "x": 8.850909090909092,
+          "y": 10.501818181818182
+        },
+        {
+          "x": 8.938181818181818,
+          "y": 10.392727272727273
+        },
+        {
+          "x": 9.047272727272727,
+          "y": 10.305454545454547
+        },
+        {
+          "x": 9.178181818181818,
+          "y": 10.24
+        },
+        {
+          "x": 9.30909090909091,
+          "y": 10.196363636363637
+        },
+        {
+          "x": 9.454545454545455,
+          "y": 10.181818181818182
+        }
+      ],
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#e4eff4",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "screen",
+      "name": "screen",
+      "opacity": 1,
+      "points": [
+        {
+          "x": 148.36363636363637,
+          "y": 27.636363636363637
+        },
+        {
+          "x": 148.9309090909091,
+          "y": 27.694545454545455
+        },
+        {
+          "x": 149.47636363636363,
+          "y": 27.854545454545452
+        },
+        {
+          "x": 149.9781818181818,
+          "y": 28.123636363636365
+        },
+        {
+          "x": 150.4218181818182,
+          "y": 28.487272727272728
+        },
+        {
+          "x": 150.78545454545457,
+          "y": 28.930909090909093
+        },
+        {
+          "x": 151.05454545454546,
+          "y": 29.432727272727274
+        },
+        {
+          "x": 151.21454545454546,
+          "y": 29.978181818181817
+        },
+        {
+          "x": 151.27272727272728,
+          "y": 30.545454545454547
+        },
+        {
+          "x": 151.27272727272728,
+          "y": 53.81818181818182
+        },
+        {
+          "x": 151.21454545454546,
+          "y": 54.38545454545455
+        },
+        {
+          "x": 151.05454545454546,
+          "y": 54.93090909090909
+        },
+        {
+          "x": 150.78545454545457,
+          "y": 55.43272727272727
+        },
+        {
+          "x": 150.4218181818182,
+          "y": 55.876363636363635
+        },
+        {
+          "x": 149.9781818181818,
+          "y": 56.24
+        },
+        {
+          "x": 149.47636363636363,
+          "y": 56.509090909090915
+        },
+        {
+          "x": 148.9309090909091,
+          "y": 56.66909090909091
+        },
+        {
+          "x": 148.36363636363637,
+          "y": 56.72727272727273
+        },
+        {
+          "x": 11.636363636363637,
+          "y": 56.72727272727273
+        },
+        {
+          "x": 11.06909090909091,
+          "y": 56.66909090909091
+        },
+        {
+          "x": 10.523636363636365,
+          "y": 56.509090909090915
+        },
+        {
+          "x": 10.021818181818182,
+          "y": 56.24
+        },
+        {
+          "x": 9.578181818181818,
+          "y": 55.876363636363635
+        },
+        {
+          "x": 9.214545454545455,
+          "y": 55.43272727272727
+        },
+        {
+          "x": 8.945454545454547,
+          "y": 54.93090909090909
+        },
+        {
+          "x": 8.785454545454545,
+          "y": 54.38545454545455
+        },
+        {
+          "x": 8.727272727272727,
+          "y": 53.81818181818182
+        },
+        {
+          "x": 8.727272727272727,
+          "y": 30.545454545454547
+        },
+        {
+          "x": 8.785454545454545,
+          "y": 29.978181818181817
+        },
+        {
+          "x": 8.945454545454547,
+          "y": 29.432727272727274
+        },
+        {
+          "x": 9.214545454545455,
+          "y": 28.930909090909093
+        },
+        {
+          "x": 9.578181818181818,
+          "y": 28.487272727272728
+        },
+        {
+          "x": 10.021818181818182,
+          "y": 28.123636363636365
+        },
+        {
+          "x": 10.523636363636365,
+          "y": 27.854545454545452
+        },
+        {
+          "x": 11.06909090909091,
+          "y": 27.694545454545455
+        },
+        {
+          "x": 11.636363636363637,
+          "y": 27.636363636363637
+        }
+      ],
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "polygon"
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 8.727272727272727,
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "label",
+      "bindings": { "text": { "variable": "props.libelle" } },
+      "name": "Grandeur mesurée",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "Commande ventilateur",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 16.727272727272727,
+      "y": 19.636363636363637
+    },
+    {
+      "fill": "#35566c",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 18.90909090909091,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "value",
+      "bindings": { "text": { "variable": "props.valeur" } },
+      "name": "Valeur",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "—",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 16.727272727272727,
+      "y": 48.72727272727273
+    },
+    {
+      "fill": "#637f93",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 10.181818181818182,
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "unit",
+      "bindings": { "text": { "variable": "props.unite" } },
+      "name": "Unité",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "%",
+      "textAnchor": "end",
+      "type": "text",
+      "x": 143.27272727272728,
+      "y": 47.27272727272727
+    },
+    {
+      "fill": "#718a9b",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 8,
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "tag",
+      "bindings": { "text": { "variable": "props.repere" } },
+      "name": "Repère",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "SC-101",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 10.90909090909091,
+      "y": 70.54545454545455
+    }
+  ],
+  "thumbnail": "data:image/png;base64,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",
+  "title": "Afficheur — Commande ventilateur",
+  "version": "1.0",
+  "width": 160
+}

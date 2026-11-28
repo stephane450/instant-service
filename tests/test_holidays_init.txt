@@ -1,0 +1,41 @@
+// Test d'initialisation de holidays lors de la déclaration
+
+global holiday_system {
+    frenchHolidays: Holidays;
+    eclaire: StateScheduler { holidays: frenchHolidays };
+    chauffage: StateScheduler { holidays: frenchHolidays };
+}
+
+function main() {
+    // Ajouter des holidays
+    frenchHolidays.add_date("2025-12-25");
+    frenchHolidays.add_date("2025-01-01");
+    
+    println("Holidays ajoutes: " + str(frenchHolidays.len()));
+    
+    // Vérifier que les schedulers ont bien les holidays
+    var h1 = eclaire.holidays;
+    var h2 = chauffage.holidays;
+    
+    println("Eclaire holidays len: " + str(h1.len()));
+    println("Chauffage holidays len: " + str(h2.len()));
+    
+    // Ajouter un holiday via un scheduler
+    h1.add_date("2025-07-14");
+    
+    println("Apres ajout via h1: " + str(frenchHolidays.len()));
+
+}
+
+global gs
+{
+
+    instance : fd;
+}
+
+
+template fd
+{
+    attribute champ : string;
+
+}

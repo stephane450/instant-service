@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!--
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+Page principale d'Instant Assistant.
+-->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instant Assistant</title>
+    <link rel="stylesheet" href="/common/navbar.css">
+    <link rel="stylesheet" href="/assistant/assistant.css">
+    <script src="/assistant/marked.min.js"></script>
+    <script src="/assistant/purify.min.js"></script>
+    <script src="/common/error-banner.js"></script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" class="navbar-brand">Instant Service</a>
+        <div class="navbar-title">Instant Assistant</div>
+        <div class="navbar-topic-selector">
+            <label for="topic-select">Base de connaissance :</label>
+            <select id="topic-select">
+                <option value="">Tous les topics</option>
+            </select>
+        </div>
+        <div class="navbar-actions">
+            <a href="/admin/" class="navbar-button">Administration</a>
+        </div>
+    </div>
+
+    <div class="assistant-container">
+        <!-- Panneau latéral -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <button id="btn-new-conversation" class="new-conversation-btn">
+                    ✦ Nouvelle conversation
+                </button>
+            </div>
+
+            <!-- Onglets -->
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" data-tab="status">ℹ️ État</button>
+                <button class="sidebar-tab" data-tab="knowledge">📝 Connaissances</button>
+            </div>
+
+            <!-- Contenu onglet État -->
+            <div class="tab-content active" id="tab-status">
+                <div class="sidebar-section">
+                    <h3>ℹ️ État du système</h3>
+                    <div id="system-status">
+                        <div class="loading">Vérification...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenu onglet Connaissances -->
+            <div class="tab-content" id="tab-knowledge">
+                <div class="sidebar-section">
+                    <h3>📝 Base de connaissances</h3>
+                    <div id="knowledge-list">
+                        <div class="loading">Chargement...</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>➕ Ajouter une connaissance</h3>
+                    <div class="knowledge-form">
+                        <input
+                            type="text"
+                            id="knowledge-title"
+                            placeholder="Titre de la connaissance..."
+                            class="knowledge-input"
+                        />
+                        <textarea
+                            id="knowledge-content"
+                            placeholder="Contenu (ex: avancement projet, dates de réunion...)"
+                            rows="6"
+                            class="knowledge-textarea"
+                        ></textarea>
+                        <button id="btn-add-knowledge" class="btn-primary">
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Poignée de redimensionnement de la sidebar -->
+        <div class="sidebar-splitter" id="sidebar-splitter" title="Glisser pour redimensionner (double-clic pour réinitialiser)"></div>
+
+        <!-- Zone de chat -->
+        <div class="chat-area">
+            <div class="welcome-message" id="welcome">
+                <div class="welcome-icon">
+                    <img src="img/assistant.svg" alt="Instant Assistant">
+                </div>
+                <h2>Instant Assistant</h2>
+            </div>
+            
+            <div id="chat-messages"></div>
+            
+            <div class="input-area">
+                <textarea 
+                    id="question-input" 
+                    placeholder="Posez votre question technique ici..."
+                    rows="3"
+                ></textarea>
+                <div class="input-controls">
+                    <div class="search-mode-selector" role="group" aria-label="Mode de recherche">
+                        <button type="button" class="search-mode-btn" data-mode="rag" title="Recherche uniquement dans les documents indexés">📄 Documentaire</button>
+                        <button type="button" class="search-mode-btn" data-mode="knowledge" title="Recherche uniquement dans les connaissances saisies manuellement">📝 Connaissances</button>
+                        <button type="button" class="search-mode-btn active" data-mode="combined" title="Recherche combinée dans les documents et les connaissances">🔀 Les deux</button>
+                    </div>
+                    <button id="btn-send" class="send-button">
+                        Envoyer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assistant/assistant.js?v=20260908-001"></script>
+</body>
+</html>

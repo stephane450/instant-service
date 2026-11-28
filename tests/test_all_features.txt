@@ -1,0 +1,405 @@
+// Test complet de toutes les fonctionnalités du langage
+// (sans StateScheduler)
+
+// ========================================
+// 1. Templates avec types et héritage
+// ========================================
+
+template Point {
+    attribute x: int = 0;
+    attribute y: int = 0;
+    
+    function distance_origine() {
+        return sqrt(pow(x, 2) + pow(y, 2));
+    }
+    
+    alarm hors_plan when x < 0 || y < 0;
+}
+
+template Point3D extends Point {
+    attribute z: int = 0;
+    
+    function distance_3d() {
+        return sqrt(pow(x, 2) + pow(y, 2) + pow(z, 2));
+    }
+    
+    alarm hors_espace when x < 0 || y < 0 || z < 0;
+}
+
+// ========================================
+// 2. Templates avec listes et maps typées
+// ========================================
+
+template TodoList {
+    attribute name: string;
+    attribute tasks: list<string>;
+    attribute priorities: map<string, int>;
+    
+    function add_task(task: string, priority: int) {
+        add(tasks, task);
+        add(priorities, task, priority);
+    }
+    
+    function count_tasks() {
+        return len(tasks);
+    }
+    
+    alarm missing_name when len(name) == 0;
+}
+
+template Inventory {
+    attribute items: map<string, int> = {};
+    attribute history: list<string> = [];
+    
+    function add_item(item: string, quantity: int) {
+        add(items, item, quantity);
+        add(history, "Added: " + item + " x" + str(quantity));
+    }
+    
+    function total_items() {
+        var total = 0;
+        var vals = values(items);
+        foreach (qty in vals) {
+            total = total + qty;
+        }
+        return total;
+    }
+}
+
+// ========================================
+// 3. Section globale
+// ========================================
+
+global app_state {
+    counter: Point{};
+    inventory: Inventory{};
+}
+
+// ========================================
+// 4. Fonctions avec types
+// ========================================
+
+function calculer_moyenne(a: int, b: int, c: int): float {
+    return (a + b + c) / 3;
+}
+
+function construire_message(nom: string, age: int): string {
+    return nom + " a " + str(age) + " ans";
+}
+
+function est_pair(n: int): bool {
+    return (n / 2 * 2) == n;
+}
+
+function factorielle(n: int): int {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorielle(n - 1);
+}
+
+// ========================================
+// 5. Fonctions parallèles
+// ========================================
+
+function calcul_lourd(n: int): int {
+    println("  [Thread] Calcul de " + str(n) + "...");
+    var result = 0;
+    foreach (i in range(n)) {
+        result = result + i;
+    }
+    println("  [Thread] Calcul terminé: " + str(result));
+    return result;
+}
+
+function calcul_avec_delay(x: int): int {
+    println("  [Thread] Début calcul " + str(x));
+    var sum = 0;
+    foreach (i in range(1000)) {
+        sum = sum + 1;
+    }
+    return x * x;
+}
+
+// ========================================
+// 6. Tests avec foreach sur collections
+// ========================================
+
+function test_foreach() {
+    println("\n=== Test Foreach ===");
+    
+    // Foreach sur liste
+    var nombres = [10, 20, 30, 40, 50];
+    print("Liste: ");
+    foreach (n in nombres) {
+        print(str(n) + " ");
+    }
+    println("");
+    
+    // Foreach sur map
+    var ages = {"Alice": 25, "Bob": 30, "Charlie": 35};
+    println("Map:");
+    foreach (nom, age in ages) {
+        println("  " + nom + ": " + str(age));
+    }
+    
+    // Foreach sur range
+    var somme = 0;
+    foreach (i in range(1, 6)) {
+        somme = somme + i;
+    }
+    println("Somme 1-5: " + str(somme));
+}
+
+// ========================================
+// 7. Tests avec range
+// ========================================
+
+function test_range() {
+    println("\n=== Test Range ===");
+    
+    // Range simple
+    print("range(5): ");
+    foreach (i in range(5)) {
+        print(str(i) + " ");
+    }
+    println("");
+    
+    // Range avec début et fin
+    print("range(5, 10): ");
+    foreach (i in range(5, 10)) {
+        print(str(i) + " ");
+    }
+    println("");
+    
+    // Range avec pas
+    print("range(0, 20, 3): ");
+    foreach (i in range(0, 20, 3)) {
+        print(str(i) + " ");
+    }
+    println("");
+}
+
+// ========================================
+// 8. Tests de manipulation de listes
+// ========================================
+
+function test_lists() {
+    println("\n=== Test Listes ===");
+    
+    var nombres = [1, 2, 3];
+    println("Liste initiale: " + str(nombres));
+    println("Taille: " + str(len(nombres)));
+    
+    add(nombres, 4);
+    add(nombres, 5);
+    println("Après ajouts: " + str(nombres));
+    println("Taille: " + str(len(nombres)));
+    
+    println("Premier élément: " + str(nombres[0]));
+    println("Dernier élément: " + str(nombres[4]));
+    
+    removeat(nombres, 2);
+    println("Après suppression index 2: " + str(nombres));
+}
+
+// ========================================
+// 9. Tests de manipulation de maps
+// ========================================
+
+function test_maps() {
+    println("\n=== Test Maps ===");
+    
+    var scores = {"Alice": 100, "Bob": 85};
+    println("Map initiale: " + str(scores));
+    println("Taille: " + str(len(scores)));
+    
+    add(scores, "Charlie", 92);
+    add(scores, "David", 78);
+    println("Après ajouts: " + str(scores));
+    
+    println("Score Alice: " + str(scores["Alice"]));
+    
+    var noms = keys(scores);
+    println("Clés: " + str(noms));
+    
+    var vals = values(scores);
+    println("Valeurs: " + str(vals));
+}
+
+// ========================================
+// 10. Tests d'alarmes
+// ========================================
+
+function test_alarms() {
+    println("\n=== Test Alarmes ===");
+    
+    var p = new Point { x: 10, y: 20 };
+    println("Point(" + str(p.x) + ", " + str(p.y) + ")");
+    println("Hors du plan: " + str(p.hors_plan.active));
+    
+    p.x = 0 - 5;
+    println("Après x = -5");
+    println("Hors du plan: " + str(p.hors_plan.active));
+    
+    var p3d = new Point3D { x: 1, y: 2, z: 3 };
+    println("\nPoint3D(" + str(p3d.x) + ", " + str(p3d.y) + ", " + str(p3d.z) + ")");
+    println("Hors de l'espace: " + str(p3d.hors_espace.active));
+    println("Hors du plan (hérité): " + str(p3d.hors_plan.active));
+}
+
+// ========================================
+// 11. Tests de structures de contrôle
+// ========================================
+
+function test_control_flow() {
+    println("\n=== Test Structures de Contrôle ===");
+    
+    // If-else
+    var x = 15;
+    if (x > 10) {
+        println("x > 10");
+    } else {
+        println("x <= 10");
+    }
+    
+    // If avec opérateurs logiques
+    var age = 25;
+    var actif = true;
+    if (age >= 18 && actif) {
+        println("Utilisateur actif et majeur");
+    }
+    
+    // While
+    var i = 0;
+    var total = 0;
+    while (i < 5) {
+        total = total + i;
+        i = i + 1;
+    }
+    println("Somme while 0-4: " + str(total));
+}
+
+// ========================================
+// 12. Tests de fonctions builtin
+// ========================================
+
+function test_builtins() {
+    println("\n=== Test Fonctions Builtin ===");
+    
+    // Mathématiques
+    println("abs(-15): " + str(abs(0 - 15)));
+    println("min(10, 25): " + str(min(10, 25)));
+    println("max(10, 25): " + str(max(10, 25)));
+    println("sqrt(16): " + str(sqrt(16)));
+    println("pow(2, 10): " + str(pow(2, 10)));
+    
+    // Strings
+    var texte = "Hello";
+    println("len(\"" + texte + "\"): " + str(len(texte)));
+    
+    // Conversions
+    println("str(42): " + str(42));
+    println("num(\"123\"): " + str(num("123")));
+}
+
+// ========================================
+// 13. Tests parallèles
+// ========================================
+
+function test_async() {
+    println("\n=== Test Spawn/Await ===");
+    
+    // Fire-and-forget
+    println("Lancement fire-and-forget...");
+    spawn calcul_avec_delay(5);
+    
+    // Avec handle et await
+    println("Lancement calculs parallèles...");
+    var h1 = spawn calcul_lourd(100);
+    var h2 = spawn calcul_lourd(200);
+    var h3 = spawn calcul_avec_delay(10);
+    
+    println("Attente des résultats...");
+    var r1 = join h1;
+    var r2 = join h2;
+    var r3 = join h3;
+    
+    println("Résultats: " + str(r1) + ", " + str(r2) + ", " + str(r3));
+}
+
+// ========================================
+// 14. Tests avec templates complexes
+// ========================================
+
+function test_templates_complexes() {
+    println("\n=== Test Templates Complexes ===");
+    
+    var todo = new TodoList {
+        name: "Projet",
+        tasks: ["Tâche 1", "Tâche 2"],
+        priorities: {"Tâche 1": 1, "Tâche 2": 2}
+    };
+    
+    println("TodoList: " + todo.name);
+    println("Nombre de tâches: " + str(todo.count_tasks()));
+    
+    todo.add_task("Tâche 3", 3);
+    println("Après ajout: " + str(todo.count_tasks()) + " tâches");
+    
+    var inv = new Inventory {
+        items: {"Pommes": 10, "Oranges": 5},
+        history: ["Init"]
+    };
+    
+    println("\nInventory:");
+    println("Total items: " + str(inv.total_items()));
+    
+    inv.add_item("Bananes", 8);
+    println("Après ajout: " + str(inv.total_items()) + " items");
+}
+
+// ========================================
+// 15. Tests avec section globale
+// ========================================
+
+function test_global_section() {
+    println("\n=== Test Section Globale ===");
+    
+    // Initialiser counter et inventory
+    counter.x = 50;
+    counter.y =75 ;
+  
+    
+    println("Counter global: (" + str(counter.x) + ", " + str(counter.y) + ")");
+    println("Distance: " + str(counter.distance_origine()));
+    
+    inventory.add_item("Clé", 1);
+    inventory.add_item("Potion", 3);
+    println("Inventory total: " + str(inventory.total_items()));
+}
+
+// ========================================
+// MAIN - Exécution de tous les tests
+// ========================================
+
+function main() {
+    println("╔════════════════════════════════════════╗");
+    println("║  TEST COMPLET - TOUTES FONCTIONNALITÉS ║");
+    println("╚════════════════════════════════════════╝");
+    
+    test_control_flow();
+    test_builtins();
+    test_lists();
+    test_maps();
+    test_foreach();
+    test_range();
+    test_alarms();
+    test_templates_complexes();
+    test_global_section();
+    test_async();
+    
+    println("\n╔════════════════════════════════════════╗");
+    println("║         TESTS TERMINÉS !              ║");
+    println("╚════════════════════════════════════════╝");
+}

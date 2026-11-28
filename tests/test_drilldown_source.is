@@ -1,0 +1,47 @@
+// Golden test: collection DSL pour alimenter une source de drill-down.
+
+template DrillNodeBase {
+    attribute value: int = 0;
+}
+
+template DrillNodeValue extends DrillNodeBase {}
+
+template DrillNode extends DrillNodeValue {
+    attribute id: string;
+    attribute parent_id: string;
+    attribute label: string;
+}
+
+template NavigationData {
+    attribute published items: list<DrillNode> = [];
+    attribute draft_items: list<DrillNode> = [];
+}
+
+global application {
+    navigation: NavigationData {
+        items: [
+            new DrillNode { id: "sites", parent_id: "", label: "Sites", value: 10 },
+            new DrillNode { id: "atelier", parent_id: "sites", label: "Atelier", value: 1 },
+            new DrillNode { id: "bureaux", parent_id: "sites", label: "Bureaux", value: 2 }
+        ]
+    };
+}
+
+function main() {
+    println("=== Drill-down source ===");
+    println("Initial nodes: " + str(len(navigation.items)));
+    navigation.items[0].value = navigation.items[0].value + 1;
+    println("First node value: " + str(navigation.items[0].value));
+
+    var children = 0;
+    foreach (node in navigation.items) {
+        println(node.id + "|" + node.parent_id + "|" + node.label);
+        if (node.parent_id == "sites") {
+            children = children + 1;
+        }
+    }
+    println("Children of sites: " + str(children));
+
+    add(navigation.items, new DrillNode { id: "parking", parent_id: "sites", label: "Parking", value: 3 });
+    println("Nodes after add: " + str(len(navigation.items)));
+}

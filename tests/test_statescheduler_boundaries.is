@@ -1,0 +1,122 @@
+// Golden test : cohérence de StateScheduler::get_state() aux bornes horaires, en particulier
+// les intervalles à cheval sur minuit (fin de journée -> début du jour suivant) et sur la
+// limite de semaine (Dimanche -> Lundi). Vérifie aussi que les bornes sont [début, fin[
+// (début inclus, fin exclue) et que les opérations de gestion des états (add/update/remove/
+// clear) restent cohérentes avec les intervalles qui les référencent.
+//
+// Volontairement SANS Holidays ni save()/save_to_file() : get_state() s'appuie en interne sur
+// la date système réelle (pour évaluer les jours fériés et les bornes start_date/end_date des
+// intervalles), ce qui rendrait le résultat dépendant de la date d'exécution du test. Ici aucun
+// intervalle n'a de start_date/end_date (permanents) et aucune instance Holidays n'est
+// attachée, donc get_state() ne dépend que de (jour, heure) : déterministe quel que soit le
+// jour où le test tourne.
+
+global scheduler_section {
+    sched: StateScheduler;
+}
+
+function setup_states() {
+    // 0=Nuit, 1=Jour (état par défaut), 2=Transition
+    sched.add_state(0, "Nuit", "#1a202c");
+    sched.add_state(1, "Jour", "#f6e05e", true);
+    sched.add_state(2, "Transition", "#ed8936");
+    sched.set_description("golden boundaries");
+}
+
+function setup_intervals() {
+    // Intervalle simple (ne traverse pas minuit) : Lundi 06:00 -> 22:00, état Jour (1)
+    sched.add_interval(0, 6, 0, 22, 0, 1);
+
+    // Intervalle à cheval sur MINUIT : nuit de Vendredi 22:00 à Samedi 06:00, état Nuit (0).
+    // Le modèle ne supporte pas le "wrap" horaire dans un seul intervalle : il faut le
+    // découper en deux intervalles distincts, un par jour.
+    sched.add_interval(4, 22, 0, 24, 0, 0); // Vendredi 22:00 -> 24:00 (fin de journée)
+    sched.add_interval(5, 0, 0, 6, 0, 0);   // Samedi   00:00 -> 06:00 (début de journée suivante)
+
+    // Intervalle à cheval sur la limite de SEMAINE : Dimanche 23:00 -> Lundi 01:00, état
+    // Transition (2). Même principe, mais entre le dernier et le premier jour de la semaine.
+    sched.add_interval(6, 23, 0, 24, 0, 2); // Dimanche 23:00 -> 24:00
+    sched.add_interval(0, 0, 0, 1, 0, 2);   // Lundi    00:00 -> 01:00
+}
+
+// Compare la valeur obtenue à la valeur attendue (qui peut être `null` pour "hors intervalle")
+// et affiche un verdict explicite : un écart doit sauter aux yeux dans le golden file.
+function check(label: string, actual: int, expected: int) {
+    if (actual == expected) {
+        println(label + " -> " + str(actual) + " [OK]");
+    } else {
+        println(label + " -> " + str(actual) + " [ECHEC] (attendu " + str(expected) + ")");
+    }
+}
+
+function test_simple_interval_bounds() {
+    println("\n=== Bornes d'un intervalle simple (Lundi 06:00-22:00, etat Jour=1) ===");
+    check("Lundi 05:59 (avant le debut)",        sched.get_state(0, 5, 59), null);
+    check("Lundi 06:00 (debut, inclus)",         sched.get_state(0, 6, 0), 1);
+    check("Lundi 06:01",                          sched.get_state(0, 6, 1), 1);
+    check("Lundi 21:59 (derniere minute)",        sched.get_state(0, 21, 59), 1);
+    check("Lundi 22:00 (fin, exclue)",            sched.get_state(0, 22, 0), null);
+}
+
+function test_midnight_crossing() {
+    println("\n=== Intervalle a cheval sur minuit (Vendredi 22:00 -> Samedi 06:00, etat Nuit=0) ===");
+    check("Vendredi 21:59 (avant le debut)",              sched.get_state(4, 21, 59), null);
+    check("Vendredi 22:00 (debut, inclus)",                sched.get_state(4, 22, 0), 0);
+    check("Vendredi 23:59 (derniere minute avant minuit)", sched.get_state(4, 23, 59), 0);
+    check("Vendredi 24:00 (fin de journee, exclue)",       sched.get_state(4, 24, 0), null);
+    check("Samedi 00:00 (juste apres minuit)",             sched.get_state(5, 0, 0), 0);
+    check("Samedi 00:01",                                   sched.get_state(5, 0, 1), 0);
+    check("Samedi 05:59 (derniere minute avant fin)",      sched.get_state(5, 5, 59), 0);
+    check("Samedi 06:00 (fin, exclue)",                    sched.get_state(5, 6, 0), null);
+}
+
+function test_week_wrap_crossing() {
+    println("\n=== Intervalle a cheval sur la semaine (Dimanche 23:00 -> Lundi 01:00, etat Transition=2) ===");
+    check("Dimanche 22:59 (avant le debut)",               sched.get_state(6, 22, 59), null);
+    check("Dimanche 23:00 (debut, inclus)",                 sched.get_state(6, 23, 0), 2);
+    check("Dimanche 23:59 (derniere minute avant minuit)",  sched.get_state(6, 23, 59), 2);
+    check("Lundi 00:00 (juste apres minuit, nouvelle semaine)", sched.get_state(0, 0, 0), 2);
+    check("Lundi 00:59 (derniere minute avant fin)",        sched.get_state(0, 0, 59), 2);
+    check("Lundi 01:00 (fin, exclue)",                      sched.get_state(0, 1, 0), null);
+}
+
+function test_state_management() {
+    println("\n=== Gestion des etats (coherence avec les intervalles) ===");
+    println("Etats definis: " + str(sched.states_count()));
+    println("Intervalles definis: " + str(sched.len()));
+    println("Etats (JSON) avant renommage: " + sched.get_states_json());
+
+    // Renommer un etat ne doit affecter que son nom, pas la valeur numerique ni les
+    // intervalles qui la referencent.
+    sched.update_state(2, "Transition2", "#ed8936", false);
+    println("Etats (JSON) apres renommage: " + sched.get_states_json());
+    check("Lundi 00:30 apres renommage (valeur inchangee)", sched.get_state(0, 0, 30), 2);
+}
+
+function test_cleanup_cascades() {
+    println("\n=== Suppression d'un etat : les intervalles qui le referencent disparaissent aussi ===");
+    sched.remove_state(2);
+    check("Dimanche 23:30 apres suppression de l'etat 2", sched.get_state(6, 23, 30), null);
+    check("Lundi 00:30 apres suppression de l'etat 2",    sched.get_state(0, 0, 30), null);
+    println("Etats restants: " + str(sched.states_count()));
+    println("Intervalles restants: " + str(sched.len()));
+
+    sched.clear();
+    check("Lundi 14:00 apres clear() (plus aucun intervalle)", sched.get_state(0, 14, 0), null);
+    println("Intervalles apres clear(): " + str(sched.len()));
+    println("is_empty() apres clear(): " + str(sched.is_empty()));
+
+    sched.clear_states();
+    println("Etats apres clear_states(): " + str(sched.states_count()));
+}
+
+function main() {
+    setup_states();
+    setup_intervals();
+
+    test_simple_interval_bounds();
+    test_midnight_crossing();
+    test_week_wrap_crossing();
+    test_state_management();
+    test_cleanup_cascades();
+}

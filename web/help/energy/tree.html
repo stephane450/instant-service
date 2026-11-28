@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Arborescence des compteurs</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#organiser-les-compteurs-energy-en-arborescence"
+id="toc-organiser-les-compteurs-energy-en-arborescence">Organiser les
+compteurs Energy en arborescence</a>
+<ul>
+<li><a href="#structure-de-larbre"
+id="toc-structure-de-larbre">Structure de l’arbre</a></li>
+<li><a href="#filtres-et-sélection"
+id="toc-filtres-et-sélection">Filtres et sélection</a></li>
+<li><a href="#isoler-une-branche" id="toc-isoler-une-branche">Isoler une
+branche</a></li>
+<li><a href="#navigation-et-volumes-importants"
+id="toc-navigation-et-volumes-importants">Navigation et volumes
+importants</a></li>
+<li><a href="#modifier-les-compteurs"
+id="toc-modifier-les-compteurs">Modifier les compteurs</a>
+<ul>
+<li><a href="#déplacer-les-branches"
+id="toc-déplacer-les-branches">Déplacer les branches</a></li>
+<li><a href="#modifier-les-usages-la-localisation-et-lactivation"
+id="toc-modifier-les-usages-la-localisation-et-lactivation">Modifier les
+usages, la localisation et l’activation</a></li>
+</ul></li>
+<li><a href="#enregistrement-et-annulation"
+id="toc-enregistrement-et-annulation">Enregistrement et
+annulation</a></li>
+<li><a href="#voir-aussi" id="toc-voir-aussi">Voir aussi</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="organiser-les-compteurs-energy-en-arborescence">Organiser les
+compteurs Energy en arborescence</h1>
+<p>Pour créer les référentiels et comprendre les modes de mesure et le
+sous-comptage, consultez le <a href="ENERGY_METERS.md">guide des
+compteurs, usages et localisations</a>.</p>
+<p>Le sélecteur <strong>Grille | Arborescence</strong> de l’onglet
+Compteurs affiche une seule présentation à la fois, sur toute la largeur
+disponible. La grille reste la vue initiale ; la préférence choisie est
+conservée dans le navigateur lorsque le stockage local est
+disponible.</p>
+<h2 id="structure-de-larbre">Structure de l’arbre</h2>
+<p>L’arbre représente les liens entre chaque compteur et son compteur
+parent. Les localisations et les usages sont des informations et des
+critères de filtrage ; ils ne créent pas de niveaux artificiels dans la
+filiation.</p>
+<pre class="text"><code>Général bâtiment A                         4 descendants
+├── Général étage 1                       2 descendants
+│   ├── Chauffage étage 1                 0 descendant
+│   └── Éclairage étage 1                 0 descendant
+└── Ventilation bâtiment A                0 descendant
+Général bâtiment B                        …</code></pre>
+<p>Chaque ligne comporte :</p>
+<table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sélection</td>
+<td>Case à cocher partagée avec la grille et l’export CSV.</td>
+</tr>
+<tr>
+<td>Compteur et filiation</td>
+<td>Guides verticaux et coudes de filiation, bouton déplier/replier, nom
+et description sous le nom lorsqu’elle est renseignée.</td>
+</tr>
+<tr>
+<td>Usage</td>
+<td>Badges colorés et édition directe de la liste des usages.</td>
+</tr>
+<tr>
+<td>Localisation</td>
+<td>Chemin complet ; clic pour sélectionner une autre localisation.</td>
+</tr>
+<tr>
+<td>Unité et état</td>
+<td>Unité du compteur et case d’activation directement modifiable.</td>
+</tr>
+<tr>
+<td>Branche</td>
+<td>Nombre total de descendants et nombre exclu par les filtres.</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Bouton Modifier ouvrant l’éditeur de compteur existant.</td>
+</tr>
+</tbody>
+</table>
+<p>Les traits de liaison permettent de suivre la filiation entre les
+compteurs, y compris lorsque des filtres sont appliqués ou que l’arbre
+comporte plusieurs pages.</p>
+<p>Les racines et les enfants d’un même parent sont triés par nom, avec
+tri numérique naturel, puis par identifiant pour départager les noms
+identiques. Plusieurs racines sont normales : un compteur sans parent
+n’est pas considéré en erreur.</p>
+<h2 id="filtres-et-sélection">Filtres et sélection</h2>
+<p>La recherche et les filtres de localisation, usage, état et rôle sont
+communs aux deux vues. Un changement de présentation ne les remet pas à
+zéro et ne modifie pas la sélection.</p>
+<p>Lorsque les filtres excluent un parent d’un compteur correspondant
+:</p>
+<ul>
+<li>son chemin d’ancêtres est conservé et déplié pour situer le résultat
+;</li>
+<li>les ancêtres hors filtre sont atténués et portent la mention «
+Ancêtre hors filtre » ;</li>
+<li>leurs cases à cocher sont désactivées : le contexte ne devient pas
+un résultat ;</li>
+<li>les branches sans résultat et sans ancêtre nécessaire ne sont pas
+affichées.</li>
+</ul>
+<p>Par exemple, le filtre « Chauffage » conserve Général bâtiment A et
+Général étage 1, mais masque Éclairage et Ventilation. Le nombre de
+descendants d’une branche reste le nombre réel ; la mention « hors
+filtre » explique les descendants absents. Ce nombre n’inclut pas les
+lignes simplement repliées.</p>
+<p>Le bouton <strong>Sélectionner les résultats filtrés</strong> ajoute
+tous les résultats à la sélection, y compris ceux situés dans une
+branche repliée ou une autre page. Les ancêtres de contexte ne sont pas
+ajoutés. Les compteurs déjà sélectionnés restent sélectionnés lorsqu’un
+filtre les masque ; le total de sélection commun reste affiché dans
+l’atelier CSV.</p>
+<p>L’export « Résultats filtrés » exporte les résultats, sans ajouter
+implicitement les ancêtres. L’option CSV « Inclure les ancêtres » reste
+disponible.</p>
+<h2 id="isoler-une-branche">Isoler une branche</h2>
+<p>Le bouton <strong>Isoler la branche</strong> est proposé pour tout
+compteur possédant des descendants, même si les filtres les masquent
+tous. Il efface la recherche et les filtres de localisation, usage, état
+et rôle, puis limite le périmètre au compteur choisi et à tous ses
+descendants, pas seulement ses enfants directs.</p>
+<p>La branche est entièrement dépliée, avec pagination au-delà de 200
+lignes. Le compteur devient une racine de représentation : ses ancêtres
+extérieurs ne sont pas affichés et sa filiation réelle reste inchangée.
+Un bandeau « Branche isolée : [nom] » reste visible dans les deux
+présentations. Les nouveaux filtres s’appliquent à l’intérieur de ce
+périmètre. <strong>Tous les compteurs</strong> et la réinitialisation
+des filtres effacent le périmètre et les autres critères. Si le compteur
+isolé est supprimé, le périmètre est automatiquement retiré à
+l’actualisation.</p>
+<p>La sélection n’est pas effacée. L’export des résultats filtrés et la
+sélection des résultats respectent la branche isolée ; l’export du
+projet entier garde son sens habituel. Cette isolation est locale à la
+page et n’est pas persistée comme la préférence Grille /
+Arborescence.</p>
+<h2 id="navigation-et-volumes-importants">Navigation et volumes
+importants</h2>
+<p>Les racines sont initialement dépliées d’un niveau. Les boutons
+permettant de déplier ou replier une branche sont accessibles au
+clavier. Les commandes Tout déplier / Tout replier agissent sur la
+projection affichée. Lorsqu’un filtre change les résultats, leurs
+chemins sont dépliés ; une actualisation identique conserve les branches
+repliées par l’utilisateur.</p>
+<p>L’affichage présente au maximum 200 lignes dépliées par page.
+Utilisez la pagination pour parcourir les suivantes. Les filtres, les
+nombres de descendants et la sélection prennent en compte tous les
+compteurs, y compris ceux des autres pages. Dans une hiérarchie très
+profonde, le décalage visuel est limité. Les identifiants et les numéros
+de niveau ne sont pas affichés dans les lignes de l’arborescence.</p>
+<p>Un parent absent ou un cycle dans une ancienne configuration est
+signalé sur la ligne concernée. La branche est isolée uniquement dans la
+représentation pour rester navigable ; aucune filiation n’est réécrite
+automatiquement.</p>
+<h2 id="modifier-les-compteurs">Modifier les compteurs</h2>
+<p>Les modifications sont enregistrées immédiatement après validation
+par le serveur. Le message d’état annonce l’enregistrement ou l’erreur.
+Il n’y a pas de brouillon persistant local ni de bouton général «
+Enregistrer ».</p>
+<h3 id="déplacer-les-branches">Déplacer les branches</h3>
+<p>Une poignée à droite du nom permet de glisser un compteur sur son
+nouveau parent. La ligne cible est mise en évidence. Le déplacement
+modifie uniquement le parent du compteur déplacé : tous ses descendants
+conservent leurs liens internes et suivent donc leur branche. La zone en
+pointillés permet de remettre une branche à la racine. Les autres
+propriétés ne sont ni copiées ni héritées du parent.</p>
+<p>Un compteur ne peut pas devenir son propre parent ni être déplacé
+sous l’un de ses descendants. La vérification locale est complétée par
+la validation du graphe côté serveur. Une cible peut être un ancêtre de
+contexte hors filtre ; un compteur hors filtre ne peut pas être la
+source d’un déplacement.</p>
+<p>Au clavier, cliquer sur la poignée sélectionne uniquement ce compteur
+et place le focus dans le choix du nouveau parent. Choisir le parent
+puis utiliser <strong>Déplacer vers ce parent</strong>. La liste
+comprend tous les compteurs du projet, noms et identifiants, même ceux
+exclus par les filtres ou repliés.</p>
+<p>Pour un déplacement groupé, sélectionner plusieurs compteurs puis
+utiliser cette même commande. Si un parent et certains de ses
+descendants sont sélectionnés, seules les branches supérieures sont
+rattachées au nouveau parent. Cela évite d’aplatir leur hiérarchie. Le
+glisser-déposer déplace toujours la seule branche saisie avec la
+poignée, indépendamment de la sélection.</p>
+<h3 id="modifier-les-usages-la-localisation-et-lactivation">Modifier les
+usages, la localisation et l’activation</h3>
+<ul>
+<li><strong>Modifier les usages</strong> ouvre les cases des usages dans
+la ligne, sans dialogue. Choisir au moins un usage, puis appliquer. La
+liste remplace les usages actuels.</li>
+<li>Cliquer sur la localisation ouvre un sélecteur dans la cellule ; son
+changement est enregistré. « Sans localisation » retire le rattachement.
+Échap ferme l’édition par une actualisation sans changer la valeur.</li>
+<li>La case d’activation est enregistrée au changement ; elle ne propage
+pas son état aux descendants.</li>
+</ul>
+<p>Le panneau <strong>Agir sur la sélection</strong> permet de déplacer
+les branches, d’affecter une localisation, de remplacer les usages et
+d’activer ou désactiver plusieurs compteurs en une seule transaction. La
+sélection comprend aussi les compteurs sélectionnés actuellement masqués
+; son total reste affiché dans la barre CSV. Les ancêtres de contexte
+restent en lecture seule pour l’édition directe.</p>
+<h2 id="enregistrement-et-annulation">Enregistrement et annulation</h2>
+<p>Vous devez disposer du droit de modification des compteurs pour
+enregistrer vos changements. Une opération groupée est enregistrée en
+une seule fois : si elle est refusée, aucun des compteurs concernés
+n’est modifié. Les règles d’alerte et les autres paramètres des
+compteurs sont conservés.</p>
+<p>Si une autre personne a modifié les mêmes informations entre-temps,
+l’opération est refusée et les données sont actualisées. Vérifiez les
+valeurs affichées avant de recommencer. Attendez la fin d’un
+enregistrement avant de lancer une autre modification.</p>
+<p>Cliquez sur <strong>Annuler la dernière modification</strong> pour
+revenir aux valeurs précédentes de la dernière opération, y compris
+lorsqu’elle concernait plusieurs compteurs. Une modification de
+configuration intervenue depuis, dans une autre fenêtre ou via un autre
+outil, empêche l’annulation. Dans ce cas, un message est affiché et les
+données sont actualisées.</p>
+<p>Seule la dernière opération peut être annulée. Cette possibilité est
+perdue à la fermeture de la page. Si l’annulation n’a pas pu être
+préparée, le bouton reste indisponible, même lorsque la modification a
+bien été enregistrée.</p>
+<p>Si l’enregistrement réussit mais que l’affichage ne peut pas être
+actualisé, un message distinct vous en informe. Actualisez les données
+avant de recommencer l’opération pour éviter de l’appliquer deux
+fois.</p>
+<h2 id="voir-aussi">Voir aussi</h2>
+<p>Pour préparer des modifications dans un tableur, consultez le guide
+<a href="ENERGY_CSV.md">Importer et exporter les compteurs Energy en
+CSV</a>.</p>
+</body>
+</html>

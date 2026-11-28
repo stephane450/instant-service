@@ -1,0 +1,94 @@
+// Golden test : cohérence de StateScheduler avec une instance Holidays partagée.
+// Vérifie que sur un jour férié, holidays_interval a PRIORITÉ ABSOLUE sur intervals (même
+// aux heures non couvertes par holidays_interval, qui retombent alors sur `null`, PAS sur
+// l'intervalle normal) ; que retirer la date ou détacher les Holidays du scheduler restaure
+// le comportement normal ; et que le rattachement restaure de nouveau le comportement férié.
+//
+// Utilise get_state_at_date(day, hour, minute, date) plutôt que get_state(day, hour, minute) :
+// get_state() s'appuie en interne sur la date système réelle (Local::now()), ce qui rendrait
+// tout test lié aux jours fériés non déterministe selon le jour d'exécution. Avec une date
+// explicite, le résultat ne dépend plus que des données du scheduler. Notez que `day` (jour de
+// la semaine, pour choisir les intervalles hebdomadaires) et `date` (pour le statut férié) sont
+// indépendants dans l'API : le jour de semaine réel de `date` n'a pas besoin de correspondre à
+// `day` pour ce test ciblé sur la logique de priorité, seule la cohérence interne compte.
+
+global holidays_demo {
+    hSched: StateScheduler;
+    hHol: Holidays;
+}
+
+function setup() {
+    hSched.add_state(0, "Reduit", "#4a5568");
+    hSched.add_state(1, "Normal", "#38a169", true);
+
+    // Semaine normale : Mercredi (jour=2) 08:00 -> 18:00, état Normal (1)
+    hSched.add_interval(2, 8, 0, 18, 0, 1);
+
+    // Jour férié : Mercredi 10:00 -> 16:00 uniquement, état Reduit (0)
+    hSched.add_holidays_interval(2, 10, 0, 16, 0, 0, null, null);
+
+    hHol.add_date("2026-01-01");
+    hSched.set_holidays(hHol);
+}
+
+function check(label: string, actual: int, expected: int) {
+    if (actual == expected) {
+        println(label + " -> " + str(actual) + " [OK]");
+    } else {
+        println(label + " -> " + str(actual) + " [ECHEC] (attendu " + str(expected) + ")");
+    }
+}
+
+function test_normal_day() {
+    println("\n=== Jour ordinaire (2026-01-02, PAS ferie) ===");
+    check("07:59 (avant ouverture)", hSched.get_state_at_date(2, 7, 59, "2026-01-02"), null);
+    check("08:00 (ouverture)",       hSched.get_state_at_date(2, 8, 0, "2026-01-02"), 1);
+    check("10:00 (heure creuse ferie, mais jour normal)", hSched.get_state_at_date(2, 10, 0, "2026-01-02"), 1);
+    check("15:59",                    hSched.get_state_at_date(2, 15, 59, "2026-01-02"), 1);
+    check("16:00 (fin de la plage feriee, sans effet ici)", hSched.get_state_at_date(2, 16, 0, "2026-01-02"), 1);
+    check("17:59 (derniere minute avant fermeture)", hSched.get_state_at_date(2, 17, 59, "2026-01-02"), 1);
+    check("18:00 (fermeture)",        hSched.get_state_at_date(2, 18, 0, "2026-01-02"), null);
+}
+
+function test_holiday_day() {
+    println("\n=== Jour ferie (2026-01-01) : holidays_interval prioritaire sur intervals ===");
+    check("07:59 (avant la plage feriee)",                    hSched.get_state_at_date(2, 7, 59, "2026-01-01"), null);
+    check("08:00 (couvert par intervals, ignore car ferie)",  hSched.get_state_at_date(2, 8, 0, "2026-01-01"), null);
+    check("09:59 (toujours ignore)",                           hSched.get_state_at_date(2, 9, 59, "2026-01-01"), null);
+    check("10:00 (debut de la plage feriee, incluse)",        hSched.get_state_at_date(2, 10, 0, "2026-01-01"), 0);
+    check("12:00",                                              hSched.get_state_at_date(2, 12, 0, "2026-01-01"), 0);
+    check("15:59 (derniere minute feriee)",                    hSched.get_state_at_date(2, 15, 59, "2026-01-01"), 0);
+    check("16:00 (fin de la plage feriee, exclue)",           hSched.get_state_at_date(2, 16, 0, "2026-01-01"), null);
+    check("17:59 (couvert par intervals, ignore car ferie)",  hSched.get_state_at_date(2, 17, 59, "2026-01-01"), null);
+}
+
+function test_remove_holiday_date() {
+    println("\n=== Retrait de la date feriee : retour au planning normal ===");
+    println("contains(2026-01-01) avant retrait: " + str(hHol.contains("2026-01-01")));
+    hHol.remove_date("2026-01-01");
+    println("contains(2026-01-01) apres retrait: " + str(hHol.contains("2026-01-01")));
+    check("10:00, date n'est plus feriee -> planning normal", hSched.get_state_at_date(2, 10, 0, "2026-01-01"), 1);
+
+    // Remettre la date pour la suite du test
+    hHol.add_date("2026-01-01");
+    println("contains(2026-01-01) apres re-ajout: " + str(hHol.contains("2026-01-01")));
+}
+
+function test_detach_holidays() {
+    println("\n=== Detachement des Holidays du scheduler (clear_holidays) ===");
+    hSched.clear_holidays();
+    check("10:00, Holidays detache -> planning normal malgre la date feriee", hSched.get_state_at_date(2, 10, 0, "2026-01-01"), 1);
+    println("hHol.contains(2026-01-01) toujours vrai (detachement != suppression): " + str(hHol.contains("2026-01-01")));
+
+    // Rattacher : le comportement ferie doit revenir immediatement
+    hSched.set_holidays(hHol);
+    check("10:00, Holidays rattache -> planning ferie a nouveau actif", hSched.get_state_at_date(2, 10, 0, "2026-01-01"), 0);
+}
+
+function main() {
+    setup();
+    test_normal_day();
+    test_holiday_day();
+    test_remove_holiday_date();
+    test_detach_holidays();
+}

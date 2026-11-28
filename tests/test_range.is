@@ -1,0 +1,26 @@
+// Golden test: range() avec différentes combinaisons d'arguments
+
+function main() {
+    println("\n=== Test Range ===");
+
+    // Range simple
+    print("range(5): ");
+    foreach (i in range(5)) {
+        print(str(i) + " ");
+    }
+    println("");
+
+    // Range avec début et fin
+    print("range(5, 10): ");
+    foreach (i in range(5, 10)) {
+        print(str(i) + " ");
+    }
+    println("");
+
+    // Range avec pas
+    print("range(0, 20, 3): ");
+    foreach (i in range(0, 20, 3)) {
+        print(str(i) + " ");
+    }
+    println("");
+}

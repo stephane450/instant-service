@@ -1,0 +1,16 @@
+{
+  "custom_folders": [],
+  "enabled": true,
+  "endpoint": "opc.tcp://127.0.0.1:4840",
+  "expose_all_variables": true,
+  "namespace_uri": "urn:instantservice:context",
+  "security": {
+    "allow_anonymous": false,
+    "anonymous_write": false,
+    "certificate_path": "own/cert.der",
+    "mode": "SignAndEncrypt",
+    "policy": "Basic256Sha256",
+    "private_key_path": "private/private.pem"
+  },
+  "server_name": "InstantService OPC UA Server"
+}

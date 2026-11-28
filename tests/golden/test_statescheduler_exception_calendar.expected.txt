@@ -1,0 +1,4 @@
+Base feriee: 2
+Exception feriee: 3
+Retour a la base feriee: 2
+Date ordinaire: 1

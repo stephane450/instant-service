@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Créer ou modifier un KPI</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#créer-ou-modifier-un-kpi"
+id="toc-créer-ou-modifier-un-kpi">Créer ou modifier un KPI</a>
+<ul>
+<li><a href="#renseigner-lindicateur"
+id="toc-renseigner-lindicateur">Renseigner l’indicateur</a></li>
+<li><a href="#choisir-les-sources" id="toc-choisir-les-sources">Choisir
+les sources</a></li>
+<li><a href="#choisir-lagrégation-dune-source-historian"
+id="toc-choisir-lagrégation-dune-source-historian">Choisir l’agrégation
+d’une source Historian</a></li>
+<li><a href="#lire-les-sommes-et-les-intégrales"
+id="toc-lire-les-sommes-et-les-intégrales">Lire les sommes et les
+intégrales</a></li>
+<li><a href="#période-bornes-et-absence-de-données"
+id="toc-période-bornes-et-absence-de-données">Période, bornes et absence
+de données</a></li>
+<li><a href="#transformation-facteur-et-formule"
+id="toc-transformation-facteur-et-formule">Transformation, facteur et
+formule</a></li>
+<li><a href="#vérifier-et-enregistrer"
+id="toc-vérifier-et-enregistrer">Vérifier et enregistrer</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="créer-ou-modifier-un-kpi">Créer ou modifier un KPI</h1>
+<p>Un KPI calcule une formule à partir de sources nommées. Exemple :
+<code>energie / surface</code> donne une consommation par mètre carré si
+<code>energie</code> est en kWh et <code>surface</code> en m².</p>
+<h2 id="renseigner-lindicateur">Renseigner l’indicateur</h2>
+<p>Choisir un <strong>nom</strong>, l’<strong>unité</strong> du
+résultat, la <strong>catégorie</strong>, la <strong>périodicité de la
+courbe</strong> et le <strong>fuseau horaire</strong>. L’unité est une
+indication de lecture : saisir « kWh » ne convertit pas une source en
+Wh. Prévoir la conversion dans le facteur ou dans la formule.</p>
+<p>La périodicité détermine les intervalles des points de courbe :
+journalier, mensuel ou annuel. Elle ne choisit pas la fonction
+d’agrégation des sources. Pour un ratio mensuel, chaque source est
+calculée sur le mois, puis la division est effectuée. La moyenne de
+ratios journaliers peut donner un autre résultat.</p>
+<h2 id="choisir-les-sources">Choisir les sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Valeur utilisée dans la formule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constante</td>
+<td>Le nombre saisi, par exemple une surface de 500 m².</td>
+</tr>
+<tr>
+<td>Historian</td>
+<td>Une série de relevés, résumée avec la fonction d’agrégation
+choisie.</td>
+</tr>
+<tr>
+<td>Compteur</td>
+<td>Sa consommation calculée, selon son mode de mesure. Ne pas ajouter
+une seconde agrégation d’index.</td>
+</tr>
+<tr>
+<td>Autre KPI</td>
+<td>Le résultat de cet indicateur sur l’intervalle demandé.</td>
+</tr>
+</tbody>
+</table>
+<p>Donner à chaque source un nom de variable distinct utilisable dans la
+formule, par exemple <code>energie</code>, <code>surface</code> ou
+<code>temperature</code>.</p>
+<h2 id="choisir-lagrégation-dune-source-historian">Choisir l’agrégation
+d’une source Historian</h2>
+<p>L’agrégation transforme <strong>les relevés d’une série sur un
+intervalle</strong> en un nombre. Elle ne regroupe pas plusieurs
+compteurs par lieu ou par usage.</p>
+<table>
+<thead>
+<tr>
+<th>Fonction</th>
+<th>Ce qu’elle fait</th>
+<th>Exemple et unité</th>
+<th>Quand la choisir ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dernière valeur</td>
+<td>Prend le dernier relevé dans l’intervalle.</td>
+<td>Températures 18, 20, 19 °C → 19 °C.</td>
+<td>Lire un dernier niveau ou état, pas une consommation.</td>
+</tr>
+<tr>
+<td>Delta d’index</td>
+<td>Soustrait la valeur de début à celle de fin.</td>
+<td>Index 1 000 → 1 100 kWh aux bornes → 100 kWh.</td>
+<td>Consommation depuis un index cumulatif sans remise à zéro.</td>
+</tr>
+<tr>
+<td>Somme des relevés</td>
+<td>Additionne les quantités, sans pondération par la durée.</td>
+<td>Lots de 10, 20 et 30 pièces → 60 pièces.</td>
+<td>Chaque relevé est une quantité distincte, pas un index ni une
+puissance.</td>
+</tr>
+<tr>
+<td>Moyenne temporelle</td>
+<td>Pondère les valeurs par le temps écoulé, avec évolution linéaire
+entre relevés.</td>
+<td>2 kW à 0 h, 4 kW à 1 h et 4 kW à 3 h → environ 3,67 kW sur ces 3
+h.</td>
+<td>Niveau moyen, température ou puissance moyenne.</td>
+</tr>
+<tr>
+<td>Minimum</td>
+<td>Retient le plus petit relevé dans l’intervalle.</td>
+<td>2, 4, 8 kW → 2 kW.</td>
+<td>Creux mesuré.</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>Retient le plus grand relevé dans l’intervalle.</td>
+<td>2, 4, 8 kW → 8 kW.</td>
+<td>Pic mesuré, sans prétendre connaître les pics entre relevés.</td>
+</tr>
+<tr>
+<td>Intégrale (heures)</td>
+<td>Cumule valeur × durée, avec évolution linéaire entre relevés.</td>
+<td>2 kW à 0 h, 4 kW à 1 h et 4 kW à 3 h → 11 kWh sur ces 3 h.</td>
+<td>Transformer une puissance en énergie ou un débit horaire en
+volume.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Somme et intégrale sont différentes</strong> : additionner
+des puissances de 2 et 4 kW ne donne pas une énergie. Il faut connaître
+leur durée et intégrer. La moyenne temporelle de l’exemple n’est pas la
+moyenne simple des trois valeurs <code>(2 + 4 + 4) / 3 = 3,33</code> :
+les deux dernières heures ont plus de poids.</p>
+<p><strong>Delta et somme sont différents</strong> : pour des index de 1
+000, 1 040 et 1 100 kWh, la consommation est 100 kWh, pas 3 140 kWh. Si
+l’index est remis à zéro, préférer une source <strong>Compteur</strong>
+adaptée : le simple delta ne corrige pas cette remise à zéro.</p>
+<h2 id="lire-les-sommes-et-les-intégrales">Lire les sommes et les
+intégrales</h2>
+<p>Une <strong>somme</strong> additionne les quantités relevées :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+S = \sum_{i=1}^{n} x_i
+</annotation></semantics></math></p>
+<p>Le symbole
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∑</mo><annotation encoding="application/x-tex">\sum</annotation></semantics></math>
+signifie « additionner ». Ici,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>
+est la quantité du relevé
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+et
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+le nombre de relevés retenus. Pour trois lots de 10, 20 et 30 pièces
+:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>10</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>30</mn><mo>=</mo><mn>60</mn><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">è</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></mrow><annotation encoding="application/x-tex">
+S = 10+20+30 = 60\;\mathrm{pièces}
+</annotation></semantics></math></p>
+<p>Une <strong>intégrale</strong> tient compte du temps pendant lequel
+les valeurs s’appliquent. Pour une puissance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P(t)</annotation></semantics></math>
+en kW et un temps
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+exprimé en heures, l’énergie est :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">é</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>t</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></msubsup><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">
+E = \int_{t_{\mathrm{début}}}^{t_{\mathrm{fin}}} P(t)\,dt
+</annotation></semantics></math></p>
+<p>Le symbole
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>∫</mo><annotation encoding="application/x-tex">\int</annotation></semantics></math>
+représente l’accumulation dans le temps. À puissance constante, 2 kW
+pendant 3 heures donnent :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>2</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>6</mn><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">W</mi><mi mathvariant="normal">h</mi></mrow></mrow><annotation encoding="application/x-tex">
+E = 2\times 3 = 6\;\mathrm{kWh}
+</annotation></semantics></math></p>
+<p>Entre des relevés, l’application suppose une évolution linéaire.
+L’intégrale est alors la somme des surfaces des trapèzes. Avec les
+instants en heures :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><msub><mi>P</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><mn>2</mn></mfrac><mo stretchy="false" form="prefix">(</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
+E = \sum_{i=1}^{n-1}\frac{P_i+P_{i+1}}{2}(t_{i+1}-t_i)
+</annotation></semantics></math></p>
+<p>Chaque terme correspond à l’énergie entre deux points. Les
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+points incluent les bornes calculées. Une moyenne temporelle divise
+cette énergie par la durée :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>P</mi><mo accent="true">¯</mo></mover><mo>=</mo><mfrac><mi>E</mi><mrow><msub><mi>t</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">é</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\overline{P} = \frac{E}{t_{\mathrm{fin}}-t_{\mathrm{début}}}
+</annotation></semantics></math></p>
+<p>Elle s’exprime en <strong>kW</strong>, tandis que l’énergie s’exprime
+en <strong>kWh</strong>. Choisir une moyenne et choisir une intégrale
+répond donc à deux questions différentes.</p>
+<h2 id="période-bornes-et-absence-de-données">Période, bornes et absence
+de données</h2>
+<p>Dernière valeur, somme, minimum et maximum utilisent les relevés à
+partir du début inclus et avant la fin exclue. Un relevé exactement à la
+fin appartient à l’intervalle suivant.</p>
+<p>Delta, moyenne temporelle et intégrale utilisent les valeurs aux
+bornes. Une borne entre deux relevés valides peut être interpolée ;
+l’application suppose alors une évolution régulière entre ces relevés.
+Elle ne prolonge pas la courbe au-delà des données disponibles. Ces
+calculs exigent au moins deux points de calcul.</p>
+<p>Un grand intervalle sans mesure peut fausser une moyenne ou une
+intégrale malgré un résultat numérique. Vérifier la couverture et les
+avertissements de l’aperçu. Une carte peut utiliser la portion
+disponible avec un avertissement ; une source sans couverture suffisante
+d’un intervalle de courbe contribue zéro avec un avertissement. Ce zéro
+n’est pas une mesure réelle de consommation nulle.</p>
+<h2 id="transformation-facteur-et-formule">Transformation, facteur et
+formule</h2>
+<p>L’ordre est : <strong>transformation de chaque relevé → agrégation →
+facteur de source → formule du KPI</strong>. Dans la transformation,
+<code>value</code> désigne un relevé brut. Dans la formule finale,
+utiliser les noms des sources.</p>
+<p>Exemple : des quantités en Wh, agrégées par somme puis multipliées
+par 0,001, produisent des kWh. Garder le facteur à 1 si aucune
+conversion n’est nécessaire. Éviter de convertir deux fois, dans la
+transformation puis dans le facteur.</p>
+<h2 id="vérifier-et-enregistrer">Vérifier et enregistrer</h2>
+<p>Utiliser <strong>Aperçu</strong> sur une période connue. Vérifier
+chaque source, l’unité du résultat et les avertissements avant
+<strong>Enregistrer</strong>. <strong>Annuler</strong> abandonne la
+saisie. Si la formule est refusée, vérifier les noms des variables, les
+références sélectionnées et les divisions par une valeur nulle.</p>
+</body>
+</html>

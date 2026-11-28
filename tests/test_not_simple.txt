@@ -1,0 +1,84 @@
+// Test simple des opérateurs NOT (!) et NotEqual (!=)
+
+function test_not() : bool {
+    var a = true;
+    var b = !a;
+    return b;
+}
+
+function test_not_equal() : bool {
+    var x = 10;
+    var y = 20;
+    return x != y;
+}
+
+function test_not_equal_false() : bool {
+    var x = 10;
+    var z = 10;
+    return x != z;
+}
+
+function test_complex() : bool {
+    var x = 5;
+    var y = 10;
+    // Test: !(x == y) devrait être true car x != y
+    return !(x == y);
+}
+
+function main() : void {
+    println("=== Test des opérateurs NOT (!) et NotEqual (!=) ===");
+    
+    println("");
+    println("--- Test 1: Opérateur NOT simple ---");
+    var result1 = test_not();
+    println("test_not() retourne:");
+    println(result1);
+    println("(attendu: false)");
+    
+    println("");
+    println("--- Test 2: Opérateur NotEqual (!=) avec valeurs différentes ---");
+    var result2 = test_not_equal();
+    println("test_not_equal() retourne:");
+    println(result2);
+    println("(attendu: true)");
+    
+    println("");
+    println("--- Test 3: Opérateur NotEqual (!=) avec valeurs identiques ---");
+    var result3 = test_not_equal_false();
+    println("test_not_equal_false() retourne:");
+    println(result3);
+    println("(attendu: false)");
+    
+    println("");
+    println("--- Test 4: Combinaison NOT et égalité ---");
+    var result4 = test_complex();
+    println("test_complex() retourne:");
+    println(result4);
+    println("(attendu: true)");
+    
+    println("");
+    println("--- Test 5: Tests directs ---");
+    var a = 5 != 3;
+    println("5 != 3 =");
+    println(a);
+    
+    var b = 5 != 5;
+    println("5 != 5 =");
+    println(b);
+    
+    var c = !true;
+    println("!true =");
+    println(c);
+    
+    var d = !false;
+    println("!false =");
+    println(d);
+    
+    var e = !(10 > 5);
+    println("!(10 > 5) =");
+    println(e);
+    
+    println("");
+    println("=== Tous les tests terminés ===");
+}
+

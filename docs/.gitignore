@@ -1,0 +1,11 @@
+generated/*.log
+generated/*.aux
+generated/*.tex
+generated/*.out
+generated/*.toc
+generated/*.fls
+generated/*.fdb_latexmk
+generated/chapter-*.md
+generated/mermaid-images/
+!generated/instant-service-documentation.pdf
+/internals/energy-dashboards-reference.md

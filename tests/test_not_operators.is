@@ -1,0 +1,101 @@
+// Test des nouveaux opérateurs NOT (!) et NotEqual (!=)
+
+function main() : void {
+    println("=== Tests complets des opérateurs ! et != ===");
+    println("");
+    
+    // Test de l'opérateur unaire NOT
+    println("--- Tests de l'opérateur NOT (!) ---");
+    var a = true;
+    var b = !a;  // b devrait être false
+    println("!true =");
+    println(b);
+    
+    var c = !false;  // c devrait être true
+    println("!false =");
+    println(c);
+    
+    var d = !(5 > 3);  // d devrait être false
+    println("!(5 > 3) =");
+    println(d);
+
+    // Test de l'opérateur NotEqual
+    println("");
+    println("--- Tests de l'opérateur NotEqual (!=) ---");
+    var x = 10;
+    var y = 20;
+    var z = 10;
+
+    var test1 = x != y;  // true, car 10 != 20
+    println("10 != 20 =");
+    println(test1);
+    
+    var test2 = x != z;  // false, car 10 == 10
+    println("10 != 10 =");
+    println(test2);
+    
+    var test3 = "hello" != "world";  // true
+    println("hello != world =");
+    println(test3);
+    
+    var test4 = "hello" != "hello";  // false
+    println("hello != hello =");
+    println(test4);
+    
+    var test5 = true != false;  // true
+    println("true != false =");
+    println(test5);
+    
+    var test6 = true != true;  // false
+    println("true != true =");
+    println(test6);
+
+    // Test avec des floats
+    println("");
+    println("--- Tests avec floats ---");
+    var f1 = 3.14;
+    var f2 = 2.71;
+    var test7 = f1 != f2;  // true
+    println("3.14 != 2.71 =");
+    println(test7);
+
+    // Test mixte int/float
+    println("");
+    println("--- Tests mixtes int/float ---");
+    var test8 = 5 != 5.0;  // false
+    println("5 != 5.0 =");
+    println(test8);
+    
+    var test9 = 5 != 5.1;  // true
+    println("5 != 5.1 =");
+    println(test9);
+
+    // Combinaison de NOT et comparaisons
+    println("");
+    println("--- Combinaisons NOT et comparaisons ---");
+    var test12 = !(x == z);  // false, car x == z est true
+    println("!(10 == 10) =");
+    println(test12);
+    
+    var test13 = !(x != z);  // true, car x != z est false
+    println("!(10 != 10) =");
+    println(test13);
+
+    // Utilisation dans des conditions if
+    println("");
+    println("--- Tests avec conditions if ---");
+    if (x != y) {
+        println("OK: x est different de y");
+    }
+
+    if (!false) {
+        println("OK: !false fonctionne correctement");
+    }
+
+    if (!(x == y)) {
+        println("OK: !(x == y) fonctionne correctement");
+    }
+    
+    println("");
+    println("=== Tous les tests termines ===");
+}

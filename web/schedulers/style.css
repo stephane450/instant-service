@@ -1,0 +1,1106 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Styles pour les icônes SVG */
+.icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin-right: 6px;
+    display: inline-block;
+}
+
+.icon-inline {
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    margin-right: 8px;
+    display: inline-block;
+}
+
+button .icon {
+    filter: brightness(0) invert(1);
+}
+
+button:hover .icon {
+    filter: brightness(0) invert(1);
+}
+
+h1 .icon-inline {
+    filter: hue-rotate(230deg) saturate(1.5);
+}
+
+h3 .icon-inline {
+    filter: hue-rotate(230deg) saturate(1.2);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: #34495e;
+    min-height: 100vh;
+    padding: 20px;
+    padding-top: 70px;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+header {
+    background: white;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 20px;
+}
+
+h1 {
+    color: #333;
+    font-size: 28px;
+    flex: 1;
+}
+
+.scheduler-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+}
+
+.scheduler-selector label {
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.scheduler-selector select {
+    padding: 8px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 200px;
+    cursor: pointer;
+    background: white;
+}
+
+.scheduler-selector select:focus {
+    outline: none;
+    border-color: var(--brand-primary, #667eea);
+}
+
+.current-state {
+    font-size: 18px;
+    color: #666;
+}
+
+.state-value {
+    font-weight: bold;
+    color: var(--brand-primary, #667eea);
+    font-size: 24px;
+    margin-left: 10px;
+}
+
+.toolbar {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-start;
+}
+
+.toolbar {
+    flex-wrap: wrap;
+}
+
+.toolbar .btn {
+    flex: 0 0 auto;
+    min-width: 150px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: var(--brand-primary, #667eea);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--brand-primary-dark, #5568d3);
+}
+
+.btn-secondary {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #38a169;
+}
+
+.btn-success {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #38a169;
+}
+
+.btn-danger {
+    background: #f56565;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #e53e3e;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 20px;
+}
+
+.schedule-view {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.schedule-view h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Tabs styling for schedule view */
+.tabs .btn {
+    padding: 6px 10px;
+    font-size: 0.9em;
+}
+.active-tab {
+    background: var(--brand-primary, #667eea) !important;
+    color: white !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 0 2px var(--brand-primary-dark, #5568d3);
+}
+
+/* Style when a tab exists but has no special intervals configured */
+.disabled-tab {
+    opacity: 0.6;
+    pointer-events: auto; /* still clickable to allow creating intervals */
+}
+
+.bacnet-schedule {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background: white;
+    color: #333;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.bacnet-schedule summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.bacnet-schedule p {
+    margin: 10px 0;
+}
+
+.bacnet-active {
+    display: inline-block;
+    margin-inline-start: 10px;
+    color: #23375a;
+    background: #e7eefb;
+    border-radius: 6px;
+    padding: 3px 8px;
+}
+
+.bacnet-schedule dl {
+    display: grid;
+    grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+    row-gap: 1px;
+    background: #e2e8f0;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bacnet-schedule dt,
+.bacnet-schedule dd {
+    background: white;
+    padding: 7px 10px;
+    margin: 0;
+}
+
+.bacnet-schedule dt {
+    font-weight: 600;
+    text-transform: capitalize;
+    align-content: center;
+}
+
+.bacnet-schedule dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.bacnet-schedule .bacnet-empty {
+    color: #475569;
+}
+
+.bacnet-transition {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    background: #edf2f7;
+    color: #1f2937;
+    border-radius: 5px;
+    padding: 4px 8px;
+    overflow-wrap: anywhere;
+}
+
+.bacnet-transition time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.schedule-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(7, 1fr);
+    gap: 1px;
+    background: #e2e8f0;
+    border: 1px solid #e2e8f0;
+}
+
+.schedule-grid.hidden {
+    display: none;
+}
+
+.schedule-header {
+    background: var(--brand-primary, #667eea);
+    color: white;
+    padding: 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.schedule-hour {
+    background: #f7fafc;
+    padding: 10px;
+    text-align: right;
+    font-size: 12px;
+    color: #718096;
+    font-weight: 600;
+}
+
+.schedule-cell {
+    background: white;
+    padding: 5px;
+    min-height: 40px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    user-select: none;
+}
+
+.schedule-cell.grid-selecting {
+    outline: 3px dashed var(--brand-primary, #667eea);
+    outline-offset: -3px;
+    z-index: 2;
+}
+
+.schedule-cell:hover {
+    background: #f7fafc;
+}
+
+.schedule-cell.active {
+    color: white;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    text-align: center;
+}
+
+.schedule-cell.multiple-intervals {
+    padding: 0 !important;
+}
+
+.schedule-cell .sub-interval {
+    cursor: help;
+    width: 100%;
+}
+
+/* Heure incomplète : l'intervalle ne couvre pas toute l'heure affichée (minutes non alignées) */
+.schedule-cell.partial-hour::after,
+.sub-interval.partial-hour::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.4) 0,
+        rgba(255, 255, 255, 0.4) 4px,
+        transparent 4px,
+        transparent 9px
+    );
+    pointer-events: none;
+}
+
+.sub-interval.partial-hour {
+    position: relative;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.states-config,
+.add-interval,
+.intervals-list {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.intervals-scope {
+    font-size: 0.75em;
+    font-weight: 400;
+    color: #718096;
+}
+
+.states-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.state-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #f7fafc;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.state-item.selected {
+    border-color: var(--brand-primary, #667eea);
+    background: #edf0fd;
+}
+
+.paint-hint {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 10px;
+}
+}
+
+.state-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #e2e8f0;
+}
+
+.state-color-swatch {
+    display: inline-block;
+    cursor: default;
+    flex-shrink: 0;
+}
+
+.state-value {
+    font-weight: 700;
+    color: #4a5568;
+    min-width: 30px;
+}
+
+.state-name {
+    flex: 1;
+    min-width: 0;
+    color: #2d3748;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.state-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.state-default-badge {
+    font-size: 0.75em;
+    font-weight: 600;
+    color: #fff;
+    background-color: #2b6cb0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.state-delete {
+    background: transparent;
+    border: none;
+    color: #f56565;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.state-delete:hover {
+    background: #fed7d7;
+}
+
+.state-set-default {
+    background: transparent;
+    border: none;
+    color: #cbd5e0;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.state-set-default:not(:disabled):hover {
+    background: #ebf4ff;
+    color: #2b6cb0;
+}
+
+.state-set-default:disabled {
+    color: #ecc94b;
+    cursor: default;
+}
+
+.state-rename {
+    background: transparent;
+    border: none;
+    color: #cbd5e0;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.state-rename:hover {
+    background: #ebf4ff;
+    color: #2b6cb0;
+}
+
+.state-name-input {
+    width: 100%;
+    font: inherit;
+    font-weight: 600;
+    color: #2d3748;
+    border: 1px solid #2b6cb0;
+    border-radius: 3px;
+    padding: 1px 4px;
+    box-sizing: border-box;
+}
+
+.add-state-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.add-state-form .add-state-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+}
+
+.add-state-form .add-state-row.first-row {
+    /* Name | Value */
+    justify-content: flex-start;
+}
+
+.add-state-form .state-name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.add-state-form .state-value-input {
+    width: 90px;
+    padding: 8px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.add-state-form .add-state-row.second-row {
+    /* Color | Default | (button to the right) */
+    align-items: center;
+}
+
+.add-state-form .state-color-input {
+    width: 40px;
+    height: 36px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Style spécifique pour la checkbox "Par défaut" dans le formulaire d'ajout d'état */
+.add-state-form .state-default-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #4a5568;
+    margin-left: 8px;
+    margin-top: 0;
+    flex: 0 0 auto;
+}
+
+.add-state-form .state-default-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.add-state-form input[type="number"],
+.add-state-form input[type="text"] {
+    padding: 8px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 13px;
+    min-width: 0; /* allow shrinking to keep label inside container */
+}
+
+.add-state-form input[type="text"] {
+    /* keep default styling for other uses */
+}
+
+.add-state-form input[type="color"] {
+    width: 40px;
+    height: 36px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-icon {
+    background: #48bb78;
+    color: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.btn-icon:hover {
+    background: #38a169;
+}
+
+/* Push add button to the far right of the form line */
+.add-state-form .btn-icon {
+    margin-left: auto;
+}
+
+.add-state-form .second-row .btn-icon {
+    margin-left: auto;
+}
+
+h3 {
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 18px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #4a5568;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-group select,
+.form-group input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.form-group input[type="number"] {
+    width: 60px;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.form-row span {
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.form-group select:focus,
+.form-group input:focus {
+    outline: none;
+    border-color: var(--brand-primary, #667eea);
+}
+
+.date-range {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.date-range label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.date-range input[type="checkbox"] {
+    margin-right: 8px;
+    width: auto;
+    cursor: pointer;
+}
+
+.date-fields {
+    margin-top: 10px;
+    padding: 15px;
+    background: #f7fafc;
+    border-radius: 6px;
+}
+
+.date-fields .form-group {
+    margin-bottom: 10px;
+}
+
+.date-fields .form-group:last-child {
+    margin-bottom: 0;
+}
+
+.date-fields input[type="date"] {
+    width: 100%;
+}
+
+.interval-dates {
+    display: block;
+    font-size: 0.8em;
+    color: #718096;
+    margin-top: 4px;
+}
+
+.intervals-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.interval-item {
+    padding: 12px;
+    background: #f7fafc;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.interval-info {
+    flex: 1;
+}
+
+.interval-day {
+    font-weight: 600;
+    color: var(--brand-primary, #667eea);
+    display: block;
+}
+
+.interval-time {
+    color: #718096;
+    display: block;
+    margin-top: 4px;
+}
+
+.interval-state {
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+.interval-delete {
+    background: #f56565;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.interval-delete:hover {
+    background: #e53e3e;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 800px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 20px;
+}
+
+.close:hover {
+    color: #000;
+}
+
+#jsonEditor {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    margin: 20px 0;
+    resize: vertical;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 6px;
+    background: #48bb78;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    display: none;
+    animation: slideIn 0.3s ease;
+}
+
+.notification.error {
+    background: #f56565;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Configuration des exceptions horaires */
+.schedule-exceptions {
+    margin-top: 20px;
+    padding: 22px;
+    border-radius: 10px;
+    background: white;
+    color: #233448;
+}
+.schedule-exceptions[hidden], .schedule-exceptions [hidden],
+.exceptions-dialog [hidden] { display: none; }
+.schedule-exceptions .exceptions-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0;
+    margin: 0 0 14px;
+    box-shadow: none;
+}
+.exceptions-heading h2, .exceptions-dialog h2 { font-size: 1.3rem; }
+.exceptions-heading p { margin-top: 6px; color: #485e72; }
+.exceptions-list, .exception-timeline { list-style: none; }
+.exceptions-list { display: grid; gap: 8px; }
+.exceptions-list > li, .exception-rule {
+    padding: 12px 16px;
+    border: 1px solid #cbd6e1;
+    border-radius: 7px;
+    background: #f7f9fc;
+}
+.exception-summary, .exceptions-actions, .exception-timeline, .exception-timeline li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+.exception-summary { justify-content: space-between; }
+.exception-priority { color: #254a76; font-weight: 600; }
+.exception-timeline { margin-top: 8px; }
+.exception-timeline li { padding-right: 12px; }
+.exception-timeline time { font-variant-numeric: tabular-nums; color: #485e72; }
+.exceptions-dialog {
+    width: min(680px, calc(100vw - 32px));
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    border: 0;
+    border-radius: 12px;
+    padding: 22px;
+    color: #233448;
+    box-shadow: 0 12px 45px #18283a60;
+}
+.exceptions-dialog::backdrop { background: #1d2b3ad0; }
+.exceptions-dialog form, .exception-fields, .exception-transition-list {
+    display: grid;
+    gap: 12px;
+}
+.exception-fields:empty, .exceptions-dialog [role="alert"]:empty { display: none; }
+.exceptions-dialog [role="alert"] { color: #9c2926; }
+.exception-rule legend { padding: 0 5px; font-weight: 600; }
+.exception-grid, .exception-transition {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    align-items: end;
+    margin-bottom: 10px;
+}
+.exception-rule label { display: grid; gap: 4px; font-size: .88rem; }
+.exception-rule select, .exception-rule input {
+    width: 100%;
+    min-width: 0;
+    padding: 7px;
+    color: inherit;
+    border: 1px solid #aebdcd;
+    border-radius: 5px;
+    background: white;
+}
+.exceptions-dialog footer { justify-content: flex-end; }
+.exceptions-dialog button:disabled { opacity: .6; cursor: wait; }
+
+/* Transferts et diagnostic des plannings BACnet */
+.bacnet-exception-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 10px;
+}
+.schedule-divergence {
+    color: #a42a21;
+    font-weight: 700;
+}
+.exception-calendar {
+    margin-bottom: 12px;
+}
+.exception-calendar p, #exceptionsEffectivePeriod {
+    margin-block: 6px 12px;
+    color: #485e72;
+}
+
+
+/* Sélection d'un planning et accès direct aux divergences. */
+.scheduler-directory-actions, .scheduler-directory-heading, .scheduler-directory-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.scheduler-directory-actions { min-width: 0; }
+#openSchedulerDirectory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    min-width: 0;
+    max-width: min(440px, 75vw);
+    padding: 5px 12px;
+    text-align: left;
+    color: #233448;
+    background: #f7f9fc;
+    border: 1px solid #aebdcd;
+}
+#openSchedulerDirectory:hover { background: #eaf0f9; }
+#openSchedulerDirectory:focus-visible { outline: 2px solid #426194; outline-offset: 2px; }
+.scheduler-directory-caption { font-size: .73rem; font-weight: 500; color: #485e72; }
+#schedulerDirectoryCurrent { grid-column: 1; }
+.scheduler-directory-chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+#schedulerDirectoryCurrent { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#openSchedulerMismatches.has-mismatches { background-color: #9c2926; color: white; }
+.scheduler-directory {
+    width: min(680px, calc(100vw - 32px));
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    border: 0;
+    border-radius: 12px;
+    padding: 20px;
+    color: #233448;
+    box-shadow: 0 12px 45px #18283a60;
+}
+.scheduler-directory::backdrop { background: #1d2b3ad0; }
+.scheduler-directory-heading { justify-content: space-between; }
+.scheduler-directory-heading h2 { font-size: 1.25rem; }
+.scheduler-directory-filters .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+.scheduler-directory-search { display: grid; gap: 4px; margin-block: 12px; }
+.scheduler-directory-search input {
+    padding: 9px 10px;
+    min-width: 0;
+    border: 1px solid #aebdcd;
+    border-radius: 6px;
+    font: inherit;
+}
+.scheduler-directory-viewport {
+    height: min(480px, 52dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-top: 12px;
+}
+.scheduler-directory-list { position: relative; list-style: none; }
+.scheduler-directory-list > li { position: absolute; inset-inline: 0; height: 48px; }
+.scheduler-directory-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    padding: 8px 10px;
+    text-align: left;
+    font: inherit;
+    color: #233448;
+    background: #f7f9fc;
+    border: 1px solid #d5dee9;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.scheduler-directory-item > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scheduler-directory-item:hover { background: #eaf0f9; }
+.scheduler-directory-item[aria-current="true"] { border-color: #426194; background: #eaf0f9; }
+.scheduler-directory-status {
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: #eaf0f9;
+    color: #38547a;
+    font-size: .82rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.scheduler-directory-status.is-divergent { background: #ffebe8; color: #881f1c; }
+.scheduler-directory [hidden] { display: none; }
+#schedulerDirectoryEmpty { margin-top: 12px; }

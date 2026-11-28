@@ -1,0 +1,29 @@
+template AlarmDemoPump {
+    attribute published pressure: float = 4;
+    attribute published temperature: float = 45;
+    attribute published vibration: float = 2;
+    attribute published running: bool = true;
+    attribute published connected: bool = true;
+    attribute published attribute1: Inverseur = new Inverseur {
+        INVA1017_10601: new IoBool {
+            data: true
+        }
+    };
+    function test() : void {
+        connected = false;
+    }
+    function method1(e: int) : void {
+        connected = true;
+    }
+    function method2() : void {
+        running = true;
+    }
+    alarm low_pressure(label: "Pression basse", severity: "high", priority: 30) when pressure < 2;
+    alarm high_pressure(label: "Pression haute", severity: "critical", priority: 50) when pressure > 8;
+    alarm temperature_warning(label: "Temperature elevee", severity: "medium", priority: 20) when temperature > 70;
+    alarm overheating(label: "Surchauffe", severity: "critical", priority: 60) when temperature > 90;
+    alarm vibration_warning(label: "Vibrations elevees", severity: "medium", priority: 15) when vibration > 5;
+    alarm stopped(label: "Pompe arretee", severity: "low", priority: 5) when !running;
+    alarm offline(label: "Pompe hors ligne", severity: "high", priority: 40) when !connected;
+    alarm pressure_above_200(label: "Pression supérieure à 200") when pressure > 200;
+}

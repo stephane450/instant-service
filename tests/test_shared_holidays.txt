@@ -1,0 +1,234 @@
+// Test du partage de Holidays entre plusieurs StateScheduler instances
+
+// ========================================
+// Section globale avec Holidays et StateSchedulers
+// ========================================
+
+global holiday_system {
+    // Instance Holidays partagee
+    frenchHolidays: Holidays;
+    
+    // Instance temporaire pour les tests
+    tempHolidays: Holidays;
+    
+    // Plusieurs schedulers qui vont partager les memes holidays
+    heatingScheduler: StateScheduler;
+    lightingScheduler: StateScheduler;
+    climatisationScheduler: StateScheduler;
+}
+
+// ========================================
+// Fonctions de test
+// ========================================
+
+function test_holidays_creation(): int {
+    println("\n=== Test 1: Creation de Holidays ===");
+    
+    // Ajouter des jours feries francais
+    frenchHolidays.add_date("2025-01-01");  // Nouvel An
+    frenchHolidays.add_date("2025-04-21");  // Lundi de Paques
+    frenchHolidays.add_date("2025-05-01");  // Fete du travail
+    frenchHolidays.add_date("2025-05-08");  // 8 mai
+    frenchHolidays.add_date("2025-05-29");  // Ascension
+    frenchHolidays.add_date("2025-06-09");  // Lundi de Pentecote
+    frenchHolidays.add_date("2025-07-14");  // Fete nationale
+    frenchHolidays.add_date("2025-08-15");  // Assomption
+    frenchHolidays.add_date("2025-11-01");  // Toussaint
+    frenchHolidays.add_date("2025-11-11");  // Armistice
+    frenchHolidays.add_date("2025-12-25");  // Noel
+    
+    println("Nombre de jours feries: " + str(frenchHolidays.len()));
+    
+    if (frenchHolidays.len() == 11) {
+        println("[OK] Creation de holidays OK");
+        return 1;
+    }
+    return 0;
+}
+
+function test_holidays_contains(): int {
+    println("\n=== Test 2: Verification de contains ===");
+    
+    var result = 1;
+    
+    if (frenchHolidays.contains("2025-12-25")) {
+        println("[OK] Noel detecte");
+    } else {
+        println("[ERREUR] Noel non detecte");
+        result = 0;
+    }
+    
+    if (frenchHolidays.contains("2025-07-14")) {
+        println("[OK] 14 juillet detecte");
+    } else {
+        println("[ERREUR] 14 juillet non detecte");
+        result = 0;
+    }
+    
+    var contains_june_15 = frenchHolidays.contains("2025-06-15");
+    if (contains_june_15 == false) {
+        println("[OK] 15 juin non ferie (correct)");
+    } else {
+        println("[ERREUR] 15 juin detecte comme ferie");
+        result = 0;
+    }
+    
+    return result;
+}
+
+function test_holidays_sharing(): int {
+    println("\n=== Test 3: Partage des Holidays entre schedulers ===");
+    
+    // Affecter les memes holidays a plusieurs schedulers
+    heatingScheduler.set_holidays(frenchHolidays);
+    lightingScheduler.set_holidays(frenchHolidays);
+    climatisationScheduler.set_holidays(frenchHolidays);
+    
+    println("[OK] Holidays affectes a 3 schedulers");
+    
+    return 1;
+}
+
+function test_holidays_modification(): int {
+    println("\n=== Test 4: Modification des holidays partages ===");
+    
+    println("Avant ajout: " + str(frenchHolidays.len()) + " jours");
+    
+    // Ajouter un nouveau jour ferie
+    frenchHolidays.add_date("2025-12-26");  // Lendemain de Noel
+    
+    println("Apres ajout: " + str(frenchHolidays.len()) + " jours");
+    
+    // Verifier que le changement est effectif
+    if (frenchHolidays.len() == 12) {
+        if (frenchHolidays.contains("2025-12-26")) {
+            println("[OK] La modification est visible");
+            return 1;
+        }
+    }
+    
+    println("[ERREUR] Echec de la modification");
+    return 0;
+}
+
+function test_holidays_json(): int {
+    println("\n=== Test 5: Export JSON ===");
+    
+    var json = frenchHolidays.to_json();
+    println("JSON des holidays:");
+    println(json);
+    
+    if (json == "") {
+        return 0;
+    }
+    println("[OK] Export JSON OK");
+    return 1;
+}
+
+function test_holidays_remove(): int {
+    println("\n=== Test 6: Suppression d'un jour ferie ===");
+    
+    println("Avant suppression: " + str(frenchHolidays.len()) + " jours");
+    
+    // Supprimer le 26 decembre ajoute au test precedent
+    frenchHolidays.remove_date("2025-12-26");
+    
+    println("Apres suppression: " + str(frenchHolidays.len()) + " jours");
+    
+    if (frenchHolidays.len() == 11 && ((frenchHolidays.contains("2025-12-26")) == false)) {
+        println("[OK] Suppression OK");
+        return 1;
+    }
+    return 0;
+}
+
+function test_holidays_clear(): int {
+    println("\n=== Test 7: Clear d'une instance Holidays separee ===");
+    
+    // Utiliser l'instance globale tempHolidays
+    tempHolidays.add_date("2025-01-01");
+    tempHolidays.add_date("2025-12-25");
+    
+    println("Avant clear: " + str(tempHolidays.len()) + " jours");
+    println("Is empty: " + str(tempHolidays.is_empty()));
+    
+    tempHolidays.clear();
+    
+    println("Apres clear: " + str(tempHolidays.len()) + " jours");
+    println("Is empty: " + str(tempHolidays.is_empty()));
+    
+    if (tempHolidays.len() == 0 && tempHolidays.is_empty()) {
+        println("[OK] Clear OK");
+        return 1;
+    }
+    return 0;
+}
+
+function test_scheduler_with_holidays(): int {
+    println("\n=== Test 8: Utilisation complete avec scheduler ===");
+    
+    // Configurer le heating scheduler avec des intervalles
+    heatingScheduler.clear();
+    heatingScheduler.add_state(0, "off", "#000000");
+    heatingScheduler.add_state(1, "eco", "#0000FF");
+    heatingScheduler.add_state(2, "confort", "#FF0000");
+    
+    // Ajouter des intervalles pour les jours de semaine
+    var day = 0;
+    while (day < 5) {
+        heatingScheduler.add_interval(day, 6, 0, 8, 0, 2);   // Confort matin
+        heatingScheduler.add_interval(day, 8, 0, 17, 0, 1);  // Eco journee
+        heatingScheduler.add_interval(day, 17, 0, 22, 0, 2); // Confort soir
+        day = day + 1;
+    }
+    
+    println("Intervalles configures: " + str(heatingScheduler.len()));
+    println("Etats definis: " + str(heatingScheduler.states_count()));
+    
+    if (heatingScheduler.len() > 0 && heatingScheduler.states_count() == 3) {
+        println("[OK] Scheduler configure avec holidays OK");
+        return 1;
+    }
+    return 0;
+}
+
+// ========================================
+// Section principale d'execution
+// ========================================
+
+function main() {
+    println("================================================");
+    println("  Test de Partage de Holidays entre Schedulers");
+    println("================================================");
+    
+    var total = 0;
+    var passed = 0;
+    
+    total = total + 1;
+    passed = passed + test_holidays_creation();
+    
+    total = total + 1;
+    passed = passed + test_holidays_contains();
+    
+    total = total + 1;
+    passed = passed + test_holidays_sharing();
+    
+    total = total + 1;
+    passed = passed + test_holidays_modification();
+    
+    total = total + 1;
+    passed = passed + test_holidays_json();
+    
+    total = total + 1;
+    passed = passed + test_holidays_remove();
+    
+    total = total + 1;
+    passed = passed + test_holidays_clear();
+    
+    total = total + 1;
+    passed = passed + test_scheduler_with_holidays();
+    
+    println("\n================================================");
+    println("  Resultat: " + str(passed) + "/" + str(total) + " tests reussis");
+    println("================================================");
+}

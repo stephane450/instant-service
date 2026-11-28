@@ -1,0 +1,104 @@
+{
+  "connections": [
+    {
+      "id": "test",
+      "name": "Automate",
+      "protocol": "modbus_tcp",
+      "enabled": true,
+      "config": {}
+    },
+    {
+      "id": "ua",
+      "name": "OPC UA",
+      "protocol": "opcua",
+      "enabled": false,
+      "config": {}
+    },
+    {
+      "id": "plc-a",
+      "name": "Automate A",
+      "protocol": "modbus_tcp",
+      "enabled": false,
+      "config": {}
+    }
+  ],
+  "snapshot": {
+    "global_instances": [
+      {
+        "name": "system.communications",
+        "template": "SystemCommunications"
+      }
+    ]
+  },
+  "metadata": {
+    "builtins": [],
+    "templates": [
+      {
+        "name": "Communication",
+        "is_builtin": true,
+        "fields": [
+          {
+            "name": "connection_id",
+            "field_type": "string"
+          },
+          {
+            "name": "name",
+            "field_type": "string"
+          },
+          {
+            "name": "protocol",
+            "field_type": "string"
+          },
+          {
+            "name": "enabled",
+            "field_type": "bool"
+          },
+          {
+            "name": "state",
+            "field_type": "string"
+          },
+          {
+            "name": "errors",
+            "field_type": "string"
+          },
+          {
+            "name": "diagnostic_code",
+            "field_type": "string"
+          },
+          {
+            "name": "last_success",
+            "field_type": "string"
+          },
+          {
+            "name": "point_count",
+            "field_type": "int"
+          },
+          {
+            "name": "error_count",
+            "field_type": "int"
+          }
+        ],
+        "methods": []
+      },
+      {
+        "name": "SystemCommunications",
+        "is_builtin": true,
+        "fields": [
+          {
+            "name": "_connection_706c632d61",
+            "field_type": "Communication"
+          },
+          {
+            "name": "test",
+            "field_type": "Communication"
+          },
+          {
+            "name": "ua",
+            "field_type": "Communication"
+          }
+        ],
+        "methods": []
+      }
+    ]
+  }
+}

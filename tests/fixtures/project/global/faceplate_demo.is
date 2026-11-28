@@ -1,0 +1,7 @@
+global faceplate_demo {
+    pump: FaceplatePump {
+        running: true
+    };
+    pump2: FaceplatePump {
+    };
+}

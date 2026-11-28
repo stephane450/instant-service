@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Créer ou modifier un usage</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#créer-ou-modifier-un-usage"
+id="toc-créer-ou-modifier-un-usage">Créer ou modifier un usage</a>
+<ul>
+<li><a href="#renseigner-les-champs"
+id="toc-renseigner-les-champs">Renseigner les champs</a></li>
+<li><a href="#enregistrer-ou-annuler"
+id="toc-enregistrer-ou-annuler">Enregistrer ou annuler</a></li>
+<li><a href="#si-lenregistrement-échoue"
+id="toc-si-lenregistrement-échoue">Si l’enregistrement échoue</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="créer-ou-modifier-un-usage">Créer ou modifier un usage</h1>
+<p>Un usage décrit à quoi sert une consommation : Chauffage, Éclairage,
+Eau… Un même compteur peut avoir plusieurs usages.</p>
+<h2 id="renseigner-les-champs">Renseigner les champs</h2>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Que choisir ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nom</td>
+<td>Un libellé clair, par exemple « Éclairage ».</td>
+</tr>
+<tr>
+<td>Couleur</td>
+<td>La couleur qui permettra de reconnaître cet usage dans les
+vues.</td>
+</tr>
+</tbody>
+</table>
+<p>Exemple : créer « Chauffage » avec une couleur orange, puis affecter
+cet usage aux compteurs concernés dans leur dialogue de
+configuration.</p>
+<h2 id="enregistrer-ou-annuler">Enregistrer ou annuler</h2>
+<p><strong>Enregistrer</strong> conserve le nom et la couleur.
+<strong>Annuler</strong> abandonne les changements. En modification,
+renommer l’usage ne demande pas de le réaffecter aux compteurs.</p>
+<p>Créer un usage n’ajoute aucun compteur et ne mesure aucune
+consommation à lui seul. Les usages multiples sont des étiquettes : ils
+ne partagent pas automatiquement la consommation d’un compteur en
+plusieurs parts.</p>
+<h2 id="si-lenregistrement-échoue">Si l’enregistrement échoue</h2>
+<p>Vérifier que le nom est renseigné. Si la liste a changé pendant la
+saisie, la recharger avant de reprendre la modification.</p>
+</body>
+</html>

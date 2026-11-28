@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Consommations par usage</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer--consommations-par-usage-"
+id="toc-configurer--consommations-par-usage-">Configurer « Consommations
+par usage »</a>
+<ul>
+<li><a href="#renseigner-les-réglages"
+id="toc-renseigner-les-réglages">Renseigner les réglages</a></li>
+<li><a href="#définir-un-périmètre-compatible"
+id="toc-définir-un-périmètre-compatible">Définir un périmètre
+compatible</a></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a>
+<ul>
+<li><a href="#lire-les-regroupements"
+id="toc-lire-les-regroupements">Lire les regroupements</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer--consommations-par-usage-">Configurer « Consommations
+par usage »</h1>
+<p>Ce widget présente les consommations dans une arborescence d’usages
+et de localisations. Il utilise des compteurs, pas des KPI.</p>
+<h2 id="renseigner-les-réglages">Renseigner les réglages</h2>
+<p>Saisir un <strong>nom</strong> explicite et choisir les
+<strong>décimales</strong>, entre 0 et 4. Conserver les filtres hérités
+uniquement s’ils respectent les contraintes ci-dessous ; sinon choisir
+des réglages locaux adaptés.</p>
+<h2 id="définir-un-périmètre-compatible">Définir un périmètre
+compatible</h2>
+<ul>
+<li>Choisir au maximum <strong>une localisation</strong>.</li>
+<li>Choisir au maximum <strong>un usage</strong>.</li>
+<li>Inclure les <strong>descendants</strong>.</li>
+<li>Ne pas sélectionner explicitement de compteurs.</li>
+<li>Choisir <strong>aucune comparaison</strong>.</li>
+</ul>
+<p>Exemple : suivre les usages électriques d’un bâtiment, avec ses
+descendants. Les usages multiples d’un compteur sont des étiquettes :
+ils ne constituent pas une ventilation automatique de sa
+consommation.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<h3 id="lire-les-regroupements">Lire les regroupements</h3>
+<p>Chaque nœud décrit un périmètre de consommation. Les niveaux parents
+et enfants servent à expliquer la répartition : ne pas additionner un
+total et les éléments qui le composent comme s’ils étaient indépendants.
+Par exemple, un total de 100 kWh comprenant 40 kWh de chauffage ne
+devient pas 140 kWh.</p>
+<p>Le filtre d’usage choisit les compteurs du périmètre ; ce n’est pas
+une fonction de moyenne ni une répartition égale entre les étiquettes
+d’un compteur. Vérifier les unités, les branches et les avertissements
+avant d’interpréter un total.</p>
+<p>Cliquer sur <strong>Aperçu</strong>. Si le widget refuse les filtres,
+vérifier d’abord les sélections multiples, la sélection de compteurs et
+la comparaison héritée. Corriger les réglages locaux avant de
+recommencer.</p>
+<p><strong>Appliquer</strong> ajoute ou modifie le widget dans le
+dashboard en cours. <strong>Enregistrer</strong> le dashboard conserve
+le changement. <strong>Annuler</strong> abandonne les changements du
+dialogue.</p>
+</body>
+</html>

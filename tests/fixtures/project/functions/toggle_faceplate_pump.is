@@ -1,0 +1,4 @@
+function toggle_faceplate_pump() : void {
+    faceplate_demo.pump.running = !faceplate_demo.pump.running;
+    faceplate_demo.pump.motor.speed = faceplate_demo.pump.motor.speed + 25;
+}

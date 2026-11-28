@@ -1,0 +1,366 @@
+.pin-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  margin-left: 8px;
+  cursor: pointer;
+  vertical-align: middle;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.pin-btn:hover {
+  background: #23272f;
+}
+.context-panel.collapsed {
+  width: 24px !important;
+  min-width: 0 !important;
+  max-width: 24px !important;
+  overflow: hidden;
+}
+.context-panel.collapsed .context-tree {
+  display: none;
+}
+.output-panel.collapsed {
+  max-height: 28px !important;
+  min-height: 0 !important;
+  height: 28px !important;
+  overflow: hidden;
+}
+.output-panel.collapsed #output {
+  display: none;
+}
+.menu-arrow {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.menu-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+/* Menus déroulants barre d'outils */
+.menu-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 24px;
+}
+.menu {
+  position: relative;
+  display: inline-block;
+}
+.menu-btn {
+  background: #23272f;
+  color: #e0e0e0;
+  border: none;
+  font-size: 0.97rem;
+  padding: 3px 16px;
+  border-radius: 5px 5px 0 0;
+  cursor: pointer;
+  height: 28px;
+  min-width: 80px;
+  transition: background 0.2s;
+}
+.menu-btn:hover, .menu:focus-within .menu-btn {
+  background: #181c24;
+}
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 100%;
+  background: #23272f;
+  min-width: 140px;
+  box-shadow: 0 2px 8px #000a;
+  border-radius: 0 0 6px 6px;
+  z-index: 100;
+  flex-direction: column;
+  padding: 4px 0;
+}
+.menu:focus-within .menu-dropdown,
+.menu:hover .menu-dropdown {
+  display: flex;
+}
+.menu-item {
+  background: none;
+  color: #e0e0e0;
+  border: none;
+  text-align: left;
+  padding: 6px 18px 6px 18px;
+  font-size: 0.97rem;
+  cursor: pointer;
+  width: 100%;
+  border-radius: 0;
+  transition: background 0.2s;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.menu-item:hover {
+  background: #181c24;
+  color: #fff;
+}
+.menu-dropdown label.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  cursor: pointer;
+}
+.menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+/* Zone d'arborescence contexte */
+.context-panel {
+  width: 260px;
+  min-width: 180px;
+  max-width: 340px;
+  background: #34495e;
+  color: #e0e0e0;
+  border-right: 2px solid #2c3e50;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+}
+.context-panel .panel-header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 6px 12px;
+  border-bottom: 1px solid #1a252f;
+  font-size: 0.98rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.context-tree {
+  flex: 1 1 auto;
+  padding: 12px;
+  font-size: 13px;
+  font-family: 'Fira Mono', 'Consolas', monospace;
+  color: #e0e0e0;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.context-tree strong {
+  color: #3498db;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(52, 152, 219, 0.3);
+}
+/* Thème sombre et layout vertical moderne pour l'éditeur Instant Service */
+/* DÉSACTIVÉ - Conflit avec la nouvelle topbar unifiée
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #181c24;
+  color: #e0e0e0;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 10;
+  background: #23272f;
+  color: #fff;
+  border-radius: 0;
+  box-shadow: 0 2px 8px #000a;
+  margin: 0;
+  padding: 0 16px;
+  min-height: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+.header-actions {
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.editor-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100vw;
+  margin-top: 38px;
+  min-height: 0;
+  height: 100%;
+}
+*/
+.editor-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #34495e;
+  border-radius: 0;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+}
+.panel-header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 4px 10px;
+  border-bottom: 1px solid #1a252f;
+  font-size: 0.98rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.panel-header h2 {
+  margin: 0 8px 0 0;
+  font-size: 1em;
+  font-weight: 600;
+  flex: 0 1 auto;
+  text-align: left;
+}
+#editor {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  background: #2c3e50;
+  position: relative;
+}
+.output-panel {
+  background: #34495e;
+  border-radius: 0;
+  margin: 0;
+  border: none;
+  box-shadow: none;
+  width: 100%;
+  min-height: 90px;
+  max-height: 300px;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+#output {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  background: #2c3e50;
+  color: #e0e0e0;
+  font-family: 'Fira Mono', 'Consolas', monospace;
+  font-size: 14px;
+  padding: 12px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+footer {
+  background: #23272f;
+  color: #aaa;
+  text-align: center;
+  padding: 6px 0;
+  border-top: 1px solid #181c24;
+  margin: 0;
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+.btn, .btn-secondary, .btn-info, .btn-primary, .btn-icon {
+  background: #181c24;
+  color: #e0e0e0;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  height: 28px;
+  min-width: 28px;
+}
+.btn:hover, .btn-secondary:hover, .btn-info:hover, .btn-primary:hover, .btn-icon:hover {
+  background: #2d313a;
+  color: #fff;
+}
+.btn-primary {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+}
+.btn-primary:hover {
+  background: #2563eb;
+}
+.btn-info {
+  background: #6366f1;
+  color: #fff;
+  border: none;
+}
+.btn-info:hover {
+  background: #4338ca;
+}
+.btn-secondary {
+  background: #23272f;
+  color: #e0e0e0;
+  border: 1px solid #444;
+}
+.btn-secondary:hover {
+  background: #181c24;
+}
+.btn-icon {
+  background: transparent;
+  color: #aaa;
+  border: none;
+  font-size: 1.1rem;
+  padding: 2px 6px;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #e0e0e0;
+  font-size: 0.95rem;
+}
+input[type="checkbox"] {
+  accent-color: #6366f1;
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 900px) {
+  .editor-container {
+    flex-direction: column;
+  }
+  .output-panel {
+    max-height: 40vh;
+    height: 30vh;
+  }
+}

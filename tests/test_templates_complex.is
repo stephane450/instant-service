@@ -1,0 +1,64 @@
+// Golden test: templates avec attributs list/map, méthodes qui les manipulent
+
+template TodoList {
+    attribute name: string;
+    attribute tasks: list<string>;
+    attribute priorities: map<string, int>;
+
+    function add_task(task: string, priority: int) {
+        add(tasks, task);
+        add(priorities, task, priority);
+    }
+
+    function count_tasks() {
+        return len(tasks);
+    }
+
+    alarm missing_name when len(name) == 0;
+}
+
+template Inventory {
+    attribute items: map<string, int> = {};
+    attribute history: list<string> = [];
+
+    function add_item(item: string, quantity: int) {
+        add(items, item, quantity);
+        add(history, "Added: " + item + " x" + str(quantity));
+    }
+
+    function total_items() {
+        var total = 0;
+        var vals = values(items);
+        foreach (qty in vals) {
+            total = total + qty;
+        }
+        return total;
+    }
+}
+
+function main() {
+    println("\n=== Test Templates Complexes ===");
+
+    var todo = new TodoList {
+        name: "Projet",
+        tasks: ["Tâche 1", "Tâche 2"],
+        priorities: {"Tâche 1": 1, "Tâche 2": 2}
+    };
+
+    println("TodoList: " + todo.name);
+    println("Nombre de tâches: " + str(todo.count_tasks()));
+
+    todo.add_task("Tâche 3", 3);
+    println("Après ajout: " + str(todo.count_tasks()) + " tâches");
+
+    var inv = new Inventory {
+        items: {"Pommes": 10, "Oranges": 5},
+        history: ["Init"]
+    };
+
+    println("\nInventory:");
+    println("Total items: " + str(inv.total_items()));
+
+    inv.add_item("Bananes", 8);
+    println("Après ajout: " + str(inv.total_items()) + " items");
+}

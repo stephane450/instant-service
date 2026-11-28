@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Alertes et notifications</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#alertes-et-notifications-energy"
+id="toc-alertes-et-notifications-energy">alertes et notifications
+Energy</a>
+<ul>
+<li><a href="#choisir-la-surveillance-adaptée"
+id="toc-choisir-la-surveillance-adaptée">Choisir la surveillance
+adaptée</a></li>
+<li><a href="#créer-une-première-alerte"
+id="toc-créer-une-première-alerte">Créer une première alerte</a></li>
+<li><a href="#notifications-dans-lapplication"
+id="toc-notifications-dans-lapplication">Notifications dans
+l'application</a></li>
+<li><a href="#consulter-les-alertes"
+id="toc-consulter-les-alertes">Consulter les alertes</a></li>
+<li><a href="#configurer-une-règle"
+id="toc-configurer-une-règle">Configurer une règle</a>
+<ul>
+<li><a href="#comprendre-les-seuils-et-les-temporisations"
+id="toc-comprendre-les-seuils-et-les-temporisations">Comprendre les
+seuils et les temporisations</a></li>
+<li><a href="#comment-les-valeurs-sont-calculées"
+id="toc-comment-les-valeurs-sont-calculées">Comment les valeurs sont
+calculées</a></li>
+<li><a href="#choisir-la-période-et-lunité"
+id="toc-choisir-la-période-et-lunité">Choisir la période et
+l’unité</a></li>
+<li><a href="#surveiller-une-baisse-dindex"
+id="toc-surveiller-une-baisse-dindex">Surveiller une baisse
+d’index</a></li>
+</ul></li>
+<li><a href="#acquitter-et-comprendre-létat-dune-alerte"
+id="toc-acquitter-et-comprendre-létat-dune-alerte">Acquitter et
+comprendre l’état d’une alerte</a></li>
+<li><a href="#droits-nécessaires" id="toc-droits-nécessaires">Droits
+nécessaires</a></li>
+<li><a href="#données-manquantes-et-interruptions"
+id="toc-données-manquantes-et-interruptions">Données manquantes et
+interruptions</a></li>
+<li><a href="#conserver-lhistorique"
+id="toc-conserver-lhistorique">Conserver l’historique</a></li>
+<li><a href="#diagnostic-et-vérification-dune-règle"
+id="toc-diagnostic-et-vérification-dune-règle">Diagnostic et
+vérification d'une règle</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="alertes-et-notifications-energy">alertes et notifications
+Energy</h1>
+<p>Les alertes permettent de surveiller les consommations et les
+anomalies des compteurs. Leur historique et leur journal restent
+disponibles après un redémarrage.</p>
+<p>Une <strong>règle</strong> décrit une condition à surveiller. Une
+<strong>occurrence</strong> est un épisode déclenché par cette règle.
+Plusieurs dépassements successifs peuvent donc produire plusieurs
+occurrences, chacune avec son acquittement et son journal.</p>
+<h2 id="choisir-la-surveillance-adaptée">Choisir la surveillance
+adaptée</h2>
+<table>
+<thead>
+<tr>
+<th>Je veux détecter…</th>
+<th>Grandeur</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un débit d'eau anormal</td>
+<td>Débit moyen</td>
+<td>Plus de 100 L/h sur les 30 dernières minutes.</td>
+</tr>
+<tr>
+<td>Un écart entre général et sous-comptage</td>
+<td>Débit non comptabilisé</td>
+<td>Plus de 2 kWh/h non expliqués par les enfants directs.</td>
+</tr>
+<tr>
+<td>Une quantité excessive</td>
+<td>Consommation</td>
+<td>Plus de 10 L depuis minuit.</td>
+</tr>
+<tr>
+<td>Une activité insuffisante en fin de journée</td>
+<td>Consommation, minimum journalier</td>
+<td>Moins de 10 L, contrôle à partir de 18 h.</td>
+</tr>
+<tr>
+<td>Une remise à zéro ou un index suspect</td>
+<td>Baisse d'index</td>
+<td>Toute baisse, ou seulement une baisse supérieure à une
+tolérance.</td>
+</tr>
+</tbody>
+</table>
+<p>Les règles nécessitent un compteur mesuré, cumulatif ou de puissance.
+Le mode estimé n'est pas pris en charge. Pour préparer les sources,
+consultez le <a href="ENERGY_METERS.md">guide des compteurs, usages et
+localisations</a>.</p>
+<h2 id="créer-une-première-alerte">Créer une première alerte</h2>
+<p>Exemple : surveiller un compteur d'eau en litres et signaler un débit
+moyen supérieur à 100 L/h sur 30 minutes, pendant au moins 5
+minutes.</p>
+<ol type="1">
+<li>Ouvrez le compteur dans <strong>Compteurs</strong>, puis sa section
+<strong>Règles d'alerte</strong>.</li>
+<li>Ajoutez une règle nommée <strong>Débit d'eau élevé</strong> et
+activez-la.</li>
+<li>Choisissez <strong>Débit moyen</strong>, une comparaison de maximum
+et le seuil <code>100</code>.</li>
+<li>Choisissez une fenêtre glissante de <strong>30 minutes</strong> et
+un maintien de <strong>5 minutes</strong>.</li>
+<li>Pour éviter les oscillations, définissez un seuil de réarmement de
+<code>80</code> L/h.</li>
+<li>Configurez, si nécessaire, un délai entre déclenchements de
+<strong>15 minutes</strong>.</li>
+<li>Enregistrez le compteur. Vérifiez que l'historique couvre la fenêtre
+et que l'évaluateur dispose de données récentes.</li>
+</ol>
+<p>La règle ne compare pas le dernier index à 100 : elle calcule une
+consommation sur 30 minutes, puis la rapporte à une heure. Une
+consommation de 60 L sur cette fenêtre donne <strong>120
+L/h</strong>.</p>
+<h2 id="notifications-dans-lapplication">Notifications dans
+l'application</h2>
+<p>Le signalement Energy est consultable dans l'onglet
+<strong>Alertes</strong> et dans la synthèse de la vue occupant. Le
+module conserve les épisodes côté serveur, même si aucun navigateur
+n'est ouvert. Une occurrence n'est pas une notification éphémère : elle
+reste consultable dans l'historique.</p>
+<p>L'onglet Alertes se rafraîchit automatiquement toutes les <strong>30
+secondes</strong> lorsqu'il est actif ; une actualisation manuelle
+permet de relire les données. L'évaluation côté serveur suit elle aussi
+un cycle de 30 secondes. Le délai d'affichage dépend donc de la
+collecte, de la disponibilité des points dans QuestDB, du cycle
+d'évaluation et du rafraîchissement de la page ; le maintien s'ajoute à
+ces délais.</p>
+<h2 id="consulter-les-alertes">Consulter les alertes</h2>
+<p>Dans Energy Manager, ouvrez l’onglet <strong>Alertes</strong>. Le
+choix <strong>Afficher</strong> propose :</p>
+<ul>
+<li><strong>En cours</strong> : les anomalies encore actives ;</li>
+<li><strong>À acquitter</strong> : les occurrences dont la prise en
+compte reste à confirmer ;</li>
+<li><strong>Historique</strong> : les occurrences conservées, y compris
+celles terminées.</li>
+</ul>
+<p>Filtrez par nom de compteur et par dates, puis actualisez la liste.
+Les dates portent sur le déclenchement. Utilisez les commandes de
+pagination pour parcourir les résultats. Chaque ligne indique le
+compteur, la règle, la valeur déclenchante, la condition et l’état
+d’acquittement. Ouvrez le détail pour consulter le journal.</p>
+<p>Dans la vue occupant, la synthèse au-dessus des consommations permet
+d’ouvrir une liste <strong>En cours</strong> ou
+<strong>Historique</strong>. Vous pouvez consulter les 30 derniers
+jours, les 90 derniers jours ou toute la période, par pages de 30
+occurrences. Cette vue permet la consultation ; l’acquittement se fait
+dans Energy Manager.</p>
+<h2 id="configurer-une-règle">Configurer une règle</h2>
+<p>Dans l’onglet <strong>Compteurs</strong>, ouvrez l’éditeur du
+compteur et la section <strong>Règles d’alerte</strong>. Choisissez la
+grandeur à surveiller, le seuil et les réglages de période et de
+temporisation, puis enregistrez le compteur.</p>
+<table>
+<thead>
+<tr>
+<th>Grandeur surveillée</th>
+<th>Signification</th>
+<th>Unité du seuil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Débit moyen</td>
+<td>Consommation moyenne par heure sur une fenêtre glissante.</td>
+<td>Unité du compteur par heure.</td>
+</tr>
+<tr>
+<td>Débit non comptabilisé</td>
+<td>Débit du parent moins celui de ses sous-compteurs directs.</td>
+<td>Unité du compteur par heure.</td>
+</tr>
+<tr>
+<td>Consommation</td>
+<td>Quantité consommée sur une fenêtre glissante ou depuis le début de
+la journée.</td>
+<td>Unité du compteur.</td>
+</tr>
+<tr>
+<td>Baisse d’index</td>
+<td>Diminution entre deux index cumulatifs successifs, en tenant compte
+du facteur du compteur.</td>
+<td>Unité du compteur.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour un maximum, l’alerte se déclenche strictement au-dessus du seuil
+; pour un minimum, strictement en dessous. La durée de maintien impose
+que la condition reste vérifiée sans interruption avant le
+déclenchement. Une valeur normale ou des données insuffisantes remettent
+cette temporisation à zéro.</p>
+<p>Le délai entre épisodes limite les nouveaux déclenchements après
+réarmement. Le seuil de réarmement facultatif permet d’éviter des
+déclenchements répétés lorsque la valeur oscille près du seuil : il
+détermine la valeur à atteindre pour terminer l'épisode par un retour à
+la normale.</p>
+<h3 id="comprendre-les-seuils-et-les-temporisations">Comprendre les
+seuils et les temporisations</h3>
+<table>
+<thead>
+<tr>
+<th>Réglage</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seuil de maximum</td>
+<td>Déclenchement si <code>valeur &gt; seuil</code>, jamais à
+égalité.</td>
+</tr>
+<tr>
+<td>Seuil de minimum</td>
+<td>Déclenchement si <code>valeur &lt; seuil</code>, jamais à
+égalité.</td>
+</tr>
+<tr>
+<td>Maintien</td>
+<td>Durée de condition continue avant de créer une occurrence.</td>
+</tr>
+<tr>
+<td>Réarmement d'un maximum</td>
+<td>Retour à la normale si
+<code>valeur &lt;= seuil de réarmement</code>.</td>
+</tr>
+<tr>
+<td>Réarmement d'un minimum</td>
+<td>Retour à la normale si
+<code>valeur &gt;= seuil de réarmement</code>.</td>
+</tr>
+<tr>
+<td>Délai entre déclenchements</td>
+<td>Intervalle minimal depuis le déclenchement précédent.</td>
+</tr>
+</tbody>
+</table>
+<p>Sans seuil de réarmement distinct, le seuil de déclenchement sert
+aussi au retour à la normale. Pour un maximum, le seuil de réarmement
+doit être inférieur ou égal au seuil principal ; pour un minimum,
+supérieur ou égal. Les seuils sont finis, positifs ou nuls.</p>
+<p><strong>Comprendre le calcul — hystérésis.</strong> Avec un maximum
+de 100 et un réarmement à 80, une alerte active reste ouverte à 90 ;
+elle se termine à 80 ou moins. Le maintien ne s'applique pas au retour à
+la normale. Il est mesuré sur les dates des observations historiques, et
+non sur le temps passé à laisser la page ouverte.</p>
+<p>Le délai entre déclenchements ne prolonge pas une occurrence et ne
+remplace pas le maintien. Avec un déclenchement à 10 h et un délai de 15
+minutes, une nouvelle occurrence ne peut pas être créée avant 10 h 15,
+même si l'épisode précédent s'est terminé à 10 h 02. Si les 15 minutes
+sont déjà écoulées au retour à la normale, aucune attente supplémentaire
+n'est ajoutée à ce titre.</p>
+<h3 id="comment-les-valeurs-sont-calculées">Comment les valeurs sont
+calculées</h3>
+<p><strong>Comprendre le calcul.</strong> La consommation est le delta
+pondéré d'un index cumulatif, ou l'intégrale trapézoïdale d'une
+puissance. Le débit moyen vaut :</p>
+<pre class="text"><code>débit_par_heure = consommation_sur_la_fenêtre / durée_de_la_fenêtre_en_heures
+débit_non_comptabilisé = débit_parent - somme(débits_des_enfants_directs_activés)
+baisse_index = (index_précédent - index_suivant) × coefficient_du_compteur</code></pre>
+<p>Le débit non comptabilisé exige au moins un enfant direct actif, des
+unités identiques et des fenêtres couvertes pour tous les participants.
+Les usages ne filtrent pas ces enfants. Les petits-enfants ne sont pas
+soustraits une seconde fois. Un résultat négatif peut révéler un
+sous-comptage supérieur au parent.</p>
+<p>Les unités des règles reprennent le libellé du compteur, avec
+<code>/h</code> pour les débits. Aucune conversion physique n'est
+déduite de ce texte. Pour une puissance, vérifiez que les points bruts
+sont en kW et que les seuils correspondent à l'énergie intégrée ou à son
+débit horaire, et non à une comparaison directe du dernier point de
+puissance.</p>
+<h3 id="choisir-la-période-et-lunité">Choisir la période et l’unité</h3>
+<p>Une fenêtre glissante surveille une durée précédant chaque
+évaluation, par exemple les dernières 24 heures. Une journée civile
+commence à minuit dans le fuseau choisi et peut durer 23 ou 25 heures
+lors des changements d’heure.</p>
+<p>La journée civile est disponible uniquement pour la grandeur
+<strong>Consommation</strong>. Une fenêtre glissante doit couvrir au
+moins deux fois la cadence d'échantillonnage configurée du compteur.
+Avec une cadence de 60 secondes, sa durée minimale est 120 secondes ;
+cela ne garantit pas que les mesures seront réellement disponibles.</p>
+<p>Pour une règle journalière, l’heure de début de contrôle est une
+heure locale. Pour surveiller un minimum quotidien, choisissez par
+exemple 18 h afin de ne pas signaler un manque de consommation dès le
+début de la journée. Une heure inexistante au changement d’heure est
+décalée à la première minute locale valide ; une heure présente deux
+fois utilise sa première occurrence.</p>
+<p>Le maintien doit pouvoir se terminer avant la fin de la journée selon
+les réglages de contrôle. Avant l'heure choisie, aucune condition
+journalière n'est évaluée ; la quantité comparée après cette heure reste
+celle depuis minuit.</p>
+<p>Exemple : sur un compteur en litres, surveillez une consommation
+supérieure à 10 L depuis le début de la journée, maintenue une minute.
+Pour le même seuil sur un compteur en mètres cubes, saisissez 0,01 m³ :
+il n’y a pas de conversion implicite.</p>
+<h3 id="surveiller-une-baisse-dindex">Surveiller une baisse d’index</h3>
+<p>Ce type de règle est réservé aux compteurs cumulatifs. La baisse est
+signalée immédiatement, sans durée de maintien ni seuil de réarmement.
+Un seuil nul signale toute baisse ; un seuil positif tolère les baisses
+inférieures ou égales à ce seuil.</p>
+<p>La reprise de croissance ne termine pas l’incident. Après contrôle du
+compteur, validez explicitement le nouvel index observé depuis l’action
+proposée sur l’incident actif. Vous pouvez ajouter un commentaire. Cette
+validation clôture l’incident et figure dans le journal ; elle ne
+remplace pas l’acquittement.</p>
+<h2 id="acquitter-et-comprendre-létat-dune-alerte">Acquitter et
+comprendre l’état d’une alerte</h2>
+<p>Ouvrez le détail d’une occurrence, ajoutez éventuellement un
+commentaire (2 000 caractères maximum), puis cliquez sur
+<strong>Acquitter</strong>. Votre compte est associé à cette prise en
+compte. Un acquittement déjà enregistré conserve son auteur et son
+commentaire initial.</p>
+<p>L’acquittement confirme la prise en compte de l’alerte. Une anomalie
+en cours reste active après acquittement. À l’inverse, un retour à la
+normale termine une occurrence même si elle n’a pas encore été
+acquittée. Un nouveau dépassement crée une nouvelle occurrence, à
+acquitter séparément.</p>
+<table>
+<thead>
+<tr>
+<th>État</th>
+<th>Sens</th>
+<th>Action habituelle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Active, non acquittée</td>
+<td>Anomalie en cours, prise en compte non confirmée.</td>
+<td>Contrôler puis acquitter.</td>
+</tr>
+<tr>
+<td>Active, acquittée</td>
+<td>Anomalie toujours présente, prise en compte confirmée.</td>
+<td>Poursuivre le traitement.</td>
+</tr>
+<tr>
+<td>Terminée, non acquittée</td>
+<td>Épisode terminé, prise en compte encore attendue.</td>
+<td>Examiner puis acquitter.</td>
+</tr>
+<tr>
+<td>Terminée, acquittée</td>
+<td>Épisode terminé et pris en compte.</td>
+<td>Consulter le journal si nécessaire.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour une baisse d'index, <strong>Valider le nouvel index</strong>
+clôture l'incident ; <strong>Acquitter</strong> confirme sa prise en
+compte. Les deux actions sont indépendantes.</p>
+<p>L’historique conserve les noms, paramètres, valeur et unité au
+déclenchement. L’heure de déclenchement correspond à la mesure qui
+satisfait la temporisation ; l’heure de détection correspond à sa prise
+en compte par le serveur. Le journal retrace le déclenchement, le retour
+à la normale, l’acquittement et la clôture.</p>
+<p>Modifier ou désactiver une règle, changer sa source ou modifier un
+sous-compteur participant au calcul du débit non comptabilisé peut
+terminer l’épisode ouvert. Le motif est distinct d’un retour à la
+normale. Les occurrences historiques restent conservées. Une alerte
+journalière se termine à la fin de sa journée, même si sa condition
+n’est pas revenue à la normale.</p>
+<h2 id="droits-nécessaires">Droits nécessaires</h2>
+<p>La consultation détaillée nécessite l’accès Energy. L’acquittement et
+la validation d’un nouvel index nécessitent aussi le droit
+d’acquittement des alertes. La configuration des règles nécessite le
+droit de modification des compteurs. Si une action manque, demandez à
+votre administrateur de vérifier votre profil dans <strong>Droits &amp;
+Utilisateurs</strong>. Les droits d’acquittement doivent être attribués
+explicitement aux profils existants.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Droits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Historique détaillé, journal et santé</td>
+<td><code>energy.view</code></td>
+</tr>
+<tr>
+<td>Synthèse et historique occupant</td>
+<td><code>energy.view</code> ou <code>energy.view_public</code></td>
+</tr>
+<tr>
+<td>Acquitter ou valider un nouvel index</td>
+<td><code>energy.view</code> et
+<code>energy.acknowledge_alerts</code></td>
+</tr>
+<tr>
+<td>Configurer les règles sur un compteur</td>
+<td><code>energy.edit_meters</code></td>
+</tr>
+</tbody>
+</table>
+<p>La vue occupant ne montre ni les commentaires, ni l’identité des
+opérateurs, ni le journal privé des occurrences.</p>
+<h2 id="données-manquantes-et-interruptions">Données manquantes et
+interruptions</h2>
+<p>Si l’historisation est désactivée, le panneau indique que
+l’évaluation des alertes est désactivée ; l’historique et le journal
+restent consultables.</p>
+<p>Après une interruption, les mesures encore disponibles permettent de
+retrouver les épisodes intermédiaires. Les données déjà supprimées par
+la rétention ne peuvent pas être reconstituées. Un rattrapage trop
+important est signalé comme indisponible. Des données insuffisantes
+interrompent la temporisation de déclenchement, mais ne terminent pas
+une alerte déjà active.</p>
+<p><strong>Comprendre le calcul.</strong> Les calculs de fenêtres
+utilisent des bornes exactes ou interpolées entre des points valides,
+sans extrapolation. Ils refusent une baisse d'index dans la fenêtre,
+même si le calcul de consommation général sait traiter une remise à
+zéro. Une alerte de baisse d'index est donc utile en complément.</p>
+<p>Les points non numériques, non finis ou de qualité autre que Good
+sont écartés. Un intervalle entre points valides supérieur à deux fois
+la cadence retenue, ou un dernier point trop ancien selon cette même
+limite, rend les données inexploitables. Pour un chemin partagé, la
+cadence retenue est la plus lente des compteurs activés qui l'utilisent.
+Ce contrôle de lacunes est plus strict que l'intégration générique d'une
+source Historian de KPI.</p>
+<p>Les fenêtres glissantes sont rejouées par pas de 30 secondes jusqu'à
+la dernière mesure commune aux participants. La lecture est limitée à
+moins de 100 000 points par participant et le rejeu glissant à 100 000
+observations. Atteindre ces limites signale une indisponibilité ; le
+système ne transforme pas ce cas en consommation nulle.</p>
+<p>Si le registre est indisponible, consultez le message affiché et
+contactez l’administrateur si le problème persiste.</p>
+<h2 id="conserver-lhistorique">Conserver l’historique</h2>
+<p>Les alertes et leur suivi restent consultables dans l’historique.
+Demander à l’administrateur de prévoir les sauvegardes des mesures, des
+règles et de cet historique.</p>
+<h2 id="diagnostic-et-vérification-dune-règle">Diagnostic et
+vérification d'une règle</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Vérification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pas de déclenchement</td>
+<td>Compteur et règle activés, sens de comparaison, unité, maintien et
+délai entre déclenchements.</td>
+</tr>
+<tr>
+<td>Règle sans données</td>
+<td>Chemin, Historian, fraîcheur, cadence, couverture et éventuelle
+baisse d'index.</td>
+</tr>
+<tr>
+<td>Débit non comptabilisé indisponible</td>
+<td>Enfants directs actifs, unités identiques et données disponibles
+pour chacun.</td>
+</tr>
+<tr>
+<td>Alerte toujours active après acquittement</td>
+<td>L'acquittement ne clôture pas l'anomalie ; vérifier le seuil de
+réarmement.</td>
+</tr>
+<tr>
+<td>Baisse d'index toujours active après reprise</td>
+<td>Contrôler puis valider explicitement le nouvel index.</td>
+</tr>
+<tr>
+<td>Date de déclenchement antérieure à la détection</td>
+<td>Épisode retrouvé par rejeu historique après une interruption.</td>
+</tr>
+<tr>
+<td>Aucun e-mail reçu</td>
+<td>Le module fournit actuellement un signalement dans l'IHM, sans envoi
+e-mail intégré.</td>
+</tr>
+</tbody>
+</table>
+<p>Pour vérifier une règle, utilisez un compteur de démonstration avec
+une série maîtrisée. Contrôlez successivement un dépassement trop bref,
+un dépassement maintenu, l'acquittement pendant l'épisode, puis le
+retour au seuil de réarmement. Vérifiez les dates et transitions dans le
+journal. Pour une règle journalière, contrôlez aussi l'heure locale de
+début de surveillance et la clôture en fin de journée.</p>
+</body>
+</html>

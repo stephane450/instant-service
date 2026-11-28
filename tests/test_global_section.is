@@ -1,0 +1,50 @@
+// Golden test: section globale (instances globales partagées)
+
+template Point {
+    attribute x: int = 0;
+    attribute y: int = 0;
+
+    function distance_origine() {
+        return sqrt(pow(x, 2) + pow(y, 2));
+    }
+
+    alarm hors_plan when x < 0 || y < 0;
+}
+
+template Inventory {
+    attribute items: map<string, int> = {};
+    attribute history: list<string> = [];
+
+    function add_item(item: string, quantity: int) {
+        add(items, item, quantity);
+        add(history, "Added: " + item + " x" + str(quantity));
+    }
+
+    function total_items() {
+        var total = 0;
+        var vals = values(items);
+        foreach (qty in vals) {
+            total = total + qty;
+        }
+        return total;
+    }
+}
+
+global app_state {
+    counter: Point{};
+    inventory: Inventory{};
+}
+
+function main() {
+    println("\n=== Test Section Globale ===");
+
+    counter.x = 50;
+    counter.y = 75;
+
+    println("Counter global: (" + str(counter.x) + ", " + str(counter.y) + ")");
+    println("Distance: " + str(counter.distance_origine()));
+
+    inventory.add_item("Clé", 1);
+    inventory.add_item("Potion", 3);
+    println("Inventory total: " + str(inventory.total_items()));
+}

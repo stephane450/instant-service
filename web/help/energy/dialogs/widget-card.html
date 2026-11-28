@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Carte de valeur</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-une-carte-de-valeur"
+id="toc-configurer-une-carte-de-valeur">Configurer une carte de
+valeur</a>
+<ul>
+<li><a href="#choisir-les-données" id="toc-choisir-les-données">Choisir
+les données</a></li>
+<li><a href="#période-et-comparaison"
+id="toc-période-et-comparaison">Période et comparaison</a>
+<ul>
+<li><a href="#que-représente-le-total-"
+id="toc-que-représente-le-total-">Que représente le total ?</a></li>
+</ul></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-une-carte-de-valeur">Configurer une carte de
+valeur</h1>
+<p>La carte met en avant une valeur de consommation ou un KPI.</p>
+<h2 id="choisir-les-données">Choisir les données</h2>
+<ol type="1">
+<li>Renseigner un <strong>nom</strong> court et explicite.</li>
+<li>Choisir la source <strong>Compteurs</strong> ou
+<strong>KPI</strong>.</li>
+<li>Pour les compteurs, choisir le périmètre dans les filtres.</li>
+<li>Pour les KPI, sélectionner un seul indicateur. Ses propres règles de
+calcul restent applicables ; les filtres de compteurs ne les remplacent
+pas.</li>
+<li>Choisir les <strong>décimales</strong>, de 0 à 4.</li>
+</ol>
+<h2 id="période-et-comparaison">Période et comparaison</h2>
+<h3 id="que-représente-le-total-">Que représente le total ?</h3>
+<p>Avec une source <strong>Compteurs</strong>, la carte additionne les
+consommations calculées des compteurs retenus, sur la période choisie.
+Deux compteurs indépendants de 10 et 20 kWh donnent 30 kWh. Ce n’est ni
+la moyenne de 15 kWh ni la somme de leurs index cumulés. Le mode de
+chaque compteur détermine d’abord sa consommation.</p>
+<p>Les unités doivent être compatibles. Sélectionner explicitement un
+compteur général et ses sous-compteurs est refusé pour éviter de compter
+deux fois la même consommation. Sans sélection explicite, un ancêtre
+retenu écarte ses descendants du total. Vérifier les avertissements : un
+total partiel ne signifie pas que les compteurs sans données ont
+réellement consommé zéro.</p>
+<p>Avec une source <strong>KPI</strong>, la carte affiche le résultat de
+l’unique indicateur sélectionné. Elle ne recalcule pas une somme des
+variables de sa formule.</p>
+<p>Conserver <strong>Hériter</strong> pour reprendre les filtres du
+dashboard. Choisir un réglage personnalisé uniquement pour une exception
+: une période ou un périmètre local remplace le réglage correspondant du
+dashboard. Il ne s’y ajoute pas.</p>
+<p>Choisir une comparaison pour afficher l’évolution par rapport à la
+période précédente ou à l’année précédente. Sans référence exploitable,
+l’évolution peut rester indisponible.</p>
+<p>Exemple : une carte « Électricité du mois » sur les compteurs du
+bâtiment A.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<p>Utiliser <strong>Aperçu</strong> pour vérifier la valeur, son unité
+et les avertissements. <strong>Appliquer</strong> met à jour le widget
+dans le dashboard en cours ; cliquer ensuite sur
+<strong>Enregistrer</strong> dans le dashboard pour conserver la
+modification. <strong>Annuler</strong> ferme le dialogue sans appliquer
+les changements.</p>
+</body>
+</html>

@@ -1,0 +1,80 @@
+[package]
+name = "instant-service"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]
+logos = "0.14"
+lalrpop-util = "0.21"
+axum = { version = "0.8.9", features = ["ws"] }
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+time = "0.3"
+axum-server = { version = "0.8", features = ["tls-rustls"] }
+tokio = { version = "1", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+futures = "0.3"
+bytes = "1.0"
+async-stream = "0.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+meval = "0.2"
+toml = "0.8"
+tower-http = { version = "0.5", features = ["cors", "fs"] }
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+opcua = { version = "0.12", features = ["client", "server"] }
+gag = "1.0"
+
+# Acquisition terrain multi-protocole (src/acquisition/) : trait FieldDriver en dyn Trait
+async-trait = "0.1"
+tokio-modbus = { version = "0.17", default-features = false, features = ["tcp"] }
+rustbac-client = "0.4.1"
+rustbac-core = "0.4.1"
+rustbac-datalink = "0.4.1"
+
+# Instant Assistant - AI/RAG
+sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-native-tls", "chrono"] }
+reqwest = { version = "0.11", features = ["json", "stream"] }
+sha2 = "0.10"
+ring = "0.17"
+notify = "6"
+walkdir = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+async-channel = "2"
+base64 = "0.22"
+
+# Authentification (droits/profils/utilisateurs, src/rights/)
+argon2 = "0.5"
+totp-rs = { version = "5", features = ["gen_secret"] }
+rand = "0.8"
+
+# Document processing
+pdf-extract = "0.7"
+lopdf = "0.32"
+encoding_rs = "0.8"
+
+# Tokenisation (chunking en tokens, compatible nomic-embed-text)
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+
+# Historian / QuestDB
+tokio-postgres = { version = "0.7", features = ["with-chrono-0_4"] }
+deadpool-postgres = "0.14"
+postgres-types = { version = "0.2", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+# Intégration Service Control Manager Windows (mode "installé comme service"),
+# jamais compilée sur Mac/Linux
+windows-service = "0.7"
+
+[dev-dependencies]
+tempfile = "3"
+
+# Correctif local : opcua 0.12.0 panique (unwrap sur OutOfRangeError) quand
+# l'horloge d'un client Publish request est en avance sur celle du serveur.
+# Voir vendor/opcua-0.12.0/src/server/subscriptions/subscriptions.rs
+[patch.crates-io]
+opcua = { path = "vendor/opcua-0.12.0" }
+
+[build-dependencies]
+lalrpop = "0.21"

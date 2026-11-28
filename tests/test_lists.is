@@ -1,0 +1,20 @@
+// Golden test: manipulation de listes (add, index, removeat, len)
+
+function main() {
+    println("\n=== Test Listes ===");
+
+    var nombres = [1, 2, 3];
+    println("Liste initiale: " + str(nombres));
+    println("Taille: " + str(len(nombres)));
+
+    add(nombres, 4);
+    add(nombres, 5);
+    println("Après ajouts: " + str(nombres));
+    println("Taille: " + str(len(nombres)));
+
+    println("Premier élément: " + str(nombres[0]));
+    println("Dernier élément: " + str(nombres[4]));
+
+    removeat(nombres, 2);
+    println("Après suppression index 2: " + str(nombres));
+}

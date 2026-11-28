@@ -1,0 +1,10 @@
+
+=== Test Maps ===
+Taille initiale: 2
+Taille après ajouts: 4
+Score Alice: 100
+Score Bob: 85
+Score Charlie: 92
+Score David: 78
+Nombre de clés: 4
+Somme des valeurs: 355

@@ -1,0 +1,20 @@
+// Golden test: fonctions builtin (math, string, conversions)
+
+function main() {
+    println("\n=== Test Fonctions Builtin ===");
+
+    // Mathématiques
+    println("abs(-15): " + str(abs(0 - 15)));
+    println("min(10, 25): " + str(min(10, 25)));
+    println("max(10, 25): " + str(max(10, 25)));
+    println("sqrt(16): " + str(sqrt(16)));
+    println("pow(2, 10): " + str(pow(2, 10)));
+
+    // Strings
+    var texte = "Hello";
+    println("len(\"" + texte + "\"): " + str(len(texte)));
+
+    // Conversions
+    println("str(42): " + str(42));
+    println("num(\"123\"): " + str(num("123")));
+}

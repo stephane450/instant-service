@@ -1,0 +1,5 @@
+
+=== Test Section Globale ===
+Counter global: (50, 75)
+Distance: 90.13878188659973
+Inventory total: 4

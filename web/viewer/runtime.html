@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runtime Viewer - InstantService</title>
+    <link rel="stylesheet" href="/common/uplot.min.css">
+    <link rel="stylesheet" href="/common/tag-picker.css">
+    <link rel="stylesheet" href="historian-chart.css">
+    <link rel="stylesheet" href="alarm-banner.css?v=alarm-display">
+    <link rel="stylesheet" href="/common/alarm-history.css?v=1">
+    <link rel="stylesheet" href="drilldown.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ecf0f1;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #viewer-container {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        #viewer-container.fit-width {
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding: 0;
+        }
+
+        #viewer-container.fit-width #canvas {
+            max-width: none;
+            border-radius: 0;
+        }
+        
+        #canvas {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+        
+        .runtime-navbar {
+            background: #2c3e50;
+            border-bottom: 1px solid #34495e;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+        
+        .runtime-navbar label {
+            color: #95a5a6;
+            margin-right: 4px;
+        }
+        
+        .view-selector {
+            flex: 1;
+            max-width: 400px;
+            padding: 6px 10px;
+            background: #34495e;
+            color: #ecf0f1;
+            border: 1px solid #7f8c8d;
+            border-radius: 3px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .view-selector:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .btn-refresh {
+            padding: 6px 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .btn-refresh:hover {
+            background: #2980b9;
+        }
+        
+        .btn-fullscreen {
+            padding: 6px 12px;
+            background: #7f8c8d;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .btn-fullscreen:hover {
+            background: #95a5a6;
+        }
+        
+        /* Fullscreen adjustments */
+        :fullscreen #viewer-container {
+            background: #000;
+        }
+        
+        :fullscreen .runtime-navbar {
+            display: none;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        #canvas {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        /* Debug Status Bar */
+        #debug-status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 10000;
+            display: none;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        #debug-status-bar.visible {
+            display: block;
+        }
+        
+        .debug-message {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .debug-message:last-child {
+            border-bottom: none;
+        }
+        
+        .debug-message .timestamp {
+            color: rgba(255, 255, 255, 0.7);
+            margin-right: 8px;
+        }
+        
+        .debug-controls {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            display: flex;
+            gap: 4px;
+        }
+        
+        .debug-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        .debug-btn:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .debug-btn.clear {
+            font-size: 12px;
+        }
+        
+        /* Badge d'erreur flottant */
+        #debug-badge {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: #e74c3c;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            transition: all 0.2s;
+        }
+        
+        #debug-badge.visible {
+            display: flex;
+        }
+        
+        #debug-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .runtime-navbar {
+                flex-wrap: wrap;
+                padding: 6px 12px;
+            }
+            
+            .view-selector {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="viewer-container">
+        <svg id="canvas"></svg>
+    </div>
+    
+    <!-- Debug Status Bar -->
+    <div id="debug-status-bar">
+        <div class="debug-controls">
+            <button class="debug-btn clear" title="Effacer les messages">🗑</button>
+            <button class="debug-btn close" title="Fermer">×</button>
+        </div>
+        <div id="debug-messages"></div>
+    </div>
+    
+    <!-- Badge d'erreur flottant -->
+    <div id="debug-badge" title="Afficher les erreurs">
+        <span id="debug-count">0</span>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/common/error-banner.js" data-required-rights="runtime.view" data-forbidden="banner"></script>
+    <script src="modal.js"></script>
+    <script src="/common/alarm-occurrence.js?v=4"></script>
+    <script src="/common/alarm-history.js?v=1"></script>
+    <script src="/common/alarm-feed.js?v=4"></script>
+    <script src="alarm-banner-columns.js?v=2"></script>
+    <script src="alarm-banner.js?v=7"></script>
+    <script src="shape-renderer.js?v=alarm-thumbnail"></script>
+    <script src="view-tabs.js"></script>
+    <script src="symbol-properties.js"></script>
+    <script src="color-bindings.js"></script>
+    <script src="faceplates.js"></script>
+    <script src="shape-geometry.js"></script>
+    <script src="symbol-engine.js?v=20261012-content-bounds"></script>
+    <script src="/common/uplot.min.js"></script>
+    <script src="/common/historian-trend.js"></script>
+    <script src="/common/lucide.min.js"></script>
+    <script src="/common/tag-picker.js"></script>
+    <script src="historian-chart.js"></script>
+    <script src="drilldown.js"></script>
+    <script src="expression-evaluator.js"></script>
+    <script src="websocket-client.js"></script>
+    <script src="pubsub-manager.js"></script>
+    <script src="runtime-view-tabs.js"></script>
+    <script src="runtime-viewer.js?v=alarm-banner"></script>
+    <script>
+        // Initialize runtime viewer with config
+        const viewer = new RuntimeViewer('canvas', {
+            debugBar: true  // Active la barre de debug (mettre false pour désactiver)
+        });
+        console.log('Runtime Viewer initialisé');
+        
+        // Pour désactiver la barre de debug, passer debugBar: false dans les options :
+        // const viewer = new RuntimeViewer('canvas', { debugBar: false });
+        
+        // Example: Update shapes programmatically
+        // viewer.updateText('temp_display', '25.4°C');
+        // viewer.updateColor('status_indicator', '#27ae60');
+        // viewer.updateCheckbox('pump_enabled', true);
+        
+        // Hooks pour gérer les interactions (si pas d'événements configurés)
+        // viewer.onButtonClick = function(shape) {
+        //     console.log('Button clicked:', shape.name);
+        //     // Add your logic here
+        // };
+        // 
+        // viewer.onCheckboxChange = function(shape) {
+        //     console.log('Checkbox changed:', shape.name, '=', shape.checked);
+        //     // Add your logic here
+        // };
+    </script>
+</body>
+</html>

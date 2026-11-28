@@ -1,0 +1,114 @@
+// Golden test: templates avec héritage et alarmes
+
+template Point {
+    attribute x: int = 0;
+    attribute y: int = 0;
+
+    function distance_origine() {
+        return sqrt(pow(x, 2) + pow(y, 2));
+    }
+
+    alarm hors_plan(label: "Position", normal_label: "Dans le plan", fault_label: "Sortie du plan", severity: "high", priority: 10) when x < 0 || y < 0;
+}
+
+template Point3D extends Point {
+    attribute z: int = 0;
+
+    function distance_3d() {
+        return sqrt(pow(x, 2) + pow(y, 2) + pow(z, 2));
+    }
+
+    alarm hors_espace when x < 0 || y < 0 || z < 0;
+}
+
+template PointControle extends Point3D {
+    alarm limite when x > 10;
+
+    function changer_x(valeur: int) {
+        x = valeur;
+    }
+}
+
+template PointAvecSeuil extends PointControle {
+    alarm hors_plan when y > 5;
+}
+
+template Zone {
+    attribute point: Point = new Point {};
+    alarm position_invalide when point.x < 0;
+}
+
+template ZoneIntermediaire extends Zone {}
+template ZoneControle extends ZoneIntermediaire {}
+
+global supervision {
+    point_global: PointControle {};
+}
+
+function main() {
+    println("\n=== Test Alarmes ===");
+
+    var p = new Point { x: 10, y: 20 };
+    println("Point(" + str(p.x) + ", " + str(p.y) + ")");
+    println("Hors du plan: " + str(p.hors_plan.active));
+
+    p.x = 0 - 5;
+    println("Après x = -5");
+    println("Hors du plan: " + str(p.hors_plan.active));
+
+    p.x = 5;
+    println("Après x = 5");
+    println("Hors du plan: " + str(p.hors_plan.active));
+
+    var p3d = new Point3D { x: 1, y: 2, z: 0 - 3 };
+    println("\nPoint3D(" + str(p3d.x) + ", " + str(p3d.y) + ", " + str(p3d.z) + ")");
+    println("Hors de l'espace: " + str(p3d.hors_espace.active));
+    println("Hors du plan (hérité): " + str(p3d.hors_plan.active));
+    p3d.x = 0 - 1;
+    p3d.z = 3;
+    println("Après x = -1 et z = 3");
+    println("Hors de l'espace: " + str(p3d.hors_espace.active));
+    println("Hors du plan (hérité): " + str(p3d.hors_plan.active));
+
+    var zone = new Zone {};
+    zone.point.x = 0 - 2;
+    println("Zone invalide : " + str(zone.position_invalide.active));
+    println("Point hors du plan : " + str(zone.point.hors_plan.active));
+    zone.point.x = 2;
+    println("Zone invalide après correction : " + str(zone.position_invalide.active));
+
+    var commun = new Point {};
+    var premiere = new ZoneControle { point: commun };
+    var seconde = new Zone { point: commun };
+    var independante = new ZoneControle {};
+    commun.x = 0 - 1;
+    println("Alias partagé : " + str(premiere.position_invalide.active) + str(seconde.position_invalide.active) + str(independante.position_invalide.active));
+    premiere.point = new Point {};
+    println("Référence remplacée : " + str(premiere.position_invalide.active) + str(seconde.position_invalide.active));
+    commun.x = 1;
+    println("Alias rétabli : " + str(premiere.position_invalide.active) + str(seconde.position_invalide.active));
+
+    println("Au chargement global : " + str(point_global.hors_plan.active) + str(point_global.hors_espace.active) + str(point_global.limite.active));
+    supervision.point_global.x = 0 - 1;
+    println("Après écriture qualifiée : " + str(point_global.hors_plan.active) + str(point_global.hors_espace.active) + str(point_global.limite.active));
+    point_global.changer_x(11);
+    println("Après écriture par méthode : " + str(point_global.hors_plan.active) + str(point_global.hors_espace.active) + str(point_global.limite.active));
+
+    var seuil = new PointAvecSeuil {};
+    seuil.x = 0 - 1;
+    println("Alarme redéfinie après x : " + str(seuil.hors_plan.active) + str(seuil.hors_espace.active));
+    seuil.y = 6;
+    println("Alarme redéfinie après y : " + str(seuil.hors_plan.active) + str(seuil.hors_espace.active));
+
+    var live = p.hors_plan;
+    var initial = live.timestamp;
+    println(live.label + " / " + live.state + " / " + live.display_label + " / " + live.severity);
+    p.y = 1;
+    println("Horodatage stable : " + str(live.timestamp == initial));
+    p.y = 0 - 1;
+    println(live.state + " / " + live.display_label);
+    println("Activation horodatée : " + str(live.timestamp == live.activated_at && live.timestamp >= initial));
+    p.y = 1;
+    println(live.state + " / " + live.display_label);
+    println("Retour horodaté : " + str(live.timestamp == live.cleared_at && live.cleared_at >= live.activated_at));
+}

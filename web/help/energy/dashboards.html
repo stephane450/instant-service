@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Créer et consulter les dashboards</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#créer-et-exploiter-les-dashboards-energy"
+id="toc-créer-et-exploiter-les-dashboards-energy">créer et exploiter les
+dashboards Energy</a>
+<ul>
+<li><a href="#1-choisir-la-représentation-adaptée"
+id="toc-1-choisir-la-représentation-adaptée">1. Choisir la
+représentation adaptée</a></li>
+<li><a href="#2-créer-et-organiser-une-vue"
+id="toc-2-créer-et-organiser-une-vue">2. Créer et organiser une vue</a>
+<ul>
+<li><a href="#premier-dashboard--suivi-électrique-dun-bâtiment"
+id="toc-premier-dashboard--suivi-électrique-dun-bâtiment">Premier
+dashboard : suivi électrique d'un bâtiment</a></li>
+<li><a href="#réglages-de-présentation"
+id="toc-réglages-de-présentation">Réglages de présentation</a></li>
+</ul></li>
+<li><a href="#3-comprendre-les-filtres-et-les-sources"
+id="toc-3-comprendre-les-filtres-et-les-sources">3. Comprendre les
+filtres et les sources</a>
+<ul>
+<li><a href="#exemple-de-combinaison-et-de-réglage-local"
+id="toc-exemple-de-combinaison-et-de-réglage-local">Exemple de
+combinaison et de réglage local</a></li>
+<li><a href="#prévenir-le-double-comptage"
+id="toc-prévenir-le-double-comptage">Prévenir le double
+comptage</a></li>
+<li><a href="#widget--consommations-par-usage-"
+id="toc-widget--consommations-par-usage-">Widget « Consommations par
+usage »</a></li>
+</ul></li>
+<li><a href="#4-périodes-comparaisons-et-calculs"
+id="toc-4-périodes-comparaisons-et-calculs">4. Périodes, comparaisons et
+calculs</a>
+<ul>
+<li><a href="#calcul-des-valeurs-et-des-points"
+id="toc-calcul-des-valeurs-et-des-points">Calcul des valeurs et des
+points</a></li>
+<li><a href="#choisir-une-référence-temporelle"
+id="toc-choisir-une-référence-temporelle">Choisir une référence
+temporelle</a></li>
+</ul></li>
+<li><a href="#5-qualité-données-manquantes-et-lecture-des-graphiques"
+id="toc-5-qualité-données-manquantes-et-lecture-des-graphiques">5.
+Qualité, données manquantes et lecture des graphiques</a></li>
+<li><a href="#6-enregistrement-publication-et-droits"
+id="toc-6-enregistrement-publication-et-droits">6. Enregistrement,
+publication et droits</a>
+<ul>
+<li><a href="#enregistrer-ou-consulter"
+id="toc-enregistrer-ou-consulter">Enregistrer ou consulter</a></li>
+<li><a href="#publier-dans-la-vue-occupant"
+id="toc-publier-dans-la-vue-occupant">Publier dans la vue
+occupant</a></li>
+<li><a href="#conserver-ses-vues" id="toc-conserver-ses-vues">Conserver
+ses vues</a></li>
+</ul></li>
+<li><a href="#7-limites-et-diagnostic"
+id="toc-7-limites-et-diagnostic">7. Limites et diagnostic</a>
+<ul>
+<li><a href="#sources-de-consommation-par-période"
+id="toc-sources-de-consommation-par-période">Sources de consommation par
+période</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="créer-et-exploiter-les-dashboards-energy">créer et exploiter les
+dashboards Energy</h1>
+<p>L’onglet <strong>Dashboards</strong> d’Energy Manager permet de créer
+des vues personnelles avec des cartes KPI, courbes, barres, répartitions
+circulaires et tableaux. Le module Energy doit être activé et le compte
+doit disposer de <code>energy.view</code>. Les vues sont personnelles
+par défaut. Leur propriétaire peut les rendre disponibles en lecture
+dans la vue occupant.</p>
+<p>Un <strong>dashboard</strong> est une définition enregistrée :
+filtres, widgets et disposition. Un <strong>widget</strong> est un bloc
+qui présente des données calculées à la demande. Enregistrer une vue ne
+copie pas les mesures : les lectures utilisent les historiques QuestDB
+et les configurations Energy courantes.</p>
+<p>Pour l'activation, les profils, la publication et les sauvegardes,
+consultez le <a href="ENERGY_DASHBOARDS_ADMIN.md">guide administrateur
+des dashboards</a>.</p>
+<h2 id="1-choisir-la-représentation-adaptée">1. Choisir la
+représentation adaptée</h2>
+<table>
+<thead>
+<tr>
+<th>Je veux…</th>
+<th>Widget</th>
+<th>Source et regroupement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lire une consommation totale</td>
+<td>Carte KPI</td>
+<td>Compteurs, total du périmètre.</td>
+</tr>
+<tr>
+<td>Suivre un ratio comme kWh/m²</td>
+<td>Carte KPI</td>
+<td>Un KPI existant.</td>
+</tr>
+<tr>
+<td>Observer une évolution</td>
+<td>Courbe</td>
+<td>Compteurs par usage, localisation ou compteur ; ou KPI
+compatibles.</td>
+</tr>
+<tr>
+<td>Comparer des bâtiments ou des usages</td>
+<td>Barres</td>
+<td>Compteurs regroupés par localisation ou usage.</td>
+</tr>
+<tr>
+<td>Comparer les consommations de chaque mois</td>
+<td>Barres temporelles</td>
+<td>Compteurs, regroupement par temps.</td>
+</tr>
+<tr>
+<td>Montrer la part de chaque usage</td>
+<td>Donut ou camembert</td>
+<td>Compteurs, usages non recouvrants.</td>
+</tr>
+<tr>
+<td>Vérifier les valeurs individuelles</td>
+<td>Tableau</td>
+<td>Compteurs ou KPI, lignes indépendantes.</td>
+</tr>
+<tr>
+<td>Explorer un général et son sous-comptage</td>
+<td>Consommations par usage</td>
+<td>Compteurs imbriqués et reste à compter.</td>
+</tr>
+</tbody>
+</table>
+<p>Une carte nommée « Carte KPI » peut donc afficher soit une
+consommation de compteurs, soit un indicateur défini dans l'<a
+href="KPI.md">éditeur KPI</a>. Préparez d'abord les <a
+href="ENERGY_METERS.md">compteurs, usages et localisations</a>.</p>
+<h2 id="2-créer-et-organiser-une-vue">2. Créer et organiser une vue</h2>
+<ol type="1">
+<li>Ouvrir <strong>Dashboards</strong>, puis <strong>Créer un
+dashboard</strong> et renseigner son nom.</li>
+<li>Utiliser <strong>Filtres du dashboard</strong> pour choisir la
+période, la comparaison, les localisations et les usages ; préciser les
+compteurs si nécessaire. Les sélecteurs s’ouvrent à la demande avec
+recherche et cases à cocher.</li>
+<li>Ajouter un widget depuis la palette, choisir ses données et demander
+un <strong>Aperçu</strong>.</li>
+<li>Cliquer sur <strong>Appliquer</strong>, puis déplacer et
+redimensionner le widget dans la grille. Glisser l’en-tête à la souris
+pour déplacer un widget ; utiliser la poignée en bas à droite pour le
+redimensionner. Une zone en pointillés indique la position de dépôt et
+les voisins se réorganisent dans l’aperçu. Le point de prise est
+conservé ; les espacements de grille sont pris en compte. Déplacer le
+pointeur au bord de l’écran fait défiler la page ;
+<strong>Échap</strong> annule le geste. La disposition n’est modifiée
+qu’au relâchement, sans recharger les graphiques.</li>
+<li>Cliquer sur <strong>Enregistrer</strong> pour conserver la vue côté
+serveur.</li>
+</ol>
+<p>Le choix <strong>Camembert</strong> est disponible dans la
+configuration du widget Donut. Le réglage <strong>Afficher les
+pourcentages</strong> propose <strong>Non</strong>, <strong>Dans la
+légende</strong>, <strong>Sur le graphique</strong> ou <strong>Graphique
+et légende</strong>. Il est mémorisé par widget et s’applique aux donuts
+et camemberts, avec les décimales configurées. Les parts utilisent le
+total mesuré affiché, y compris <strong>Autres</strong> ; une catégorie
+sans mesure affiche « — » dans la légende. Les petites parts inférieures
+à 5 % et les étiquettes qui se chevaucheraient ne sont pas inscrites
+dans les secteurs ; leurs pourcentages restent accessibles dans les
+infobulles et la légende si activée. <strong>Mes dashboards</strong>
+présente les vues dans une table, avec nombre de widgets et date de
+modification. La recherche porte sur le nom et la description, sans
+sensibilité aux accents. Cliquer sur le nom ouvre la vue ; les icônes
+permettent d’ouvrir, renommer, dupliquer ou supprimer. Leurs infobulles
+indiquent l’action. La suppression demande confirmation et ne supprime
+aucune donnée énergétique.</p>
+<h3 id="premier-dashboard--suivi-électrique-dun-bâtiment">Premier
+dashboard : suivi électrique d'un bâtiment</h3>
+<ol type="1">
+<li>Créez <strong>Suivi électrique — Bâtiment A</strong>.</li>
+<li>Dans les filtres, choisissez <strong>Mois courant</strong>, le
+fuseau du site, la localisation <strong>Bâtiment A</strong>, ses
+descendants et l'usage <strong>Électricité</strong>.</li>
+<li>Ajoutez une <strong>Carte KPI</strong>, source compteurs, pour la
+consommation totale. Donnez-lui un titre explicite, par exemple
+<strong>Électricité du mois — kWh</strong>.</li>
+<li>Ajoutez une <strong>Courbe</strong> des mêmes compteurs avec une
+granularité de calcul journalière et un regroupement des séries par
+localisation ou compteur. Vérifiez dans l'aperçu que le nombre de séries
+et le périmètre sont ceux attendus.</li>
+<li>Ajoutez un <strong>Tableau</strong> pour contrôler les valeurs des
+compteurs contributeurs.</li>
+<li>Pour une répartition métier, ajoutez un <strong>Donut</strong>
+regroupé par usage et personnalisez ses usages :
+<strong>Éclairage</strong>, <strong>Chauffage</strong>,
+<strong>Prises</strong>. Ces étiquettes doivent exister et ne pas se
+recouvrir sur les compteurs retenus.</li>
+<li>Vérifiez chaque aperçu, appliquez les widgets, disposez-les puis
+enregistrez.</li>
+</ol>
+<p>Si le total et les secteurs ne représentent pas exactement les mêmes
+départs, leurs sommes peuvent différer. Un général électrique inclut
+parfois des départs sans sous-compteur ; un donut ne peut pas inventer
+leur répartition.</p>
+<h3 id="réglages-de-présentation">Réglages de présentation</h3>
+<p>Le titre doit indiquer ce qui est mesuré et, si nécessaire, le
+périmètre ou la période locale. Les décimales règlent l'affichage, pas
+la précision du calcul. La légende identifie les séries. Sur une courbe,
+l'échelle automatique adapte l'axe aux valeurs ; vérifiez l'axe avant de
+comparer visuellement deux widgets.</p>
+<p><strong>Comprendre le calcul.</strong> La disposition utilise une
+grille de 12 colonnes. Les widgets ont une largeur de 3 à 12 colonnes et
+une hauteur de 2 à 12 unités. Le serveur refuse les chevauchements. Sur
+petit écran, la consultation passe sur une colonne ; préparez la
+disposition sur ordinateur.</p>
+<h2 id="3-comprendre-les-filtres-et-les-sources">3. Comprendre les
+filtres et les sources</h2>
+<p>Les sélecteurs présentent des choix à cocher avec recherche, résumé
+et compteur de sélection. Les usages reprennent leurs pastilles de
+couleur et les compteurs affichent leur unité et leur localisation. La
+recherche réduit les choix visibles sans perdre la sélection.
+<strong>Effacer la sélection</strong> retire tous les choix ; une
+sélection vide signifie tous les éléments autorisés pour les filtres de
+périmètre. Les choix d’une même famille se combinent par OU, les
+familles par ET.</p>
+<p>Les filtres actifs apparaissent aussi sous forme de pastilles : la
+croix retire uniquement la famille concernée.
+<strong>Réinitialiser</strong> rétablit le mois courant, l’absence de
+comparaison, le fuseau du navigateur et un périmètre sans restriction
+supplémentaire. Ces changements attendent <strong>Appliquer</strong> ;
+le message <strong>Modifications à appliquer</strong> distingue la
+sélection en cours des données affichées.</p>
+<p><strong>Options avancées</strong> contient le fuseau horaire,
+l’inclusion des compteurs désactivés pour l’historique et l’exception
+permettant d’exclure les localisations descendantes. Par défaut,
+sélectionner un bâtiment inclut ses niveaux et zones. Le fuseau se
+choisit dans une liste déroulante commune aux autres écrans Energy ; les
+fuseaux déjà enregistrés, y compris leurs alias, restent
+sélectionnables. Un indicateur signale les exceptions actives même
+lorsque le volet est replié. Les anciens réglages sont conservés ;
+replier le volet ne les réinitialise pas.</p>
+<p>Un widget suit les filtres du dashboard, sauf réglage marqué
+<strong>Personnaliser</strong>. Un réglage local remplace la famille
+globale correspondante ; le badge <strong>Réglages locaux</strong> le
+signale. Une sélection vide ne remplace jamais un résultat vide par tous
+les compteurs.</p>
+<p>Les KPI existants sont disponibles dans les cartes, courbes et
+tableaux. Leurs formules, sources, objectifs, périodicités et fuseaux
+restent ceux de l’éditeur KPI. Les filtres de localisation et d’usage du
+dashboard ne changent pas leurs sources. Les graphiques ne mélangent pas
+compteurs et KPI. Plusieurs KPI d’une courbe doivent partager unité,
+périodicité et fuseau.</p>
+<p>Les totaux automatiques retiennent le compteur le plus haut de chaque
+branche après filtrage. Sélectionner explicitement un parent et son
+descendant est refusé dans un agrégat ; un tableau ou des courbes
+peuvent les afficher séparément. Pour une répartition par usage, seules
+les étiquettes appartenant au filtre sélectionné sont considérées. Une
+étiquette générale hors filtre ne bloque pas le regroupement métier. Si
+un compteur correspond encore à plusieurs usages sélectionnés, la
+répartition reste refusée pour éviter de compter sa consommation
+plusieurs fois. Les unités incompatibles ne sont pas additionnées.</p>
+<h3 id="exemple-de-combinaison-et-de-réglage-local">Exemple de
+combinaison et de réglage local</h3>
+<p>Avec les localisations <strong>Bâtiment A</strong> et
+<strong>Bâtiment B</strong> et l'usage <strong>Éclairage</strong>, le
+périmètre contient les compteurs d'éclairage de A <strong>ou</strong> B.
+Il ne contient pas tous les compteurs de ces bâtiments ni tous les
+éclairages des autres sites.</p>
+<p>Un widget qui personnalise la localisation sur <strong>Bâtiment
+C</strong> remplace A et B pour cette seule famille ; il conserve
+l'usage Éclairage hérité. Un filtre local vide signifie aucune
+restriction pour sa famille, tandis qu'une intersection de filtres sans
+compteur reste un résultat vide. Le détail <strong>Réglages
+locaux</strong> aide à comprendre pourquoi deux widgets d'une même vue
+diffèrent.</p>
+<h3 id="prévenir-le-double-comptage">Prévenir le double comptage</h3>
+<p><strong>Comprendre le calcul.</strong> La sélection est filtrée avant
+de chercher les ancêtres déjà retenus. Dans un agrégat automatique, un
+général de 1 000 kWh et ses deux enfants de 200 et 600 kWh ne donnent
+pas 1 800 kWh : le général retenu couvre sa branche. Si un filtre retire
+ce général, ses enfants peuvent devenir contributeurs.</p>
+<p>Cette résolution utilise la filiation des compteurs, pas l'arbre des
+localisations. Deux compteurs distincts lisant le même chemin ne sont
+pas fusionnés automatiquement. Un regroupement par usage exige au plus
+une étiquette effective par compteur après application du filtre
+d'usages ; sinon, réduisez les usages sélectionnés.</p>
+<p>Les unités sont comparées comme des libellés exacts, sans conversion
+générale : <code>mWh</code> et <code>MWh</code> sont différents. Pour
+une puissance ou un débit, l'intégrale est convertie de l'unité mesurée
+vers l'unité du résultat configurée sur le compteur (par exemple
+<code>W</code> vers <code>kWh</code> ou <code>L/min</code> vers
+<code>m³</code>). Un tableau peut présenter des unités différentes sur
+des lignes séparées ; un agrégat doit rester homogène.</p>
+<h3 id="widget--consommations-par-usage-">Widget « Consommations par
+usage »</h3>
+<p>Ce widget reprend la vue de consommation Energy : usages dépliables,
+compteurs imbriqués, proportions par parent, reste à compter et liens
+vers les historiques. Il utilise les règles de cette vue, pas la
+résolution des agrégats génériques décrite ci-dessus. Le <a
+href="ENERGY_METERS.md">guide des compteurs</a> explique cette
+distinction.</p>
+<p>Un usage apparaît une seule fois. Si ses compteurs utilisent
+plusieurs unités, le widget affiche les sous-totaux et les compteurs
+séparément par unité sous cet usage, sans additionner ni convertir leurs
+valeurs. Les unités sont comparées exactement : <code>l</code>,
+<code>I</code> (i majuscule) et <code>m3</code> constituent trois
+groupes distincts. Dépliez l’usage, puis les compteurs parents pour
+consulter leurs sous-compteurs. Un sous-compteur est exclu du total
+uniquement si son parent appartient au même usage, à la même unité et au
+périmètre de localisation retenu.</p>
+<p>Son périmètre accepte tous les éléments ou <strong>une localisation
+et un usage maximum</strong>. Il exige l'inclusion des localisations
+descendantes et ne propose ni sélection explicite de compteurs, ni
+inclusion des désactivés, ni comparaison temporelle. Si les filtres
+globaux sont incompatibles, personnalisez ceux de ce widget.</p>
+<h2 id="4-périodes-comparaisons-et-calculs">4. Périodes, comparaisons et
+calculs</h2>
+<p>Les dates personnalisées incluent le dernier jour choisi dans le
+fuseau affiché. Les périodes courantes s’arrêtent à l’instant de
+lecture. Les jours suivent le calendrier local, y compris les
+changements d’heure. Les dates de référence sont consultables dans les
+données des graphiques.</p>
+<table>
+<thead>
+<tr>
+<th>Période</th>
+<th>Bornes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mois courant</td>
+<td>Du premier jour du mois à l'instant de lecture.</td>
+</tr>
+<tr>
+<td>Année courante</td>
+<td>Du 1er janvier à l'instant de lecture.</td>
+</tr>
+<tr>
+<td>30 derniers jours</td>
+<td>Même heure locale 30 jours auparavant, jusqu'à l'instant de
+lecture.</td>
+</tr>
+<tr>
+<td>Personnalisée</td>
+<td>Du début du premier jour à la fin du dernier jour choisi, limitée à
+l'instant présent.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comprendre le calcul.</strong> Les calculs utilisent des
+bornes UTC en millisecondes, avec une fin exclusive. Du 1er au 31 mars
+signifie jusqu'au 1er avril à minuit dans le fuseau choisi. Une période
+entièrement future ou vide est refusée. Trente jours civils peuvent
+représenter une durée différente de <code>30 × 24 h</code> lorsqu'un
+changement d'heure intervient.</p>
+<h3 id="calcul-des-valeurs-et-des-points">Calcul des valeurs et des
+points</h3>
+<p>Les compteurs cumulatifs utilisent leurs progressions d'index et leur
+coefficient ; les puissances et débits sont intégrés puis convertis dans
+l'unité du résultat configurée sur chaque compteur. Les cartes
+présentent le résultat sur la période globale. Les courbes et barres
+temporelles recalculent la consommation sur chaque intervalle
+journalier, mensuel ou annuel configuré.</p>
+<p>Un KPI conserve sa formule et sa périodicité. Un ratio mensuel est
+recalculé depuis les sources de chaque mois ; le résultat de la carte
+annuelle n'est pas la somme des ratios mensuels. Les filtres
+géographiques du dashboard ne transforment pas un KPI de tout le site en
+KPI d'un bâtiment.</p>
+<h3 id="choisir-une-référence-temporelle">Choisir une référence
+temporelle</h3>
+<ul>
+<li><strong>Période précédente</strong> : un mois civil complet se
+compare au mois civil précédent, une année civile complète à la
+précédente. Dans les autres cas, la référence précède immédiatement la
+sélection et a la même durée écoulée.</li>
+<li><strong>Même période N−1</strong> : les deux bornes sont décalées de
+12 mois dans le fuseau choisi. Une date telle que le 29 février peut
+être ajustée ; consultez les bornes de référence calculées.</li>
+</ul>
+<p>Un mois courant incomplet ne se compare donc pas automatiquement au
+mois précédent entier. La comparaison du dashboard est distincte de
+l'objectif d'un KPI : le premier compare deux résultats, le second
+applique la cible définie dans le KPI.</p>
+<p><strong>Appliquer</strong> change la sélection de consultation ;
+<strong>Actualiser</strong> relance la lecture. Ces actions
+n’enregistrent pas de nouveaux réglages par défaut en mode consultation.
+Rouvrir la vue restaure sa définition enregistrée.</p>
+<h2 id="5-qualité-données-manquantes-et-lecture-des-graphiques">5.
+Qualité, données manquantes et lecture des graphiques</h2>
+<p>Zéro et absence sont distingués : une valeur absente s’affiche « — ».
+Les résultats partiels sont signalés discrètement par
+<strong>Partiel</strong>, en gris près de la période. Le survol explique
+l’état ; un clic ouvre la couverture des sources. Une période civile
+simplement en cours ne déclenche pas d’avertissement supplémentaire. Les
+erreurs empêchant la lecture restent explicitement visibles. Pendant une
+nouvelle lecture, les anciennes valeurs sont atténuées ; après échec,
+elles sont marquées <strong>Valeurs non actualisées</strong>. Un widget
+en erreur dispose de <strong>Réessayer</strong> sans bloquer les autres
+widgets.</p>
+<p>Une comparaison affiche
+<code>(valeur courante − référence) / référence × 100</code> dès que les
+deux valeurs sont disponibles et finies et que la référence est non
+nulle. Si une des périodes n’est couverte que partiellement, le
+pourcentage reste visible avec un astérisque discret, sans prorata ni
+projection. Survoler la comparaison explique la couverture partielle.
+Une référence absente ou égale à zéro laisse le pourcentage
+indisponible, avec une explication dans l’infobulle.</p>
+<p>Par exemple, 120 kWh contre 100 kWh donnent <strong>+20 %</strong>.
+Ce signe décrit une variation, pas un verdict métier : une augmentation
+de production peut être souhaitable, une augmentation de consommation
+peut nécessiter une analyse.</p>
+<p>Les données des graphiques et la couverture des sources sont
+accessibles dans des volets dépliables. La couverture indique les bornes
+et le nombre de relevés ; elle ne garantit pas à elle seule l’absence de
+lacunes entre les relevés. Une répartition circulaire utilise les
+valeurs mesurées non négatives dont le total est strictement positif.
+Une couverture partielle ou un compteur sans relevé ne bloque pas les
+autres valeurs : l’indicateur <strong>Partiel</strong> précise, au
+survol ou dans son détail, que les pourcentages portent sur les données
+disponibles, sans projection. Les catégories sans mesure restent
+identifiées dans la légende et le détail, sans être transformées en
+zéros mesurés. Si toutes les données manquent, si le total est nul ou si
+une valeur est négative, un message spécifique l’indique. La répartition
+n’accepte pas de comparaison temporelle.</p>
+<p><strong>Comprendre le calcul — agrégation partielle.</strong> Un
+total scalaire peut additionner les valeurs disponibles et rester marqué
+partiel si un contributeur manque. Les points d'une série regroupée sont
+plus stricts : si un contributeur du groupe manque sur l'intervalle, le
+point agrégé est absent. Cela évite de représenter une baisse
+artificielle de la courbe comme une baisse réelle de consommation.</p>
+<p>Avec 200 kWh d'éclairage, 600 kWh de chauffage et des prises sans
+mesure, un donut présente <strong>25 %</strong> et <strong>75 %</strong>
+sur les <strong>800 kWh mesurés</strong>. Il ne prouve pas que les
+prises consomment zéro ni que ces parts couvrent tout le bâtiment. S'il
+y a plus de huit catégories, les sept premières sont conservées et les
+suivantes réunies dans <strong>Autres</strong> ; les contributeurs
+restent consultables dans le détail.</p>
+<p>Vérifiez les bornes et le nombre de points dans <strong>Couverture
+des sources</strong>, puis les valeurs dans le détail des données. Une
+intégration peut relier deux relevés éloignés : la couverture des
+extrémités ne suffit pas à garantir une mesure continue.</p>
+<h2 id="6-enregistrement-publication-et-droits">6. Enregistrement,
+publication et droits</h2>
+<p>Les définitions sont personnelles, propres au projet et retrouvées
+depuis un autre navigateur. <strong>Annuler</strong> restaure la
+dernière version enregistrée. Un conflit entre deux onglets conserve la
+copie de travail et propose <strong>Enregistrer une copie</strong> ou
+<strong>Recharger la version enregistrée</strong>.</p>
+<h3 id="enregistrer-ou-consulter">Enregistrer ou consulter</h3>
+<p><strong>Appliquer</strong> un widget le place dans la copie de
+travail ; <strong>Enregistrer</strong> conserve le dashboard complet. Un
+aperçu ne sauvegarde pas la définition. En consultation, changer la
+période puis appliquer ne remplace pas les filtres enregistrés. Une
+duplication crée une définition indépendante ; elle ne duplique pas les
+mesures.</p>
+<p>Les révisions empêchent qu'un onglet écrase silencieusement les
+modifications d'un autre. En cas de conflit, conservez votre travail
+avec <strong>Enregistrer une copie</strong> ou rechargez la définition
+du serveur avant de reprendre les changements.</p>
+<h3 id="publier-dans-la-vue-occupant">Publier dans la vue occupant</h3>
+<p>Dans l'éditeur, cochez <strong>Disponible dans la vue
+occupant</strong>, puis enregistrez. Le dashboard apparaît en lecture
+dans le choix de vue de la page occupant. Seul son propriétaire conserve
+les actions de modification et de retrait de la publication. Décochez
+l'option et enregistrez pour le retirer de cette liste.</p>
+<p>La publication le rend consultable par les comptes disposant de
+<code>energy.view_public</code> ou <code>energy.view</code> ; elle ne
+crée pas un accès anonyme ni une liste de destinataires. Ces comptes
+doivent avoir terminé le changement de mot de passe requis. Vérifiez les
+périmètres et les résultats avant de publier.</p>
+<p>La vue occupant conserve la période choisie. Sa localisation globale
+s'applique si le dashboard n'impose pas déjà de localisation ; les
+réglages locaux des widgets conservent leur priorité. Les KPI restent
+liés à leurs sources propres. Les badges signalent les périmètres
+imposés. Le choix du dashboard peut être retrouvé par l'URL
+<code>?dashboard=ID</code>, sous réserve des droits et de sa
+publication. Si aucune vue n'est publiée, la page affiche un état
+vide.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Droit et propriété</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Créer et consulter ses dashboards personnels</td>
+<td><code>energy.view</code></td>
+</tr>
+<tr>
+<td>Modifier, supprimer ou publier une définition</td>
+<td><code>energy.view</code>, propriétaire du dashboard</td>
+</tr>
+<tr>
+<td>Lire un dashboard publié</td>
+<td><code>energy.view_public</code> ou <code>energy.view</code></td>
+</tr>
+<tr>
+<td>Modifier les compteurs ou les KPI utilisés</td>
+<td>Droits propres aux éditeurs correspondants</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conserver-ses-vues">Conserver ses vues</h3>
+<p>Enregistrer le dashboard avant de quitter la page. Pour les
+sauvegardes et les restaurations, contacter l’administrateur : les vues
+et les mesures doivent toutes deux être conservées.</p>
+<h2 id="7-limites-et-diagnostic">7. Limites et diagnostic</h2>
+<ul>
+<li>20 dashboards par compte et projet, 20 widgets par dashboard.</li>
+<li>Les widgets de compteurs n’ont pas de plafond de 128 sources : leurs
+valeurs sont calculées par lots, sans troncature du périmètre. Les
+tableaux conservent toutes les lignes et les paginent par 20.</li>
+<li>Les courbes peuvent regrouper des centaines de compteurs par usage
+ou localisation ; les nouvelles courbes proposent le regroupement par
+usage. La limite de 8 porte sur les séries affichées après regroupement.
+Le mode <strong>Par compteur</strong> reste disponible pour comparer des
+compteurs individuellement. Les barres temporelles agrègent tous les
+compteurs sélectionnés dans une série.</li>
+<li>Les widgets de KPI conservent leurs limites propres de définitions
+et de sources.</li>
+<li>20 catégories pour les barres ; 8 secteurs pour les répartitions,
+avec regroupement en <strong>Autres</strong> et détail dans le tableau
+accessible.</li>
+<li>Périodes de dix ans maximum, sous réserve des limites plus strictes
+du moteur KPI sur les relevés et les points de courbe. Une limite
+dépassée demande de réduire la sélection ; les résultats ne sont pas
+tronqués silencieusement.</li>
+<li>Consultation sur une colonne sur écran étroit ; édition de grille
+prévue sur ordinateur.</li>
+<li>Pas de partage d'édition entre propriétaires, d'export propre aux
+widgets ou d'actualisation automatique des dashboards personnels.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Vérification ou action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Le widget ne retourne aucun compteur</td>
+<td>Intersection des filtres, localisation des compteurs et
+activation.</td>
+</tr>
+<tr>
+<td>Deux widgets diffèrent malgré les filtres globaux</td>
+<td>Réglages locaux et sources KPI à périmètre fixe.</td>
+</tr>
+<tr>
+<td>Double comptage refusé</td>
+<td>Retirer le parent ou ses descendants de la sélection explicite d'un
+agrégat.</td>
+</tr>
+<tr>
+<td>Regroupement par usage refusé</td>
+<td>Ne garder qu'une étiquette effective par compteur dans les usages
+sélectionnés.</td>
+</tr>
+<tr>
+<td>Unités incompatibles</td>
+<td>Réduire le périmètre ou afficher les compteurs dans un tableau.</td>
+</tr>
+<tr>
+<td>Donut indisponible</td>
+<td>Total nul, données toutes absentes, valeur négative ou comparaison
+active.</td>
+</tr>
+<tr>
+<td>Trop de séries</td>
+<td>Regrouper par usage ou localisation ; contrôler les huit séries
+finales.</td>
+</tr>
+<tr>
+<td>Consommations par usage refuse les filtres</td>
+<td>Une localisation et un usage maximum, descendants inclus, sans
+comparaison ni sélection de compteurs.</td>
+</tr>
+<tr>
+<td>Valeurs anciennes après erreur</td>
+<td>Vérifier Historian puis utiliser Réessayer ou Actualiser.</td>
+</tr>
+<tr>
+<td>Évolution en pourcentage absente</td>
+<td>Référence manquante, nulle ou résultat non fini ; consulter
+l'infobulle.</td>
+</tr>
+<tr>
+<td>Dashboard absent de la vue occupant</td>
+<td>Publication enregistrée, droits et compte autorisé à consulter.</td>
+</tr>
+<tr>
+<td>Enregistrement refusé</td>
+<td>Révision concurrente, quota, disposition ou stockage ; conserver la
+copie de travail.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sources-de-consommation-par-période">Sources de consommation par
+période</h3>
+<p>Les widgets acceptent les compteurs de type <strong>Consommation par
+période</strong>, y compris dans une sélection contenant des compteurs à
+index ou en puissance. Pour une source mensuelle, choisissez des mois
+complets (ou une année complète) et le même fuseau que celui du
+compteur. Dans un widget à courbes ou barres par temps, choisissez la
+granularité mensuelle ou annuelle. Une granularité plus fine ou une
+période tronquée produit une valeur indisponible, sans prorata. Une
+valeur datée de n'importe quel jour du mois représente le mois entier,
+dans le fuseau du compteur. Une seule valeur est attendue par période,
+comme décrit dans <a href="ENERGY_METERS.md#consommation-par-période">le
+guide des compteurs</a>.</p>
+</body>
+</html>

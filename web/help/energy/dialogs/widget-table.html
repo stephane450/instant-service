@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Tableau de valeurs</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-un-tableau-de-valeurs"
+id="toc-configurer-un-tableau-de-valeurs">Configurer un tableau de
+valeurs</a>
+<ul>
+<li><a href="#choisir-les-données" id="toc-choisir-les-données">Choisir
+les données</a></li>
+<li><a href="#hériter-ou-personnaliser-les-filtres"
+id="toc-hériter-ou-personnaliser-les-filtres">Hériter ou personnaliser
+les filtres</a>
+<ul>
+<li><a href="#les-lignes-sont-elles-additionnées-"
+id="toc-les-lignes-sont-elles-additionnées-">Les lignes sont-elles
+additionnées ?</a></li>
+</ul></li>
+<li><a href="#vérifier-et-conserver"
+id="toc-vérifier-et-conserver">Vérifier et conserver</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-un-tableau-de-valeurs">Configurer un tableau de
+valeurs</h1>
+<p>Le tableau présente les résultats et leurs informations de lecture
+sous forme de lignes. Il accepte des compteurs ou des KPI.</p>
+<h2 id="choisir-les-données">Choisir les données</h2>
+<ol type="1">
+<li>Saisir un <strong>nom</strong> qui identifie le contenu du
+tableau.</li>
+<li>Choisir la source <strong>Compteurs</strong> ou
+<strong>KPI</strong>.</li>
+<li>Pour les KPI, sélectionner les indicateurs à afficher.</li>
+<li>Choisir les <strong>décimales</strong>, de 0 à 4.</li>
+<li>Vérifier la période et, si nécessaire, la comparaison.</li>
+</ol>
+<p>Les KPI conservent leurs propres sources et règles de calcul. Leur
+sélection ne devient pas une sélection de compteurs.</p>
+<h2 id="hériter-ou-personnaliser-les-filtres">Hériter ou personnaliser
+les filtres</h2>
+<h3 id="les-lignes-sont-elles-additionnées-">Les lignes sont-elles
+additionnées ?</h3>
+<p>Le tableau présente les compteurs ou KPI séparément. Une ligne de
+compteur contient sa consommation calculée sur la période ; une ligne de
+KPI contient le résultat de sa formule. Il n’existe pas ici de fonction
+de regroupement à choisir.</p>
+<p>Exemple : un compteur général à 100 kWh et son sous-compteur à 40 kWh
+peuvent être affichés ensemble pour comparaison. Ne pas additionner ces
+deux lignes pour annoncer 140 kWh : les 40 kWh peuvent déjà faire partie
+des 100 kWh. Les lignes peuvent aussi avoir des unités différentes ;
+leur juxtaposition ne rend pas ces valeurs additionnables.</p>
+<p>Avec <strong>Hériter</strong>, le tableau suit le dashboard. Une
+exception locale remplace le réglage correspondant : période, périmètre
+ou autre filtre disponible. Dans les filtres des compteurs, une
+sélection vide signifie tous les éléments du périmètre autorisé. Pour
+une source KPI, sélectionner au moins un indicateur.</p>
+<p>Exemple : afficher les consommations des compteurs d’un étage pour le
+mois courant.</p>
+<h2 id="vérifier-et-conserver">Vérifier et conserver</h2>
+<p>Utiliser <strong>Aperçu</strong> pour vérifier les lignes, les unités
+et les avertissements. Un tiret ou un résultat indisponible ne signifie
+pas nécessairement zéro. Cliquer sur <strong>Appliquer</strong>, puis
+<strong>Enregistrer</strong> le dashboard. <strong>Annuler</strong>
+ferme le dialogue sans appliquer les changements.</p>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2025 Stéphane Berruer
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ -->
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="rights.pageTitle">Droits &amp; Utilisateurs - Administration</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/common/navbar.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/rights.css">
+    <link rel="stylesheet" href="/common/ui-dialogs.css">
+    <script src="/common/i18n-common.js" defer></script>
+    <script src="/admin/rights-i18n.js" defer></script>
+    <script src="/common/i18n.js" defer></script>
+    <script src="/common/auth-widget.js" defer></script>
+    <script src="/admin/configuration-link.js" defer></script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="/" class="navbar-brand">Instant Service</a>
+        <div class="navbar-title" data-i18n="rights.title">Droits &amp; Utilisateurs</div>
+        <div class="navbar-actions" id="navbar-actions">
+            <a href="/admin/" class="navbar-button" data-i18n="rights.backAdmin">Retour Admin</a>
+            <a href="/assistant/" class="navbar-button" data-i18n="rights.backAssistant">Retour Assistant</a>
+        </div>
+    </div>
+
+    <div class="page-layout">
+        <div class="admin-container">
+
+            <!-- Onglets -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="users" data-i18n="rights.tabUsers">Utilisateurs</button>
+                <button class="tab-btn" data-tab="profiles" data-i18n="rights.tabProfiles">Profils</button>
+                <button class="tab-btn" data-tab="custom-rights" data-i18n="rights.tabCustomRights">Droits personnalisés</button>
+                <button class="tab-btn" data-tab="builtin-rights" data-i18n="rights.tabBuiltinCatalog">Catalogue builtin</button>
+            </div>
+
+            <!-- ── Onglet Utilisateurs ── -->
+            <div id="tab-users" class="tab-panel active">
+                <div class="panel-toolbar">
+                    <button class="btn btn-primary" id="btn-new-user" data-i18n="rights.newUser">+ Nouvel utilisateur</button>
+                </div>
+
+                <div class="inline-form" id="user-form" style="display:none">
+                    <div class="form-field">
+                        <label for="user-username-input" data-i18n="rights.username">Nom d'utilisateur</label>
+                        <input type="text" id="user-username-input" placeholder="Nom d'utilisateur *" data-i18n-placeholder="rights.usernamePlaceholder" maxlength="60">
+                    </div>
+                    <div class="form-field">
+                        <label for="user-password-input" data-i18n="rights.password">Mot de passe</label>
+                        <input type="password" id="user-password-input" placeholder="Mot de passe *" data-i18n-placeholder="rights.passwordPlaceholder" maxlength="200">
+                    </div>
+                    <div class="rights-checklist" id="user-profiles-checklist"></div>
+                    <div class="inline-form-actions">
+                        <button class="btn btn-primary" id="btn-save-user" data-i18n="rights.create">Créer</button>
+                        <button class="btn btn-cancel" id="btn-cancel-user" data-i18n="rights.cancel">Annuler</button>
+                        <button class="btn btn-danger" id="btn-revoke-persistent" style="display:none" data-i18n="rights.revokePersistent">Révoquer les connexions persistantes</button>
+                    </div>
+                </div>
+
+                <div class="rights-table-wrap">
+                    <table class="documents-table" id="users-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="rights.username">Utilisateur</th>
+                                <th data-i18n="rights.profiles">Profils</th>
+                                <th data-i18n="rights.active">Actif</th>
+                                <th data-i18n="rights.mfa">MFA</th>
+                                <th data-i18n="rights.actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="5" class="loading-state" data-i18n="rights.loading">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── Onglet Profils ── -->
+            <div id="tab-profiles" class="tab-panel">
+                <div class="panel-toolbar">
+                    <button class="btn btn-primary" id="btn-new-profile" data-i18n="rights.newProfile">+ Nouveau profil</button>
+                </div>
+
+                <div class="inline-form" id="profile-form" style="display:none">
+                    <input type="hidden" id="profile-editing-name">
+                    <div class="form-field">
+                        <label for="profile-name-input" data-i18n="rights.profileName">Nom du profil</label>
+                        <input type="text" id="profile-name-input" placeholder="Nom du profil *" data-i18n-placeholder="rights.profileNamePlaceholder" maxlength="60">
+                    </div>
+                    <div class="form-field">
+                        <label for="profile-desc-input" data-i18n="rights.description">Description</label>
+                        <input type="text" id="profile-desc-input" placeholder="Description" data-i18n-placeholder="rights.description" maxlength="250">
+                    </div>
+                    <div class="rights-section">
+                        <div class="rights-section-title" data-i18n="rights.builtinRights">Droits builtin</div>
+                        <div id="profile-builtin-checklist"></div>
+                    </div>
+                    <div class="rights-section">
+                        <div class="rights-section-title" data-i18n="rights.customRights">Droits personnalisés</div>
+                        <div class="rights-checklist" id="profile-custom-checklist"></div>
+                    </div>
+                    <div class="inline-form-actions">
+                        <button class="btn btn-primary" id="btn-save-profile" data-i18n="rights.create">Créer</button>
+                        <button class="btn btn-cancel" id="btn-cancel-profile" data-i18n="rights.cancel">Annuler</button>
+                    </div>
+                </div>
+
+                <div id="profiles-list">
+                    <div class="loading-state" data-i18n="rights.loading">Chargement...</div>
+                </div>
+            </div>
+
+            <!-- ── Onglet Droits personnalisés ── -->
+            <div id="tab-custom-rights" class="tab-panel">
+                <div class="panel-toolbar">
+                    <button class="btn btn-primary" id="btn-new-custom-right" data-i18n="rights.newCustomRight">+ Nouveau droit</button>
+                </div>
+
+                <div class="inline-form" id="custom-right-form" style="display:none">
+                    <input type="hidden" id="custom-right-editing-name">
+                    <div class="form-field">
+                        <label for="custom-right-name-input" data-i18n="rights.rightName">Nom du droit</label>
+                        <input type="text" id="custom-right-name-input" placeholder="ex: pilote_chaudiere *" data-i18n-placeholder="rights.rightNamePlaceholder" maxlength="80">
+                    </div>
+                    <div class="form-field">
+                        <label for="custom-right-desc-input" data-i18n="rights.description">Description</label>
+                        <input type="text" id="custom-right-desc-input" placeholder="Description" data-i18n-placeholder="rights.description" maxlength="250">
+                    </div>
+                    <div class="inline-form-actions">
+                        <button class="btn btn-primary" id="btn-save-custom-right" data-i18n="rights.create">Créer</button>
+                        <button class="btn btn-cancel" id="btn-cancel-custom-right" data-i18n="rights.cancel">Annuler</button>
+                    </div>
+                </div>
+
+                <div class="rights-table-wrap">
+                    <table class="documents-table" id="custom-rights-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="rights.name">Nom</th>
+                                <th data-i18n="rights.description">Description</th>
+                                <th data-i18n="rights.actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="custom-rights-tbody">
+                            <tr><td colspan="3" class="loading-state" data-i18n="rights.loading">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── Onglet Catalogue builtin (lecture seule) ── -->
+            <div id="tab-builtin-rights" class="tab-panel">
+                <p class="rights-hint" data-i18n="rights.builtinHint">Catalogue fixe des droits builtin, déclarés en dur par le système (un module + une action).</p>
+                <div id="builtin-rights-list">
+                    <div class="loading-state" data-i18n="rights.loading">Chargement...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale suppression -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h2 data-i18n="rights.confirmDeleteTitle">Confirmer la suppression</h2>
+            <p><span data-i18n="rights.confirmDeletePrompt">Êtes-vous sûr de vouloir supprimer</span> <strong id="delete-target-name"></strong> ?</p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancel-delete" data-i18n="rights.cancel">Annuler</button>
+                <button class="btn btn-danger" id="confirm-delete" data-i18n="rights.delete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale réinitialisation mot de passe -->
+    <div class="modal" id="reset-password-modal">
+        <div class="modal-content">
+            <h2 data-i18n="rights.resetPasswordTitle">Réinitialiser le mot de passe</h2>
+            <p><span data-i18n="rights.newPasswordFor">Nouveau mot de passe pour</span> <strong id="reset-password-target-name"></strong> :</p>
+            <input type="password" id="reset-password-input" placeholder="Nouveau mot de passe" data-i18n-placeholder="rights.newPasswordPlaceholder" maxlength="200" style="width:100%">
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancel-reset-password" data-i18n="rights.cancel">Annuler</button>
+                <button class="btn btn-primary" id="confirm-reset-password" data-i18n="rights.validate">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/common/error-banner.js" data-required-rights="admin.view,admin.manage_profiles" data-forbidden="banner"></script>
+    <script src="/common/ui-dialogs.js"></script>
+    <script src="/admin/rights.js"></script>
+</body>
+</html>

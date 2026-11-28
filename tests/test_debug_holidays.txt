@@ -1,0 +1,11 @@
+global holiday_system {
+    tempHolidays: Holidays;
+}
+
+function main() {
+    if (true && tempHolidays.is_empty()) {
+        println("OK");
+    } else {
+        println("NOK");
+    }
+}

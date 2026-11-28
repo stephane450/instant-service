@@ -1,0 +1,7 @@
+
+=== Test Fonctions Typées ===
+Moyenne(10, 20, 30): 20
+Message: Alice a 30 ans
+est_pair(4): true
+est_pair(7): false
+factorielle(5): 120

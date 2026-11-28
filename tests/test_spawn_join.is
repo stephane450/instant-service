@@ -1,0 +1,34 @@
+// Golden test: spawn/join (exécution parallèle)
+// NOTE: les fonctions spawnées n'impriment volontairement rien (contrairement à
+// tests-archive/test_all_features.txt) car l'ordre d'entrelacement des threads
+// n'est pas déterministe et rendrait ce golden test intermittent.
+
+function calcul_lourd(n: int): int {
+    var result = 0;
+    foreach (i in range(n)) {
+        result = result + i;
+    }
+    return result;
+}
+
+function calcul_avec_delay(x: int): int {
+    var sum = 0;
+    foreach (i in range(1000)) {
+        sum = sum + 1;
+    }
+    return x * x;
+}
+
+function main() {
+    println("\n=== Test Spawn/Join ===");
+
+    var h1 = spawn calcul_lourd(100);
+    var h2 = spawn calcul_lourd(200);
+    var h3 = spawn calcul_avec_delay(10);
+
+    var r1 = join h1;
+    var r2 = join h2;
+    var r3 = join h3;
+
+    println("Résultats: " + str(r1) + ", " + str(r2) + ", " + str(r3));
+}

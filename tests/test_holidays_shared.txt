@@ -1,0 +1,35 @@
+// Test du partage de Holidays entre plusieurs StateScheduler
+global frenchHolidays : Holidays;
+
+// Ajouter quelques jours fériés
+frenchHolidays.add_date("2025-01-01");  // Jour de l'an
+frenchHolidays.add_date("2025-05-01");  // Fête du travail
+frenchHolidays.add_date("2025-07-14");  // Fête nationale
+frenchHolidays.add_date("2025-12-25");  // Noël
+
+// Sauvegarder les holidays (créera frenchHolidays.json)
+frenchHolidays.save();
+
+// Créer plusieurs schedulers qui partagent les mêmes holidays
+global eclairage : StateScheduler { holidays: frenchHolidays };
+global chauffage : StateScheduler { holidays: frenchHolidays };
+global climatisation : StateScheduler { holidays: frenchHolidays };
+
+// Configurer les schedulers
+eclairage.add_state(0, "Éteint", "#000000");
+eclairage.add_state(1, "Allumé", "#ffff00");
+eclairage.add_interval(0, 8, 0, 18, 0, 1);  // Lundi 8h-18h
+
+chauffage.add_state(0, "Arrêt", "#0000ff");
+chauffage.add_state(1, "Confort", "#ff0000");
+chauffage.add_interval(0, 6, 0, 22, 0, 1);  // Lundi 6h-22h
+
+// Sauvegarder tous les schedulers
+// Chaque scheduler sauvegarde dans son fichier .json avec une référence à "frenchHolidays"
+eclairage.save();
+chauffage.save();
+climatisation.save();
+
+println("Holidays et Schedulers sauvegardés !");
+println("- frenchHolidays.json contient les jours fériés");
+println("- eclairage.json, chauffage.json, climatisation.json contiennent 'holidays_ref_name': 'frenchHolidays'");

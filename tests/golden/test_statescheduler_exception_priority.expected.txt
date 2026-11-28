@@ -1,0 +1,7 @@
+Avant les exceptions: 1
+Premier niveau: 2
+Priorite et ordre: 3
+Retour au premier niveau: 2
+Retour a la semaine: 1
+Fin incluse: 2
+Hors periode: 1

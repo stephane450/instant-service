@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstantService</title>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="/index.css">
+    <script src="/common/i18n-common.js"></script>
+    <script src="/common/i18n.js"></script>
+    <script src="/common/branding.js"></script>
+</head>
+<body>
+    <main class="home-main">
+        <header class="home-heading">
+            <div>
+                <p class="eyebrow"><span class="status-indicator" aria-hidden="true"></span> <span data-i18n="home.workspace">Espace de travail</span></p>
+                <h1 data-i18n="home.modules">Modules</h1>
+                <p class="subtitle" id="brandTagline" data-i18n="home.subtitle">Accédez aux outils de supervision, de configuration et de développement.</p>
+            </div>
+        </header>
+
+        <div class="module-groups">
+            <section class="module-group" data-module-group>
+                <h2 data-i18n="home.operations">Supervision &amp; exploitation</h2>
+                <nav class="module-list" aria-label="Supervision et exploitation" data-i18n-aria-label="home.operations">
+                    <a href="/viewer/runtime.html" class="module-link" hidden data-module="designer" data-kind="runtime">
+                        <span class="module-symbol"><i data-lucide="activity" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.runtime">Runtime</span>
+                            <span class="module-description" data-i18n="home.runtime.description">Vues et variables en temps réel</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/schedulers/" class="module-link" hidden data-module="schedulers" data-kind="schedulers">
+                        <span class="module-symbol"><i data-lucide="calendar-days" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.schedulers">Planification</span>
+                            <span class="module-description" data-i18n="home.schedulers.description">Horaires, états et périodes spéciales</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/acquisition/" class="module-link" hidden data-module="acquisition" data-kind="acquisition">
+                        <span class="module-symbol"><i data-lucide="cable" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.acquisition">Acquisition terrain</span>
+                            <span class="module-description" data-i18n="home.acquisition.description">Connexions et points de mesure</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/energy/" class="module-link" hidden data-module="energy_manager" data-kind="energy">
+                        <span class="module-symbol"><i data-lucide="zap" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.energy">Energy Manager</span>
+                            <span class="module-description" data-i18n="home.energy.description">Compteurs, usages et consommations</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </nav>
+            </section>
+
+            <section class="module-group" data-module-group>
+                <h2 data-i18n="home.design">Conception &amp; administration</h2>
+                <nav class="module-list" aria-label="Conception et administration" data-i18n-aria-label="home.design">
+                    <a href="/designer/" class="module-link" hidden data-module="designer" data-kind="designer">
+                        <span class="module-symbol"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.designer">Designer graphique</span>
+                            <span class="module-description" data-i18n="home.designer.description">Créer des synoptiques de supervision</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/editor/" class="module-link" hidden data-module="editor" data-kind="editor">
+                        <span class="module-symbol"><i data-lucide="code-2" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.editor">Éditeur de code</span>
+                            <span class="module-description" data-i18n="home.editor.description">Développer et recharger le contexte</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/assistant/" class="module-link" hidden data-module="assistant" data-kind="assistant">
+                        <span class="module-symbol"><i data-lucide="bot" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.assistant">Instant Assistant</span>
+                            <span class="module-description" data-i18n="home.assistant.description">Documentation et base de connaissances</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="/admin/" class="module-link" hidden data-module="admin" data-kind="admin">
+                        <span class="module-symbol"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+                        <span class="module-copy">
+                            <span class="module-title" data-i18n="home.admin">Administration</span>
+                            <span class="module-description" data-i18n="home.admin.description">Droits, utilisateurs et services</span>
+                        </span>
+                        <i class="module-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                    </a>
+                </nav>
+            </section>
+        </div>
+
+        <footer class="home-footer">
+            <span id="brandFooterText">InstantService</span>
+            <span data-i18n="home.footer">Plateforme d’automatisation et de supervision</span>
+        </footer>
+    </main>
+
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/topbar.js"></script>
+    <script src="/common/lucide.min.js"></script>
+    <script>
+        const brandingPromise = window.InstantServiceBrandingPromise instanceof Promise
+            ? window.InstantServiceBrandingPromise
+            : Promise.resolve({});
+
+        function applyHomeBranding(branding) {
+            if (!branding) return;
+            if (branding.pageTitle) document.title = branding.pageTitle;
+            if (branding.tagline) {
+                const tagline = document.getElementById('brandTagline');
+                tagline.removeAttribute('data-i18n');
+                tagline.textContent = branding.tagline;
+            }
+            if (branding.footerText) document.getElementById('brandFooterText').textContent = branding.footerText;
+        }
+        brandingPromise.then(applyHomeBranding);
+        window.addEventListener('instantservice:brandingchange', () => applyHomeBranding(window.InstantServiceBranding));
+
+        Promise.all([
+            fetch('/api/modules').then(response => response.ok ? response.json() : Promise.reject(new Error('Configuration indisponible'))),
+            fetch('/api/auth/me').then(response => response.ok ? response.json() : null)
+        ])
+            .then(([modules, user]) => {
+                const links = Array.from(document.querySelectorAll('.module-link[data-module]'));
+                const visibleLinks = [];
+
+                links.forEach(link => {
+                    link.hidden = modules[link.dataset.module] === false ||
+                        !window.InstantServiceTopbar.canAccessModule(link.dataset.kind, user);
+                    if (!link.hidden) {
+                        link.href = window.InstantServiceTopbar.modulePath(link.dataset.kind, user, link.href);
+                        visibleLinks.push(link);
+                    }
+                });
+
+                document.querySelectorAll('[data-module-group]').forEach(group => {
+                    group.hidden = !group.querySelector('.module-link:not([hidden])');
+                });
+
+                if (visibleLinks.length === 1) {
+                    window.location.replace(visibleLinks[0].href);
+                }
+            })
+            .catch(() => {});
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Import et export CSV des compteurs</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#importer-et-exporter-les-compteurs-energy-en-csv"
+id="toc-importer-et-exporter-les-compteurs-energy-en-csv">Importer et
+exporter les compteurs Energy en CSV</a>
+<ul>
+<li><a href="#1-préparer-son-import" id="toc-1-préparer-son-import">1.
+Préparer son import</a>
+<ul>
+<li><a href="#choisir-entre-noms-et-identifiants"
+id="toc-choisir-entre-noms-et-identifiants">Choisir entre noms et
+identifiants</a></li>
+</ul></li>
+<li><a href="#2-premier-exemple--créer-une-branche"
+id="toc-2-premier-exemple--créer-une-branche">2. Premier exemple : créer
+une branche</a>
+<ul>
+<li><a href="#référentiel-utilisé-par-tous-les-exemples"
+id="toc-référentiel-utilisé-par-tous-les-exemples">Référentiel utilisé
+par tous les exemples</a></li>
+<li><a href="#fichier-de-création" id="toc-fichier-de-création">Fichier
+de création</a></li>
+<li><a href="#minimum-pour-un-compteur-cumulatif-depuis-questdb"
+id="toc-minimum-pour-un-compteur-cumulatif-depuis-questdb">Minimum pour
+un compteur cumulatif depuis QuestDB</a></li>
+<li><a href="#minimum-pour-un-compteur-cumulatif-depuis-le-contexte"
+id="toc-minimum-pour-un-compteur-cumulatif-depuis-le-contexte">Minimum
+pour un compteur cumulatif depuis le contexte</a></li>
+<li><a href="#minimum-pour-une-puissance-ou-un-débit"
+id="toc-minimum-pour-une-puissance-ou-un-débit">Minimum pour une
+puissance ou un débit</a></li>
+<li><a href="#minimum-pour-une-estimation"
+id="toc-minimum-pour-une-estimation">Minimum pour une
+estimation</a></li>
+<li><a href="#récapitulatif-des-fichiers-minimaux-de-création"
+id="toc-récapitulatif-des-fichiers-minimaux-de-création">Récapitulatif
+des fichiers minimaux de création</a></li>
+<li><a href="#valider-puis-appliquer"
+id="toc-valider-puis-appliquer">Valider puis appliquer</a></li>
+</ul></li>
+<li><a href="#3-modifier-des-compteurs-existants"
+id="toc-3-modifier-des-compteurs-existants">3. Modifier des compteurs
+existants</a>
+<ul>
+<li><a href="#comprendre-le-rôle-de-lidentifiant"
+id="toc-comprendre-le-rôle-de-lidentifiant">Comprendre le rôle de
+l’identifiant</a></li>
+<li><a
+href="#colonne-absente-et-cellule-vide--deux-intentions-différentes"
+id="toc-colonne-absente-et-cellule-vide--deux-intentions-différentes">Colonne
+absente et cellule vide : deux intentions différentes</a></li>
+<li><a href="#exemples-de-mises-à-jour-ciblées"
+id="toc-exemples-de-mises-à-jour-ciblées">Exemples de mises à jour
+ciblées</a></li>
+</ul></li>
+<li><a href="#4-référence-des-colonnes"
+id="toc-4-référence-des-colonnes">4. Référence des colonnes</a>
+<ul>
+<li><a href="#champs-selon-le-type-de-compteur"
+id="toc-champs-selon-le-type-de-compteur">Champs selon le type de
+compteur</a></li>
+</ul></li>
+<li><a href="#5-préparer-le-fichier-dans-un-tableur"
+id="toc-5-préparer-le-fichier-dans-un-tableur">5. Préparer le fichier
+dans un tableur</a>
+<ul>
+<li><a href="#séparateurs-nombres-et-guillemets"
+id="toc-séparateurs-nombres-et-guillemets">Séparateurs, nombres et
+guillemets</a></li>
+</ul></li>
+<li><a href="#6-exporter-et-transférer-une-configuration"
+id="toc-6-exporter-et-transférer-une-configuration">6. Exporter et
+transférer une configuration</a>
+<ul>
+<li><a href="#réimporter-dans-le-même-projet"
+id="toc-réimporter-dans-le-même-projet">Réimporter dans le même
+projet</a></li>
+<li><a href="#importer-dans-un-autre-projet"
+id="toc-importer-dans-un-autre-projet">Importer dans un autre
+projet</a></li>
+</ul></li>
+<li><a href="#7-résoudre-les-erreurs-et-avertissements"
+id="toc-7-résoudre-les-erreurs-et-avertissements">7. Résoudre les
+erreurs et avertissements</a></li>
+<li><a href="#voir-aussi" id="toc-voir-aussi">Voir aussi</a></li>
+<li><a href="#description-des-compteurs"
+id="toc-description-des-compteurs">Description des compteurs</a></li>
+<li><a href="#créer-des-usages-saisis-par-nom"
+id="toc-créer-des-usages-saisis-par-nom">Créer des usages saisis par
+nom</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="importer-et-exporter-les-compteurs-energy-en-csv">Importer et
+exporter les compteurs Energy en CSV</h1>
+<p>L’atelier CSV permet de créer plusieurs compteurs ou de modifier leur
+configuration à partir d’un fichier ou d’un tableau copié depuis Excel.
+Chaque import passe par une validation et un aperçu avant
+enregistrement. Les compteurs absents du fichier restent dans le
+projet.</p>
+<p>Ce guide concerne la <strong>configuration des compteurs</strong>. Le
+CSV ne transporte ni les mesures historiques ni les événements d’alerte.
+Il peut créer les usages inconnus saisis par nom avec l’option
+correspondante ; il ne crée pas les localisations.</p>
+<h2 id="1-préparer-son-import">1. Préparer son import</h2>
+<p>Avant de commencer :</p>
+<ul>
+<li>Créez les usages dans le projet cible, ou utilisez
+<code>usage_names</code> avec l’option <strong>Créer les usages inconnus
+saisis par nom</strong>. Créez au préalable les localisations
+nécessaires.</li>
+<li>Pour modifier des compteurs, exportez-les d’abord : leurs
+identifiants permettent de les retrouver sans les recréer. Conservez cet
+export pour pouvoir consulter les valeurs précédentes.</li>
+<li>Utilisez <strong>Exporter les référentiels</strong> pour retrouver
+les usages (<code>id;name</code>) et les localisations
+(<code>id;name;path</code>). Ces deux fichiers servent à la consultation
+; ils ne s’importent pas comme des compteurs.</li>
+<li>Vérifiez les chemins de mesure dans votre projet. Les chemins des
+exemples ci-dessous doivent être adaptés à vos sources réelles.</li>
+</ul>
+<p>La consultation et l’export CSV nécessitent le droit
+<code>energy.view</code> ; la validation et l’application nécessitent
+<code>energy.edit_meters</code>. L’option de création des usages exige
+aussi <code>energy.edit_usages</code>. L’accès à la seule vue publique
+ne donne pas accès à l’export CSV.</p>
+<h3 id="choisir-entre-noms-et-identifiants">Choisir entre noms et
+identifiants</h3>
+<p>Le modèle, l’export CSV et la copie du tableau utilisent
+<code>usage_names</code> et <code>location_name</code>. Vous pouvez
+modifier ces noms dans un tableur, puis réimporter le fichier en
+conservant la colonne <code>id</code> des compteurs.</p>
+<table>
+<thead>
+<tr>
+<th>Besoin</th>
+<th>Colonne conseillée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Préparer un tableau lisible pour une première création</td>
+<td><code>usage_names</code></td>
+</tr>
+<tr>
+<td>Modifier un export du même projet</td>
+<td>Utiliser <code>usage_names</code> et <code>location_name</code></td>
+</tr>
+<tr>
+<td>Distinguer deux usages portant le même nom</td>
+<td><code>usage_ids</code></td>
+</tr>
+<tr>
+<td>Affecter une localisation par son nom</td>
+<td><code>location_name</code></td>
+</tr>
+<tr>
+<td>Distinguer deux localisations portant le même nom</td>
+<td><code>location_id</code></td>
+</tr>
+<tr>
+<td>Transférer vers un projet ayant d’autres identifiants</td>
+<td><code>usage_names</code> et <code>location_name</code>, après
+vérification des noms dans le projet cible</td>
+</tr>
+</tbody>
+</table>
+<p>Pour plusieurs usages, séparez les valeurs par <code>|</code> :
+<code>Chauffage|Eclairage</code>. Ces usages sont des étiquettes : ils
+ne répartissent pas la consommation en pourcentages. Voir <a
+href="ENERGY_METERS.md#4-définir-les-usages">Définir les usages</a>.</p>
+<p>Pour retrouver un usage existant, les noms doivent correspondre
+exactement : casse, accents et espaces intérieurs comptent. Les espaces
+extérieurs des valeurs et des noms du référentiel sont ignorés. Si deux
+usages correspondent au même nom, l’import refuse de choisir : utilisez
+leurs identifiants.</p>
+<p><strong>Renseignez une seule des deux colonnes par ligne.</strong>
+Vous pouvez inclure les deux dans le fichier, mais l’une doit rester
+vide sur chaque ligne. Si les deux sont renseignées, même pour désigner
+le même usage, la ligne est refusée. Si une colonne d’usage est présente
+et qu’aucune valeur d’usage n’est fournie, la ligne est aussi refusée.
+Si les deux colonnes sont absentes, une mise à jour conserve les
+usages.</p>
+<p>Les doublons sont retirés avec avertissement ; les éléments vides,
+comme dans <code>Chauffage||Eclairage</code>, sont interdits. Le
+caractère <code>|</code> ne peut pas être utilisé à l’intérieur d’un nom
+importé par <code>usage_names</code> ; utilisez alors
+<code>usage_ids</code>. Les identifiants contenant <code>|</code> ne
+sont pas représentables dans ce format.</p>
+<p>Les noms sont convertis en identifiants lors de la validation. Un
+renommage ultérieur de l’usage conserve donc les rattachements déjà
+enregistrés. Un fichier qui utilise l’ancien nom devra, lui, être
+corrigé avant un nouvel import.</p>
+<p>Pour les localisations, <code>location_name</code> attend un nom
+exact et unique dans tout le projet, et non le chemin hiérarchique du
+référentiel. La casse, les accents et les espaces intérieurs comptent ;
+les espaces extérieurs sont ignorés. Deux localisations de même nom dans
+des branches différentes restent ambiguës : utilisez
+<code>location_id</code> à l’import pour les distinguer. Le CSV ne crée
+pas les localisations inconnues.</p>
+<p>Les anciennes colonnes <code>usage_ids</code> et
+<code>location_id</code> restent acceptées à l’import. Ne renseignez pas
+à la fois <code>location_name</code> et <code>location_id</code> sur une
+même ligne. Une cellule de localisation vide retire le rattachement si
+l’autre colonne ne fournit pas de valeur ; omettre les deux colonnes
+conserve le rattachement existant.</p>
+<h2 id="2-premier-exemple--créer-une-branche">2. Premier exemple : créer
+une branche</h2>
+<h3 id="référentiel-utilisé-par-tous-les-exemples">Référentiel utilisé
+par tous les exemples</h3>
+<p>Les seize exemples CSV de ce guide sont validés automatiquement par
+le validateur d’import de l’application avec les deux usages suivants,
+présents dans le projet :</p>
+<table>
+<thead>
+<tr>
+<th>Nom exact</th>
+<th>Identifiant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Chauffage</code></td>
+<td><code>a5b254fb-e6b3-4d29-b793-acf0e6f6308a</code></td>
+</tr>
+<tr>
+<td><code>Eclairage</code></td>
+<td><code>887c3448-7380-47e9-97f4-7bfb7ff5a944</code></td>
+</tr>
+</tbody>
+</table>
+<p>Le premier exemple crée les trois compteurs ; les exemples de
+modification s’appliquent ensuite à ces compteurs. Aucune localisation
+n’est nécessaire. Dans un autre projet, utilisez les noms et
+identifiants de son propre référentiel. Les chemins de mesure sont des
+exemples : l’import les accepte, mais leur présence dans vos sources
+reste nécessaire pour obtenir des mesures.</p>
+<h3 id="fichier-de-création">Fichier de création</h3>
+<p>Cet exemple utilise les usages <strong>Chauffage</strong> et
+<strong>Eclairage</strong> (sans accent initial) du référentiel
+ci-dessus. Il crée un compteur général et deux sous-compteurs. Les
+identifiants <code>csv-general</code>, <code>csv-chauffage</code> et
+<code>csv-eclairage</code> doivent être libres pour obtenir trois
+créations.</p>
+<pre class="csv"><code>id;name;parent_meter_id;usage_names;kind;unit;context_path
+csv-general;Général bâtiment A;;Chauffage|Eclairage;cumulative;kWh;building.energy.total
+csv-chauffage;Chauffage bâtiment A;csv-general;Chauffage;cumulative;kWh;building.energy.heating
+csv-eclairage;Éclairage bâtiment A;csv-general;Eclairage;cumulative;kWh;building.energy.lighting</code></pre>
+<p>La cellule vide du général le place à la racine. Les deux autres
+lignes le référencent par son <strong>identifiant</strong>, pas par son
+nom. Les lignes peuvent être dans n’importe quel ordre. Un parent créé
+dans le même fichier doit avoir un identifiant explicite pour que les
+enfants puissent le désigner.</p>
+<p>Chaque chemin de cet exemple est supposé fournir un index déjà
+exprimé en kWh : le facteur <code>unit_per_count</code>, omis, vaut donc
+<code>1</code>. Pour un index en impulsions, renseignez le facteur de
+conversion adapté à votre compteur.</p>
+<h3 id="minimum-pour-un-compteur-cumulatif-depuis-questdb">Minimum pour
+un compteur cumulatif depuis QuestDB</h3>
+<p>Ce fichier contient uniquement les six colonnes nécessaires pour
+créer un compteur cumulatif lisant une série déjà alimentée dans QuestDB
+:</p>
+<pre class="csv"><code>name;usage_names;kind;unit;source;context_path
+Chauffage depuis QuestDB;Chauffage;cumulative;kWh;questdb;building.energy.heating.external</code></pre>
+<p><code>context_path</code> désigne ici le chemin exact de la série au
+format Historian, pas une requête SQL ni un nom de table arbitraire. Le
+producteur externe doit fournir un index cumulatif en kWh. Aucun
+abonnement de collecte du contexte n’est créé. L’import configure le
+compteur ; il n’alimente pas la série.</p>
+<h3 id="minimum-pour-un-compteur-cumulatif-depuis-le-contexte">Minimum
+pour un compteur cumulatif depuis le contexte</h3>
+<p>La source <code>context</code> étant la valeur par défaut à la
+création, cinq colonnes suffisent :</p>
+<pre class="csv"><code>name;usage_names;kind;unit;context_path
+Chauffage depuis le contexte;Chauffage;cumulative;kWh;building.energy.heating.local</code></pre>
+<p><code>context_path</code> désigne cette fois une variable du contexte
+fournissant un index cumulatif en kWh. Si Historian est actif,
+l’application crée un abonnement de collecte périodique. Pour rendre la
+source explicite, ajoutez la colonne <code>source</code> avec la valeur
+<code>context</code> ; le résultat est identique.</p>
+<p>Dans ces deux exemples minimaux, l’usage <code>Chauffage</code> doit
+déjà exister. Les champs omis prennent les valeurs suivantes :
+identifiant généré, facteur <code>unit_per_count</code> égal à
+<code>1</code>, compteur activé, intervalle
+<code>sampling_interval_ms</code> de <code>60000</code> ms, aucun
+parent, aucune localisation et aucune règle d’alerte.</p>
+<p>L’aperçu signale la génération de l’identifiant : cet avertissement
+est attendu. Chaque nouvelle importation de ces fichiers minimaux crée
+un autre compteur. Exportez après création pour récupérer les
+identifiants avant de faire des mises à jour. Si l’index n’est pas déjà
+exprimé en kWh, ajoutez <code>unit_per_count</code> avec le facteur
+approprié.</p>
+<h3 id="minimum-pour-une-puissance-ou-un-débit">Minimum pour une
+puissance ou un débit</h3>
+<p>Le mode <code>power</code> exige une colonne de plus que
+<code>cumulative</code> : <code>input_unit</code>. <code>unit</code>
+désigne le résultat intégré, et non l'unité de la mesure instantanée.
+Depuis le contexte, les six colonnes minimales sont :</p>
+<pre class="csv"><code>name;usage_names;kind;unit;input_unit;context_path
+Puissance chauffage;Chauffage;power;kWh;W;building.heating.power</code></pre>
+<p>Le facteur proposé est <code>0.001</code> : 2 000 W pendant une heure
+donnent 2 kWh. Omettez <code>integration_factor</code> pour utiliser
+cette proposition, ou ajoutez cette colonne avec une cellule vide. Les
+courbes instantanées restent en W.</p>
+<p>Pour lire un débit depuis QuestDB, ajoutez
+<code>source=questdb</code> : sept colonnes sont alors nécessaires pour
+exprimer ce choix de source.</p>
+<pre class="csv"><code>name;usage_names;kind;unit;input_unit;source;context_path
+Débit circuit chauffage;Chauffage;power;m³;L/min;questdb;building.heating.flow.external</code></pre>
+<p>Le facteur proposé est <code>0.06</code> : 10 L/min pendant une heure
+donnent 0,6 m³. Le producteur externe fournit les relevés en L/min.
+<code>source=questdb</code> ne fournit ni les mesures ni un abonnement
+de collecte locale.</p>
+<p>Si aucune proposition n'existe, ajoutez
+<code>integration_factor</code>. Une conversion entre familles
+différentes est autorisée avec avertissement :</p>
+<pre class="csv"><code>name;usage_names;kind;unit;input_unit;integration_factor;context_path
+Volume depuis débit massique;Chauffage;power;m³;kg/h;0.001;building.heating.mass_flow</code></pre>
+<p>Cet exemple suppose une densité constante de 1 000 kg/m³ : 1 000 kg/h
+pendant une heure donnent 1 m³. Le facteur est fourni explicitement, pas
+déduit par le serveur. L'avertissement
+<code>UNIT_CONVERSION_WARNING</code> est attendu et ne bloque pas
+l'import. Avec <code>source=questdb</code>, ce fichier compterait huit
+colonnes. Un facteur explicite peut aussi remplacer une proposition
+entre unités reconnues.</p>
+<h3 id="minimum-pour-une-estimation">Minimum pour une estimation</h3>
+<p>Une estimation exige cinq colonnes, avec <code>formula</code> à la
+place de <code>context_path</code> :</p>
+<pre class="csv"><code>name;usage_names;kind;unit;formula
+Estimation chauffage;Chauffage;estimated;kWh;0</code></pre>
+<p>La formule est stockée ; elle ne rend pas ce compteur calculable dans
+les vues de consommation, KPI ou dashboards. L'avertissement
+<code>ESTIMATED_LIMITATION</code> est attendu.</p>
+<h3 id="récapitulatif-des-fichiers-minimaux-de-création">Récapitulatif
+des fichiers minimaux de création</h3>
+<table>
+<thead>
+<tr>
+<th>Type et source</th>
+<th>Colonnes minimales</th>
+<th>Nombre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cumulative</code>, contexte</td>
+<td><code>name</code>, un champ d'usages, <code>kind</code>,
+<code>unit</code>, <code>context_path</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>cumulative</code>, QuestDB</td>
+<td>Les précédentes + <code>source=questdb</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>power</code>, contexte, facteur proposé</td>
+<td><code>name</code>, un champ d'usages, <code>kind</code>,
+<code>unit</code>, <code>input_unit</code>,
+<code>context_path</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>power</code>, QuestDB, facteur proposé</td>
+<td>Les précédentes + <code>source=questdb</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>power</code>, facteur explicite nécessaire</td>
+<td>Ajouter <code>integration_factor</code> au minimum de la source
+choisie</td>
+<td>7 ou 8</td>
+</tr>
+<tr>
+<td><code>estimated</code></td>
+<td><code>name</code>, un champ d'usages, <code>kind</code>,
+<code>unit</code>, <code>formula</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Un champ d'usages signifie <strong><code>usage_names</code> ou
+<code>usage_ids</code></strong>, pas les deux. Ces minima concernent la
+création d'un compteur autonome : ajoutez <code>id</code> pour le
+désigner depuis un enfant ou le modifier ultérieurement, et les
+rattachements si nécessaire. Une mise à jour peut se limiter à
+<code>id</code> et au champ à modifier. Une colonne <code>id</code>
+seule est acceptée pour des identifiants existants, mais ne modifie
+aucun champ : l'aperçu indique des lignes inchangées. Le fichier avec
+les seuls en-têtes du modèle n'est pas un import valide : au moins une
+ligne de compteur est nécessaire.</p>
+<h3 id="valider-puis-appliquer">Valider puis appliquer</h3>
+<ol type="1">
+<li>Dans Energy, ouvrez <strong>Compteurs</strong>, puis
+<strong>Importer CSV / coller</strong>.</li>
+<li>Chargez un fichier UTF-8 ou collez le tableau, avec sa ligne
+d’en-tête.</li>
+<li>Cliquez sur <strong>Valider et prévisualiser</strong>.</li>
+<li>Vérifiez les créations, modifications et lignes inchangées, ainsi
+que les valeurs avant et après. Le fichier de création de branche doit
+produire trois créations sur des identifiants libres ; chaque fichier
+minimal en produit une.</li>
+<li>Corrigez les erreurs et examinez les avertissements. Utilisez
+<strong>Télécharger le rapport</strong> si nécessaire, puis relancez la
+validation après chaque correction. Si des noms d’usages sont inconnus,
+cochez <strong>Créer les usages inconnus saisis par nom</strong> :
+l’aperçu est recalculé automatiquement avec cette option.</li>
+<li>Cliquez sur <strong>Appliquer l’import</strong> pour enregistrer les
+modifications.</li>
+<li>Exportez les compteurs créés pour conserver leurs identifiants et
+paramètres.</li>
+</ol>
+<p><strong>Valider ne sauvegarde rien.</strong> Une erreur bloque
+l’ensemble de l’import : aucune ligne n’est appliquée tant que le
+fichier n’est pas valide. L’aperçu affiche au plus 100 lignes de détail
+; toutes les lignes sont néanmoins vérifiées et le rapport contient tous
+les diagnostics.</p>
+<p>Les avertissements seuls n’empêchent pas l’application. Le message de
+statut indique si l’aperçu est prêt ou si l’import est bloqué, avec le
+nombre d’erreurs et l’emplacement de la première. Un total de zéro
+création et zéro modification ne signifie pas que le fichier est vide :
+des erreurs peuvent empêcher la préparation de toutes ses lignes.</p>
+<p>La fenêtre garde une hauteur adaptée à l’écran. Son contenu défile
+lorsque les messages et les détails sont nombreux ; les boutons restent
+accessibles en bas.</p>
+<p>Toute modification du texte nécessite un nouvel aperçu. Si la
+configuration des compteurs, usages ou localisations change entre la
+validation et l’application, l’aperçu devient périmé : relancez la
+validation et contrôlez les différences.</p>
+<p>Le bouton <strong>Modèle CSV</strong> fournit uniquement les
+en-têtes, sans compteurs fictifs. Il utilise <code>usage_names</code> et
+<code>location_name</code> pour saisir les noms exacts. Il est possible
+de retirer les colonnes inutiles, en respectant les règles
+ci-dessous.</p>
+<h2 id="3-modifier-des-compteurs-existants">3. Modifier des compteurs
+existants</h2>
+<h3 id="comprendre-le-rôle-de-lidentifiant">Comprendre le rôle de
+l’identifiant</h3>
+<table>
+<thead>
+<tr>
+<th>Valeur de <code>id</code></th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identifiant existant dans le projet</td>
+<td>Mise à jour de ce compteur</td>
+</tr>
+<tr>
+<td>Identifiant explicite inconnu</td>
+<td>Création d’un compteur avec cet identifiant ; les champs de création
+sont requis</td>
+</tr>
+<tr>
+<td>Cellule vide ou colonne absente</td>
+<td>Création avec un identifiant généré</td>
+</tr>
+</tbody>
+</table>
+<p>Le nom ne sert jamais à retrouver un compteur. Modifier
+<code>id</code> ne renomme pas l’identifiant existant : cela crée un
+autre compteur et conserve l’ancien. Un identifiant ne peut apparaître
+qu’une fois dans le fichier.</p>
+<p>Les identifiants générés sont stables entre un aperçu et son
+application. <strong>Réimporter après création un fichier dont les
+identifiants sont vides crée d’autres compteurs.</strong> Pour les
+modifications suivantes, partez d’un export.</p>
+<h3
+id="colonne-absente-et-cellule-vide--deux-intentions-différentes">Colonne
+absente et cellule vide : deux intentions différentes</h3>
+<p>Pour une mise à jour, retirez une colonne du fichier si vous ne
+souhaitez pas modifier ce champ. Une colonne présente s’applique à
+toutes les lignes : une cellule vide ne signifie généralement pas «
+conserver ».</p>
+<table>
+<thead>
+<tr>
+<th>Champ en mise à jour</th>
+<th>Colonne absente</th>
+<th>Cellule présente et vide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code>, <code>unit</code>, <code>kind</code>,
+<code>source</code>, <code>enabled</code>,
+<code>sampling_interval_ms</code></td>
+<td>Conserver</td>
+<td>Erreur</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Conserver</td>
+<td>Effacer</td>
+</tr>
+<tr>
+<td><code>parent_meter_id</code></td>
+<td>Conserver</td>
+<td>Retirer le rattachement</td>
+</tr>
+<tr>
+<td><code>location_name</code>, <code>location_id</code></td>
+<td>Conserver si les deux sont absentes</td>
+<td>Retirer le rattachement si l’autre colonne ne fournit pas de
+valeur</td>
+</tr>
+<tr>
+<td><code>usage_ids</code>, <code>usage_names</code></td>
+<td>Conserver si les deux sont absentes</td>
+<td>Erreur si aucun usage n’est fourni dans l’autre colonne</td>
+</tr>
+<tr>
+<td><code>context_path</code>, <code>formula</code>,
+<code>unit_per_count</code></td>
+<td>Conserver si le type reste identique et le champ est applicable</td>
+<td>Erreur pour un champ applicable ; un champ inapplicable doit rester
+vide</td>
+</tr>
+<tr>
+<td><code>input_unit</code></td>
+<td>Conserver si le compteur reste de type <code>power</code></td>
+<td>Erreur pour <code>power</code> ; vide ou absent pour les autres
+types</td>
+</tr>
+<tr>
+<td><code>integration_factor</code></td>
+<td>Conserver le facteur explicite existant si le compteur reste de type
+<code>power</code></td>
+<td>Pour <code>power</code>, retirer le facteur explicite et utiliser la
+proposition ; erreur si aucune proposition n'existe. Pour les autres
+types : champ ignoré s'il est vide.</td>
+</tr>
+<tr>
+<td><code>alert_rules_json</code></td>
+<td>Conserver</td>
+<td>Conserver</td>
+</tr>
+</tbody>
+</table>
+<p>À la création, les champs disposant d’une valeur par défaut peuvent
+être omis ou laissés vides. Les autres champs obligatoires doivent être
+renseignés.</p>
+<h3 id="exemples-de-mises-à-jour-ciblées">Exemples de mises à jour
+ciblées</h3>
+<p>Les exemples suivants supposent que les compteurs de la section 2
+existent.</p>
+<p><strong>Renommer un compteur</strong>, sans changer sa configuration
+de mesure :</p>
+<pre class="csv"><code>id;name
+csv-chauffage;Chauffage bureaux bâtiment A</code></pre>
+<p><strong>Remplacer tous les usages d’un compteur</strong> par la liste
+fournie :</p>
+<pre class="csv"><code>id;usage_names
+csv-chauffage;Chauffage|Eclairage</code></pre>
+<p>La liste remplace les usages actuels ; elle ne vient pas s’y ajouter.
+Avec les identifiants du référentiel de la section 2, la même opération
+s’écrit ainsi (l’ordre des usages n’a pas d’incidence sur leur
+affectation) :</p>
+<pre class="csv"><code>id;usage_ids
+csv-chauffage;887c3448-7380-47e9-97f4-7bfb7ff5a944|a5b254fb-e6b3-4d29-b793-acf0e6f6308a</code></pre>
+<p><strong>Mélanger les deux modes dans un fichier</strong>, avec une
+seule colonne remplie par ligne. Le UUID ci-dessous désigne l’usage
+Eclairage du référentiel de la section 2 :</p>
+<pre class="csv"><code>id;usage_ids;usage_names
+csv-chauffage;;Chauffage|Eclairage
+csv-general;887c3448-7380-47e9-97f4-7bfb7ff5a944;</code></pre>
+<p><strong>Rattacher un compteur, puis placer un autre à la
+racine</strong> :</p>
+<pre class="csv"><code>id;parent_meter_id
+csv-chauffage;csv-general
+csv-eclairage;</code></pre>
+<p>Le dernier <code>;</code> de la seconde ligne est nécessaire : il
+représente la cellule vide qui retire le parent. Le même principe
+s’applique à <code>location_name</code> ou <code>location_id</code>. Le
+rattachement à un parent ne transmet pas ses usages, sa localisation ou
+son état d’activation à l’enfant. Un compteur ne peut être son propre
+parent ni avoir un de ses descendants comme parent.</p>
+<p><strong>Désactiver un compteur</strong>, sans le supprimer :</p>
+<pre class="csv"><code>id;enabled
+csv-eclairage;false</code></pre>
+<p><strong>Retirer toutes les règles d’alerte d’un compteur</strong>
+:</p>
+<pre class="csv"><code>id;alert_rules_json
+csv-chauffage;[]</code></pre>
+<p>Pour conserver les règles, omettez la colonne ou laissez la cellule
+vide. Pour les transférer ou les modifier, partez du JSON fourni par un
+export : un tableau non vide remplace toutes les règles, il ne les
+complète pas.</p>
+<p>Un usage ne peut pas être supprimé tant qu’il est référencé par un
+compteur ou un tableau de bord, y compris privé. Réaffectez d’abord les
+compteurs et les sélections des tableaux de bord. Retirer un usage d’un
+compteur ne supprime pas l’usage du référentiel.</p>
+<h2 id="4-référence-des-colonnes">4. Référence des colonnes</h2>
+<p>Les en-têtes sont sensibles à la casse, sans traduction, et leur
+ordre est libre. Les colonnes inconnues ou répétées sont refusées. Voici
+l’en-tête du modèle et de l’export ; <code>usage_ids</code> et
+<code>location_id</code> restent des alternatives à l’import :</p>
+<pre class="text"><code>id;name;description;parent_meter_id;usage_names;location_name;kind;unit;input_unit;integration_factor;source;context_path;unit_per_count;formula;enabled;sampling_interval_ms;alert_rules_json</code></pre>
+<table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Règle à la création et valeurs autorisées</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Facultatif ; identifiant explicite ou généré s’il est absent ou
+vide.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Obligatoire, non vide. Les homonymes sont autorisés avec
+avertissement.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>Texte libre facultatif, vide par défaut. Colonne absente : conserver
+; cellule vide : effacer.</td>
+</tr>
+<tr>
+<td><code>parent_meter_id</code></td>
+<td>Facultatif ; identifiant d’un compteur existant ou créé dans le
+fichier. Vide : racine.</td>
+</tr>
+<tr>
+<td><code>usage_ids</code></td>
+<td>Au moins un usage existant, ou utiliser <code>usage_names</code>.
+Plusieurs identifiants séparés par <code>|</code>.</td>
+</tr>
+<tr>
+<td><code>usage_names</code></td>
+<td>Au moins un nom non ambigu, ou utiliser <code>usage_ids</code>. Les
+noms inconnus peuvent être créés avec l’option de création des usages.
+Plusieurs noms séparés par <code>|</code>.</td>
+</tr>
+<tr>
+<td><code>location_name</code></td>
+<td>Facultatif ; nom exact et unique d’une localisation existante, sans
+chemin hiérarchique. Vide : aucune. Ne crée pas de localisation
+inconnue.</td>
+</tr>
+<tr>
+<td><code>location_id</code></td>
+<td>Alternative à <code>location_name</code> à l’import ; identifiant
+d’une localisation existante. Vide : aucune si aucun nom n’est
+fourni.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>Obligatoire : <code>cumulative</code>, <code>power</code> ou
+<code>estimated</code>.</td>
+</tr>
+<tr>
+<td><code>unit</code></td>
+<td>Obligatoire, non vide : unité du résultat. Respecter les conventions
+du projet et la casse des unités.</td>
+</tr>
+<tr>
+<td><code>input_unit</code></td>
+<td>Obligatoire pour <code>power</code> : unité mesurée (ex.
+<code>W</code>, <code>L/min</code>, <code>kg/s</code>). Vide ou absent
+pour les autres types.</td>
+</tr>
+<tr>
+<td><code>integration_factor</code></td>
+<td>Pour <code>power</code> uniquement : facteur fini strictement
+positif par heure intégrée. Facultatif pour remplacer une proposition ;
+obligatoire si aucune proposition n'existe, y compris entre familles
+différentes. À la création, absent ou vide : utiliser la proposition si
+elle existe. En mise à jour, colonne absente : conserver ; cellule vide
+: retirer le facteur explicite.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>context</code> ou <code>questdb</code>. Défaut :
+<code>context</code>.</td>
+</tr>
+<tr>
+<td><code>context_path</code></td>
+<td>Obligatoire pour <code>cumulative</code> et <code>power</code> ;
+vide ou absent pour <code>estimated</code>.</td>
+</tr>
+<tr>
+<td><code>unit_per_count</code></td>
+<td>Facteur fini strictement positif pour <code>cumulative</code>.
+Défaut : <code>1</code>. Vide ou absent pour les autres types.</td>
+</tr>
+<tr>
+<td><code>formula</code></td>
+<td>Obligatoire pour <code>estimated</code> ; vide ou absent pour les
+autres types.</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>true</code> / <code>false</code> (casse indifférente), ou
+<code>1</code> / <code>0</code>. Défaut : <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>sampling_interval_ms</code></td>
+<td>Entier en millisecondes, de <code>1000</code> à
+<code>18446744073709551615</code>. Défaut : <code>60000</code> (1
+minute).</td>
+</tr>
+<tr>
+<td><code>alert_rules_json</code></td>
+<td>Tableau JSON des règles. Absent ou vide : aucune règle à la
+création, conservation en modification. <code>[]</code> : retirer les
+règles. Tableau non vide : remplacer toutes les règles.</td>
+</tr>
+</tbody>
+</table>
+<p>Les valeurs simples sont débarrassées de leurs espaces extérieurs.
+Les espaces intérieurs et les chaînes contenues dans le JSON sont
+conservés. Les marqueurs <code>NULL</code>, <code>DELETE</code> ou
+<code>#CLEAR</code> n’ont aucune signification particulière.</p>
+<h3 id="champs-selon-le-type-de-compteur">Champs selon le type de
+compteur</h3>
+<table>
+<thead>
+<tr>
+<th><code>kind</code></th>
+<th>Mesure attendue</th>
+<th>Champs spécifiques</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cumulative</code></td>
+<td>Index cumulatif</td>
+<td><code>context_path</code> requis ; <code>unit_per_count</code> pour
+convertir l’index vers l’unité du compteur</td>
+</tr>
+<tr>
+<td><code>power</code></td>
+<td>Puissance ou débit à intégrer</td>
+<td><code>context_path</code> et <code>input_unit</code> requis ;
+<code>unit</code> désigne le résultat ; <code>integration_factor</code>
+uniquement pour une conversion personnalisée ; ni
+<code>unit_per_count</code> ni <code>formula</code></td>
+</tr>
+<tr>
+<td><code>estimated</code></td>
+<td>Compteur calculé</td>
+<td><code>formula</code> requise ; ni <code>context_path</code> ni
+<code>unit_per_count</code></td>
+</tr>
+</tbody>
+</table>
+<p>Un champ incompatible avec le type doit être omis ou vide. Pour
+choisir la bonne unité et configurer la source, consultez <a
+href="ENERGY_METERS.md#5-configurer-la-mesure-dun-compteur">Configurer
+la mesure d’un compteur</a>.</p>
+<p>Pour <code>power</code>, les conversions reconnues sont automatiques
+: par exemple, <code>input_unit=L/min</code> et <code>unit=m³</code>
+appliquent un facteur de <code>0.06</code> à l'intégrale en heures si
+<code>integration_factor</code> est vide. Vous pouvez fournir un facteur
+explicite pour remplacer cette proposition, y compris pour des unités
+reconnues. Il remplace le facteur calculé ; il ne se multiplie pas avec
+lui. Des familles différentes produisent l'avertissement non bloquant
+<code>UNIT_CONVERSION_WARNING</code> : la conversion est autorisée avec
+un facteur explicite fini et strictement positif. L'absence de facteur
+pour une conversion sans proposition automatique ou un facteur invalide
+reste une erreur <code>UNIT_CONVERSION_INVALID</code> (ou
+<code>VALUE_INVALID</code> si le nombre saisi est invalide). Aucune
+conversion d'un ancien format n'est effectuée. Les courbes instantanées
+restent dans <code>input_unit</code>, indépendamment de l'intégrale.</p>
+<p>Changer <code>kind</code> retire les paramètres propres à l’ancien
+type. Fournissez dans le fichier les paramètres requis par le nouveau
+type, même si l’ancien utilisait déjà un chemin de mesure. Pour passer à
+<code>cumulative</code>, le facteur peut prendre le défaut
+<code>1</code>. Les règles d’alerte conservées sont revalidées pour le
+nouveau type. Pour passer à <code>power</code>, fournissez
+<code>context_path</code> et <code>input_unit</code>, ainsi que
+<code>integration_factor</code> si aucune proposition n'existe. Si le
+type reste <code>power</code>, changer les unités sans la colonne
+<code>integration_factor</code> conserve le facteur explicite existant :
+vérifiez qu'il convient encore. Une cellule vide demande le retour à la
+proposition, seulement si elle existe pour les nouvelles unités.</p>
+<p>Les compteurs <code>estimated</code> produisent un avertissement :
+leur import ne lève pas les limitations actuelles des calculs KPI et des
+fenêtres d’alerte.</p>
+<h2 id="5-préparer-le-fichier-dans-un-tableur">5. Préparer le fichier
+dans un tableur</h2>
+<p>Vous pouvez importer un fichier <strong>UTF-8</strong>, avec ou sans
+BOM, ou coller directement un tableau avec son en-tête. Le séparateur
+est détecté sur l’en-tête : point-virgule, virgule ou tabulation. Les
+lignes entièrement vides sont ignorées ; les lignes de commentaire ne
+sont pas prises en charge.</p>
+<p>Dans Excel ou un autre tableur :</p>
+<ol type="1">
+<li>Conservez les identifiants et chemins au format texte pour éviter
+les conversions automatiques, notamment la suppression de zéros
+initiaux.</li>
+<li>Gardez une seule ligne d’en-tête et le même nombre de cellules sur
+chaque ligne.</li>
+<li>Enregistrez en CSV UTF-8, ou copiez les cellules avec leur en-tête
+et collez-les dans l’atelier.</li>
+<li>Vérifiez l’aperçu avant d’appliquer : une valeur vide peut retirer
+un rattachement.</li>
+</ol>
+<h3 id="séparateurs-nombres-et-guillemets">Séparateurs, nombres et
+guillemets</h3>
+<p>Les cellules contenant le séparateur, un guillemet ou un retour à la
+ligne doivent être entourées de guillemets doubles. Un guillemet à
+l’intérieur d’une cellule se double. N’ajoutez pas d’espace entre le
+guillemet fermant et le séparateur.</p>
+<p>Exemple de nom contenant un point-virgule et des guillemets, pour un
+compteur existant :</p>
+<pre class="csv"><code>id;name
+csv-general;&quot;Général ; bâtiment &quot;&quot;A&quot;&quot;&quot;</code></pre>
+<p>Pour <code>unit_per_count</code>, le point et la virgule décimale
+sont acceptés. Si la virgule sert aussi de séparateur de colonnes,
+entourez la valeur décimale de guillemets. Les exposants, séparateurs de
+milliers, unités ajoutées, <code>NaN</code> et l’infini sont refusés.
+Avec le séparateur <code>;</code>, une mise à jour de facteur peut
+s’écrire :</p>
+<pre class="csv"><code>id;unit_per_count
+csv-chauffage;0,1</code></pre>
+<p>Cet exemple suppose un compteur <code>cumulative</code>. Une valeur
+vide n’utilise le défaut <code>1</code> qu’à la création ou lors du
+passage à ce type ; elle est invalide pour la mise à jour d’un compteur
+déjà cumulatif.</p>
+<p>Pour <code>integration_factor</code>, le point et la virgule décimale
+sont également acceptés. La notation scientifique est acceptée, par
+exemple <code>1e-3</code>. Le nombre doit rester fini et strictement
+positif ; zéro, les nombres négatifs, <code>NaN</code>, l'infini, les
+unités ajoutées et les séparateurs de milliers sont refusés. Ces règles
+diffèrent de celles de <code>unit_per_count</code>, qui refuse les
+exposants.</p>
+<h2 id="6-exporter-et-transférer-une-configuration">6. Exporter et
+transférer une configuration</h2>
+<p>Dans <strong>Compteurs</strong>, choisissez le périmètre : tous les
+compteurs du projet, les résultats filtrés ou la sélection. Une
+sélection peut inclure des lignes masquées par les filtres ; vérifiez
+son total affiché.</p>
+<ul>
+<li><strong>Exporter CSV</strong> produit un fichier UTF-8 avec BOM,
+séparateur <code>;</code> et fins de ligne <code>CRLF</code>.</li>
+<li><strong>Copier le tableau</strong> utilise une tabulation pour le
+collage dans un tableur.</li>
+<li><strong>Inclure les ancêtres</strong> ajoute les compteurs parents
+nécessaires à la lecture de la branche, jusqu’à la racine. Cela n’ajoute
+pas tous leurs autres enfants.</li>
+</ul>
+<p>L’ordre d’export est déterministe et place les parents avant leurs
+enfants. Toutes les colonnes du modèle sont exportées, alertes
+comprises, avec <code>usage_names</code> et <code>location_name</code>.
+Les nombres utilisent un point décimal. Sans inclusion des ancêtres, les
+références aux parents hors du périmètre sont conservées et leur nombre
+distinct est affiché.</p>
+<h3 id="réimporter-dans-le-même-projet">Réimporter dans le même
+projet</h3>
+<p>Conservez les identifiants pour mettre à jour les compteurs exportés.
+Un export réimporté sans modification, dans une configuration cohérente,
+conserve leurs paramètres et règles d’alerte. Les compteurs absents du
+fichier ne sont pas supprimés.</p>
+<p>Pour une modification de masse, conservez <code>id</code> et modifiez
+les cellules <code>usage_names</code> et <code>location_name</code>.
+Plusieurs usages se séparent par <code>|</code> ; une seule localisation
+est autorisée par compteur. Vous pouvez retirer les colonnes qui ne
+doivent pas changer. Validez le tableau et vérifiez les affectations
+dans l’aperçu avant d’appliquer. <code>parent_meter_id</code> continue à
+désigner le parent par identifiant.</p>
+<p>L’export par noms est refusé si un usage ou une localisation
+référencés ont un nom vide ou ambigu, ou si un nom d’usage contient
+<code>|</code>. Distinguez les noms dans les référentiels avant
+d’exporter. À l’import, les colonnes par identifiants permettent de
+désigner des homonymes sans ambiguïté.</p>
+<h3 id="importer-dans-un-autre-projet">Importer dans un autre
+projet</h3>
+<ol type="1">
+<li>Créez ou vérifiez les usages et les localisations dans le projet
+cible.</li>
+<li>Vérifiez les noms de <code>usage_names</code> dans le projet cible
+et adaptez-les si nécessaire. Pour un ancien CSV avec
+<code>usage_ids</code>, remplacez les identifiants par ceux du projet
+cible, ou convertissez la colonne et ses valeurs en noms.</li>
+<li>Vérifiez les noms de <code>location_name</code> dans le projet
+cible, ou laissez les cellules vides pour créer les compteurs sans
+localisation. Pour un ancien fichier avec <code>location_id</code>,
+adaptez les identifiants ou convertissez la colonne et ses valeurs.</li>
+<li>Incluez les parents nécessaires, ou adaptez les
+<code>parent_meter_id</code> à la hiérarchie du projet cible.</li>
+<li>Adaptez les chemins de mesure et vérifiez les formules et alertes
+transférées.</li>
+<li>Contrôlez les actions de l’aperçu : un <code>id</code> déjà présent
+dans le projet cible déclenche une mise à jour, même si vous souhaitiez
+créer un compteur.</li>
+</ol>
+<p>Les usages peuvent porter les mêmes noms dans deux projets sans avoir
+les mêmes identifiants. Un changement de nom de colonne seul ne
+convertit pas les UUID en noms : remplacez aussi les valeurs des
+cellules.</p>
+<p>L’export ne contient ni mesures historiques ni événements
+d’alerte.</p>
+<h2 id="7-résoudre-les-erreurs-et-avertissements">7. Résoudre les
+erreurs et avertissements</h2>
+<p>Les <strong>erreurs</strong> bloquent l’import entier. Les
+<strong>avertissements</strong> autorisent l’application mais demandent
+une vérification. Le rapport téléchargeable contient le niveau, le code,
+la ligne, la colonne, l’identifiant du compteur et le message.</p>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Correction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fichier illisible</td>
+<td>Réenregistrer le fichier en UTF-8.</td>
+</tr>
+<tr>
+<td>Colonne inconnue ou répétée (<code>HEADER_UNKNOWN</code>,
+<code>HEADER_DUPLICATE</code>)</td>
+<td>Reprendre les noms exacts de la référence ; retirer les doublons et
+les colonnes personnelles du tableur.</td>
+</tr>
+<tr>
+<td>Nombre de cellules incorrect (<code>CSV_COLUMN_COUNT</code>)</td>
+<td>Vérifier le séparateur et les cellules finales vides :
+<code>csv-eclairage;</code> contient bien deux cellules.</td>
+</tr>
+<tr>
+<td>Guillemets invalides (<code>CSV_SYNTAX</code>)</td>
+<td>Fermer les cellules citées et doubler les guillemets internes.</td>
+</tr>
+<tr>
+<td>Identifiant répété (<code>ID_DUPLICATE</code>)</td>
+<td>Garder une seule ligne par identifiant de compteur.</td>
+</tr>
+<tr>
+<td>Identifiant prévu (<code>GENERATED_IDS</code>, avertissement)</td>
+<td>Un <code>id</code> vide ou absent prévoit la création d’un compteur.
+Rien n’est enregistré pendant l’aperçu. Conserver ensuite les
+identifiants en exportant les compteurs créés.</td>
+</tr>
+<tr>
+<td>Valeur obligatoire ou invalide (<code>FIELD_REQUIRED</code>,
+<code>VALUE_INVALID</code>)</td>
+<td>Renseigner le champ ; pour ne pas le modifier, retirer sa colonne
+plutôt que laisser une cellule vide.</td>
+</tr>
+<tr>
+<td>Deux modes d’usage renseignés
+(<code>USAGE_COLUMNS_CONFLICT</code>)</td>
+<td>Vider <code>usage_ids</code> ou <code>usage_names</code> sur la
+ligne concernée.</td>
+</tr>
+<tr>
+<td>Nom d’usage ambigu (<code>USAGE_NAME_AMBIGUOUS</code>)</td>
+<td>Utiliser <code>usage_ids</code>, ou distinguer les noms des usages
+dans le référentiel.</td>
+</tr>
+<tr>
+<td>Deux modes de localisation renseignés
+(<code>LOCATION_COLUMNS_CONFLICT</code>)</td>
+<td>Vider <code>location_id</code> ou <code>location_name</code> sur la
+ligne concernée.</td>
+</tr>
+<tr>
+<td>Nom de localisation ambigu
+(<code>LOCATION_NAME_AMBIGUOUS</code>)</td>
+<td>Utiliser <code>location_id</code>, ou distinguer les noms des
+localisations dans le référentiel, y compris entre branches
+différentes.</td>
+</tr>
+<tr>
+<td>Référence inconnue (<code>REFERENCE_UNKNOWN</code>)</td>
+<td>Vérifier l’identifiant ou le nom exact. Une localisation ou un usage
+fourni par identifiant doit exister avant l’import ; les usages inconnus
+fournis par nom peuvent être créés avec l’option correspondante ; un
+parent peut être créé dans le même fichier.</td>
+</tr>
+<tr>
+<td>Champ incompatible (<code>FIELD_NOT_APPLICABLE</code>)</td>
+<td>Retirer la valeur du champ propre à un autre type de compteur.</td>
+</tr>
+<tr>
+<td>Filiation invalide (<code>PARENT_SELF</code>,
+<code>PARENT_CYCLE</code>)</td>
+<td>Retirer la référence à soi-même ou le lien qui crée une boucle entre
+parents et enfants.</td>
+</tr>
+<tr>
+<td>Alerte invalide (<code>ALERT_JSON_INVALID</code>,
+<code>ALERT_RULE_INVALID</code>)</td>
+<td>Partir d’un export pour le format JSON ; vérifier sa compatibilité
+avec le type et l’échantillonnage du compteur.</td>
+</tr>
+<tr>
+<td>Conversion invalide (<code>UNIT_CONVERSION_INVALID</code>)</td>
+<td>Fournir un facteur explicite fini et strictement positif si aucune
+proposition n'existe ; vérifier les unités mesurée et de résultat.</td>
+</tr>
+<tr>
+<td>Familles d'unités différentes (<code>UNIT_CONVERSION_WARNING</code>,
+avertissement)</td>
+<td>Vérifier le facteur et son interprétation physique. L'import reste
+autorisé avec un facteur valide.</td>
+</tr>
+<tr>
+<td>Aperçu périmé (<code>PREVIEW_STALE</code>)</td>
+<td>Relancer la validation puis vérifier le nouvel aperçu avant
+application.</td>
+</tr>
+<tr>
+<td>Configuration indisponible ou échec d’enregistrement</td>
+<td>Consulter le message ; transmettre le rapport à l’administrateur si
+le problème persiste.</td>
+</tr>
+</tbody>
+</table>
+<p>Les avertissements peuvent signaler des noms de compteurs identiques,
+des usages répétés retirés, la génération d’identifiants, les familles
+d'unités différentes ou les limites des compteurs estimés.</p>
+<p>Les numéros correspondent aux lignes physiques du texte, en comptant
+l’en-tête. Si une cellule contient plusieurs lignes, le diagnostic
+désigne le début de son enregistrement. Une anomalie globale, comme un
+cycle déjà présent, peut être signalée sans ligne d’import
+correspondante.</p>
+<h2 id="voir-aussi">Voir aussi</h2>
+<ul>
+<li><a href="ENERGY_METERS.md">Configurer les compteurs et leurs
+usages</a></li>
+<li><a href="ENERGY_TREE.md">Organiser les compteurs en
+arborescence</a></li>
+<li><a href="ENERGY_DASHBOARDS.md">Configurer les tableaux de bord
+Energy</a></li>
+</ul>
+<h2 id="description-des-compteurs">Description des compteurs</h2>
+<p>Le champ <code>description</code> est un texte libre facultatif,
+modifiable dans le formulaire du compteur et affiché sous son nom dans
+la grille et l’arborescence. Les anciennes configurations restent
+compatibles : la description est vide par défaut.</p>
+<p>La colonne CSV <code>description</code> figure dans le modèle et les
+exports. Une colonne absente conserve la description existante ; une
+cellule vide l’efface. Pour un nouveau compteur, elle est facultative.
+Les descriptions contenant des séparateurs, guillemets ou retours à la
+ligne suivent les règles CSV habituelles : champ entre guillemets,
+guillemets doublés.</p>
+<h2 id="créer-des-usages-saisis-par-nom">Créer des usages saisis par
+nom</h2>
+<p>Avec <code>usage_names</code>, les noms inconnus sont proposés dans
+l’aperçu. Cochez <strong>Créer les usages inconnus saisis par
+nom</strong> : le changement de cette option recalcule automatiquement
+l’aperçu lorsque du contenu CSV est présent. L’application de l’import
+crée ces usages avec la couleur par défaut <code>#667eea</code> et
+affecte leurs identifiants aux compteurs. Aucun usage n’est enregistré
+pendant l’aperçu. Un même nom exact, même répété sur plusieurs lignes,
+ne crée qu’un usage.</p>
+<p>La création exige le droit <code>energy.edit_usages</code> en plus de
+<code>energy.edit_meters</code>. Sans l’option, les noms inconnus
+bloquent l’import. Les noms ambigus, cellules vides et identifiants
+<code>usage_ids</code> inconnus restent des erreurs. Casse et accents
+restent significatifs : une faute peut donc proposer un nouvel
+usage.</p>
+<p>L’indication <strong>Usage à créer</strong> décrit une création
+prévue, pas un enregistrement déjà effectué. Elle ne garantit pas que le
+reste du fichier est valide. Par exemple, une ligne sans unité ou sans
+usage reste bloquante après avoir activé la création des usages inconnus
+: corrigez les cellules concernées, puis cliquez sur <strong>Valider et
+prévisualiser</strong>. Toutes les erreurs doivent être corrigées avant
+de pouvoir appliquer l’import.</p>
+</body>
+</html>

@@ -1,0 +1,30 @@
+// Golden test: manipulation de maps (add, index, keys, values, len)
+
+// NOTE: on évite d'afficher la map/keys()/values() bruts : l'ordre d'itération d'une
+// map n'est pas garanti par l'interpréteur, ce qui rendrait ce golden test intermittent.
+// On vérifie plutôt des accès par clé et des agrégats indépendants de l'ordre.
+function main() {
+    println("\n=== Test Maps ===");
+
+    var scores = {"Alice": 100, "Bob": 85};
+    println("Taille initiale: " + str(len(scores)));
+
+    add(scores, "Charlie", 92);
+    add(scores, "David", 78);
+    println("Taille après ajouts: " + str(len(scores)));
+
+    println("Score Alice: " + str(scores["Alice"]));
+    println("Score Bob: " + str(scores["Bob"]));
+    println("Score Charlie: " + str(scores["Charlie"]));
+    println("Score David: " + str(scores["David"]));
+
+    var noms = keys(scores);
+    println("Nombre de clés: " + str(len(noms)));
+
+    var vals = values(scores);
+    var total = 0;
+    foreach (v in vals) {
+        total = total + v;
+    }
+    println("Somme des valeurs: " + str(total));
+}

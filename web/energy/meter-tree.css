@@ -1,0 +1,76 @@
+/*
+ * Copyright 2025 Stéphane Berruer
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/* Arborescence pleine largeur : présentation alternative à la grille. */
+#meterGridPanel[hidden], #meterTreePanel[hidden] { display: none; }
+.meter-view-switch { display: inline-flex; gap: 0; margin-left: auto; }
+.meter-view-switch .btn { border-radius: 0; }
+.meter-view-switch .btn:first-child { border-radius: 5px 0 0 5px; }
+.meter-view-switch .btn:last-child { border-radius: 0 5px 5px 0; }
+.meter-view-switch [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: white; }
+.meter-view-switch .btn:focus-visible, .meter-tree-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.meter-tree-help { color: var(--text-secondary); font-size: 13px; margin-bottom: 12px; }
+.meter-tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.meter-tree-toolbar [role="status"] { color: var(--text-secondary); font-size: 13px; }
+.meter-tree-table { min-width: 950px; }
+.meter-tree-table th:nth-child(2) { width: 36%; }
+.meter-tree-name { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 6px; min-height: 28px; }
+.meter-tree-toggle { flex: 0 0 26px; width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elevated); color: var(--text-primary); cursor: pointer; font-size: 17px; }
+.meter-tree-toggle:hover { border-color: var(--accent); }
+.meter-tree-spacer { flex: 0 0 26px; line-height: 26px; text-align: center; color: var(--text-muted); font-size: 18px; }
+.meter-tree-meta { margin-top: 4px; color: var(--text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.meter-tree-context { background: var(--bg-base); }
+.meter-tree-context .meter-tree-name > span { color: var(--text-muted); }
+.meter-tree-usages { display: flex; flex-wrap: wrap; gap: 5px; }
+.meter-tree-usage { padding: 3px 7px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; background: var(--bg-elevated); font-size: 12px; }
+@media (max-width: 600px) { .meter-view-switch { margin-left: 0; } }
+
+/* Les guides couvrent toute la cellule, description comprise.
+ * Leur raccord est aligné au centre des boutons : 10 px de marge + 14 px. */
+.meter-tree-table .meter-tree-cell { position: relative; vertical-align: top; }
+.meter-tree-guides { position: absolute; inset: 0 0 0 12px; pointer-events: none; }
+.meter-tree-guides > span { position: absolute; top: 0; bottom: 0; width: 15px; }
+.meter-tree-continuation::before, .meter-tree-branch::before, .meter-tree-stem::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid #667386; }
+.meter-tree-branch::after { content: ''; position: absolute; left: 0; top: 24px; width: 15px; border-top: 1px solid #667386; }
+.meter-tree-last::before { bottom: auto; height: 24px; }
+.meter-tree-stem::before { top: 24px; }
+.meter-tree-root .meter-tree-name > .meter-tree-label { font-weight: 650; color: var(--text-primary); }
+.meter-tree-root.meter-tree-context .meter-tree-name > .meter-tree-label { color: var(--text-muted); }
+
+/* Le libellé peut se répartir sur plusieurs lignes sans décaler les raccords. */
+.meter-tree-name > .meter-tree-label { padding-top: 5px; line-height: 18px; }
+
+/* Le périmètre isolé reste explicite dans les deux présentations des compteurs. */
+.meter-branch-scope { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 5px; background: var(--bg-panel); }
+.meter-branch-scope[hidden] { display: none; }
+.meter-tree-table td:last-child .btn { margin-bottom: 5px; }
+
+/* Édition directe : les menus restent dans le flux, sans être coupés par le tableau. */
+.meter-tree-write-panel { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 12px; margin: 12px 0; border: 1px solid var(--border); border-radius: 6px; }
+.meter-tree-write-panel legend { color: var(--text-secondary); font-size: 13px; padding: 0 6px; }
+.meter-tree-write-panel label { display: grid; gap: 5px; font-size: 12px; }
+.meter-tree-write-panel select, .meter-tree-table select { max-width: 260px; padding: 7px; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); border-radius: 4px; }
+.meter-tree-drag { flex: 0 0 24px; height: 26px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elevated); color: var(--text-secondary); cursor: grab; font-size: 16px; }
+.meter-tree-drag:active { cursor: grabbing; }
+.meter-tree-drag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.meter-tree-table .meter-tree-drop-target td { background: var(--bg-panel); box-shadow: inset 0 2px var(--accent), inset 0 -2px var(--accent); }
+.meter-tree-root-drop { border-style: dashed; }
+.meter-tree-root-drop.meter-tree-drop-target { outline: 2px solid var(--accent); }
+.meter-tree-usage-editor { margin-top: 6px; font-size: 12px; }
+.meter-tree-usage-editor > summary { cursor: pointer; color: var(--accent); }
+.meter-tree-usage-choices { display: grid; gap: 8px; max-height: 260px; overflow: auto; min-width: 180px; padding: 10px; margin-top: 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-panel); }
+.meter-tree-usage-choices label { display: flex; align-items: center; gap: 6px; }
+#meterTreeWriteStatus { white-space: pre-wrap; }
+#meterTreeWriteStatus.is-error { color: var(--danger); }

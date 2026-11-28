@@ -1,0 +1,9 @@
+
+=== Test Templates Complexes ===
+TodoList: Projet
+Nombre de tâches: 2
+Après ajout: 3 tâches
+
+Inventory:
+Total items: 15
+Après ajout: 23 items

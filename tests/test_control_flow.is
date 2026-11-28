@@ -1,0 +1,29 @@
+// Golden test: structures de contrôle (if/else, opérateurs logiques, while)
+
+function main() {
+    println("\n=== Test Structures de Contrôle ===");
+
+    // If-else
+    var x = 15;
+    if (x > 10) {
+        println("x > 10");
+    } else {
+        println("x <= 10");
+    }
+
+    // If avec opérateurs logiques
+    var age = 25;
+    var actif = true;
+    if (age >= 18 && actif) {
+        println("Utilisateur actif et majeur");
+    }
+
+    // While
+    var i = 0;
+    var total = 0;
+    while (i < 5) {
+        total = total + i;
+        i = i + 1;
+    }
+    println("Somme while 0-4: " + str(total));
+}

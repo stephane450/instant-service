@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designer Graphique - InstantService</title>
+    <script src="/common/i18n-common.js"></script>
+    <script src="/common/ai/i18n.js?v=acquisition-batch"></script>
+    <script src="/common/i18n.js"></script>
+    <link rel="stylesheet" href="/common/topbar.css">
+    <link rel="stylesheet" href="designer.css?v=assistant-review">
+    <link rel="stylesheet" href="alarm-banner.css?v=alarm-display">
+    <link rel="stylesheet" href="/common/help-panel.css">
+    <link rel="stylesheet" href="/common/ai/panel.css?v=automatic-action">
+</head>
+<body>
+    <script src="/common/auth-widget.js"></script>
+    <script src="/common/error-banner.js"></script>
+    <script src="/common/topbar.js"></script>
+    <div id="app">
+        <!-- Toolbar -->
+        <div id="toolbar">
+            <button id="editor-assistant-toggle" type="button" aria-expanded="false" aria-controls="editor-assistant" data-i18n="editor.assistant.toggle">Assistant IA</button>
+            <button id="btn-new" title="Nouvelle vue">
+                <img src="icons/new.svg" alt="Nouveau">
+            </button>
+            <button id="btn-create-faceplate" title="Créer un faceplate" aria-label="Créer un faceplate">
+                <img src="icons/faceplate.svg" alt="">
+                <img class="faceplate-create-badge" src="icons/new.svg" alt="">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-import" title="Importer depuis un fichier">
+                <img src="icons/import.svg" alt="Importer">
+            </button>
+            <button id="btn-export" title="Exporter vers un fichier">
+                <img src="icons/export.svg" alt="Exporter">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-open" title="Ouvrir une vue">
+                <img src="icons/open.svg" alt="Ouvrir">
+            </button>
+            <button id="btn-save" title="Enregistrer la vue">
+                <img src="icons/save.svg" alt="Enregistrer">
+            </button>
+            <button id="btn-insert-faceplate" title="Insérer une instance faceplate">
+                <img src="icons/faceplate.svg" alt="Faceplate">
+            </button>
+            <span id="faceplate-mode-indicator" hidden></span>
+            <button id="btn-exit-faceplate" hidden title="Quitter le mode Faceplate">Quitter le faceplate</button>
+            <div class="separator"></div>
+            <button id="btn-undo" title="Annuler">
+                <img src="icons/undo.svg" alt="Annuler">
+            </button>
+            <button id="btn-redo" title="Refaire">
+                <img src="icons/redo.svg" alt="Refaire">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-group" title="Grouper" disabled>
+                <img src="icons/group.svg" alt="Grouper">
+            </button>
+            <button id="btn-ungroup" title="Dégrouper" disabled>
+                <img src="icons/ungroup.svg" alt="Dégrouper">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-bring-to-front" title="Amener au premier plan" disabled>
+                <img src="icons/bring-to-front.svg" alt="Premier plan">
+            </button>
+            <button id="btn-bring-forward" title="Avancer d'un plan" disabled>
+                <img src="icons/bring-forward.svg" alt="Avancer">
+            </button>
+            <button id="btn-send-backward" title="Reculer d'un plan" disabled>
+                <img src="icons/send-backward.svg" alt="Reculer">
+            </button>
+            <button id="btn-send-to-back" title="Envoyer à l'arrière-plan" disabled>
+                <img src="icons/send-to-back.svg" alt="Arrière-plan">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-align-left" title="Aligner à gauche" disabled>
+                <img src="icons/align-left.svg" alt="Aligner gauche">
+            </button>
+            <button id="btn-align-center" title="Aligner au centre horizontal" disabled>
+                <img src="icons/align-center.svg" alt="Centrer H">
+            </button>
+            <button id="btn-align-right" title="Aligner à droite" disabled>
+                <img src="icons/align-right.svg" alt="Aligner droite">
+            </button>
+            <button id="btn-align-top" title="Aligner en haut" disabled>
+                <img src="icons/align-top.svg" alt="Aligner haut">
+            </button>
+            <button id="btn-align-middle" title="Aligner au centre vertical" disabled>
+                <img src="icons/align-middle.svg" alt="Centrer V">
+            </button>
+            <button id="btn-align-bottom" title="Aligner en bas" disabled>
+                <img src="icons/align-bottom.svg" alt="Aligner bas">
+            </button>
+            <div class="separator"></div>
+            <button id="btn-grid" title="Afficher/Masquer la grille">
+                <img src="icons/grid.svg" alt="Grille">
+            </button>
+            <button id="btn-snap-grid" type="button" title="Activer/Désactiver l’aimantation à la grille" aria-label="Aimantation à la grille" aria-pressed="true" class="active">
+                <img src="icons/magnet.svg" alt="">
+            </button>
+            <button id="btn-snap-guides" title="Activer/Désactiver les guides d’alignement entre objets" class="active">
+                <img src="icons/align-center.svg" alt="Guides">
+            </button>
+            <button id="btn-anchor" type="button" title="Ancre : afficher/masquer le point de référence" aria-label="Ancre" aria-pressed="false">
+                <img src="icons/anchor.svg" alt="">
+            </button>
+        </div>
+        
+        <!-- Main content -->
+        <div id="main-content">
+            <!-- Tool palette -->
+            <div id="tool-palette">
+                <div class="tool-btn active" data-tool="select" title="Sélectionner (V)">
+                    <img src="icons/select.svg" alt="Sélection">
+                </div>
+                <div class="tool-btn" data-tool="rectangle" title="Rectangle (R)">
+                    <img src="icons/rectangle.svg" alt="Rectangle">
+                </div>
+                <div class="tool-btn" data-tool="ellipse" title="Ellipse (E)">
+                    <img src="icons/ellipse.svg" alt="Ellipse">
+                </div>
+                <div class="tool-btn" data-tool="line" title="Ligne (L)">
+                    <img src="icons/line.svg" alt="Ligne">
+                </div>
+                <div class="tool-btn" data-tool="polygon" title="Polygone (P)">
+                    <img src="icons/polygon.svg" alt="Polygone">
+                </div>
+                <div class="tool-btn" data-tool="text" title="Texte (T)">
+                    <img src="icons/text.svg" alt="Texte">
+                </div>
+                <div class="tool-btn" data-tool="image" title="Image (I)">
+                    <img src="icons/image.svg" alt="Image">
+                </div>
+                <div class="tool-btn" data-tool="arc" title="Arc de cercle (A)">
+                    <img src="icons/arc.svg" alt="Arc">
+                </div>
+                <div class="tool-btn" data-tool="button" title="Bouton (B)">
+                    <img src="icons/button.svg" alt="Bouton">
+                </div>
+                <div class="tool-btn" data-tool="checkbox" title="Case à cocher (C)">
+                    <img src="icons/checkbox.svg" alt="Case à cocher">
+                </div>
+                <div class="tool-btn" data-tool="historianChart" title="Courbe Historian">
+                    <img src="icons/chart.svg" alt="Courbe Historian">
+                </div>
+                <div class="tool-btn" data-tool="alarmBanner" title="Bandeau d’alarmes">
+                    <span class="alarm-banner-tool-icon" aria-hidden="true">!</span>
+                </div>
+                <div class="tool-btn" data-tool="drilldown" title="Navigation drill-down">
+                    <img src="icons/drilldown.svg" alt="Navigation drill-down">
+                </div>
+                <div class="tool-btn" data-tool="symbol" title="Insérer un symbole">
+                    <img src="icons/symbol.svg" alt="Symbole">
+                </div>
+            </div>
+            
+            <!-- Explorer panel -->
+            <div id="explorer-panel">
+                <section id="explorer-shapes" class="explorer-section" aria-labelledby="shapes-heading">
+                    <h3 class="explorer-heading" id="shapes-heading">Formes</h3>
+                    <div id="shapes-tree" class="tab-content active"></div>
+                </section>
+                 <div id="explorer-height-splitter" class="panel-splitter explorer-height-splitter" role="separator" tabindex="0"
+                     aria-orientation="horizontal" aria-controls="explorer-shapes explorer-graphics" aria-label="Répartition Formes et Graphiques"
+                     title="Redimensionner Formes/Graphiques (double-clic pour réinitialiser)"></div>
+                 <section id="explorer-graphics" class="explorer-section" aria-labelledby="graphics-heading">
+                    <h3 class="explorer-heading" id="graphics-heading">Graphiques</h3>
+                    <div id="views-list" class="tab-content active"></div>
+                </section>
+            </div>
+            
+            <!-- Canvas -->
+              <div id="explorer-splitter" class="panel-splitter" role="separator" tabindex="0"
+                  aria-orientation="vertical" aria-controls="explorer-panel" aria-label="Largeur du panneau Formes/Graphiques"
+                  title="Redimensionner Formes/Graphiques (double-clic pour réinitialiser)"></div>
+            <div id="canvas-area">
+                <div id="view-tabs-bar" class="view-tabs-bar"></div>
+                <div id="canvas-wrapper">
+                    <div id="canvas-container">
+                        <svg id="canvas" width="1200" height="800"></svg>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Properties panel -->
+              <div id="properties-splitter" class="panel-splitter" role="separator" tabindex="0"
+                  aria-orientation="vertical" aria-controls="properties-panel" aria-label="Largeur du panneau Propriétés"
+                  title="Redimensionner les propriétés (double-clic pour réinitialiser)"></div>
+            <div id="properties-panel">
+                <h3>Propriétés</h3>
+                <div class="properties-tabs">
+                    <button class="properties-tab active" data-tab="properties">Propriétés</button>
+                    <button class="properties-tab" data-tab="bindings">Bindings/Évènements</button>
+                </div>
+                <div id="properties-tab-properties" class="properties-tab-content active">
+                    <p class="empty-state">
+                        Sélectionnez un élément<br>pour éditer ses propriétés
+                    </p>
+                </div>
+                <div id="properties-tab-bindings" class="properties-tab-content">
+                    <p class="empty-state">
+                        Sélectionnez un élément<br>pour éditer ses bindings
+                    </p>
+                </div>
+            </div>
+            <div id="assistant-panel-mount"></div>
+        </div>
+        
+        <!-- Status bar -->
+        <div id="status-bar">
+            <span id="status-text">Prêt</span>
+            <span id="cursor-pos">X: 0, Y: 0</span>
+        </div>
+    </div>
+    
+    <script src="modal.js"></script>
+    <script src="/common/alarm-occurrence.js?v=4"></script>
+    <script src="alarm-banner-columns.js?v=2"></script>
+    <script src="alarm-banner.js?v=7"></script>
+    <script src="shape-renderer.js?v=alarm-thumbnail"></script>
+    <script src="view-tabs.js"></script>
+    <script src="view-tabs-bar.js"></script>
+    <script src="symbol-properties.js"></script>
+    <script src="color-bindings.js"></script>
+    <script src="faceplates.js"></script>
+    <script src="shape-geometry.js"></script>
+    <script src="symbol-engine.js?v=20261012-content-bounds"></script>
+    <script src="designer/variable-autocomplete.js"></script>
+    <script src="designer/designer-geometry.js"></script>
+    <script src="designer/designer-styles.js"></script>
+    <script src="designer/designer-library.js"></script>
+    <script src="designer/designer-faceplate-editor.js"></script>
+    <script src="designer/designer-catalog-search.js"></script>
+    <script src="designer/designer-rubber-band.js"></script>
+    <script src="designer/designer-library-panel.js"></script>
+    <script src="designer/designer-variable-picker.js"></script>
+    <script src="designer/designer-symbol-properties.js"></script>
+    <script src="designer/designer-color-bindings.js"></script>
+    <script src="designer/designer-alarm-columns.js?v=3"></script>
+    <script src="designer/designer-properties.js?v=alarm-display"></script>
+    <script src="designer/designer-view-tabs.js"></script>
+    <script src="designer/designer.js?v=alarm-thumbnail"></script>
+    <script src="/common/help-panel.js"></script>
+    <script src="/help/guides.js"></script>
+    <script src="/common/help-bindings.js"></script>
+    <script>
+        // Initialiser le designer
+        const designer = new GraphicDesigner('canvas');
+        console.log('Designer graphique initialisé');
+    </script>
+    <script src="/common/ai/panel.js?v=acquisition-batch"></script>
+    <script src="designer/assistant-library.js?v=proposal-revision"></script>
+    <script src="designer/assistant-view.js"></script>
+    <script src="/monaco/vs/loader.js"></script>
+    <script src="designer/assistant-review.js?v=proposal-revision"></script>
+    <script src="designer/designer-assistant.js?v=proposal-revision"></script>
+    <script src="/common/ai/provider.js"></script>
+    <script src="/common/ai/resizer.js"></script>
+    <script src="/common/ai/conversation.js?v=acquisition-batch"></script>
+</body>
+</html>
