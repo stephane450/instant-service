@@ -1,0 +1,6 @@
+global section_cree {
+    essai: TodoList {
+    };
+    local1: local_vdi {
+    };
+}

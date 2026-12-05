@@ -1,0 +1,7 @@
+template EnergyDemoTd {
+    attribute general: float = 0.0;
+    attribute lighting: float = 0.0;
+    attribute sockets: float = 0.0;
+    attribute cvc1: float = 0.0;
+    attribute cvc2: float = 0.0;
+}

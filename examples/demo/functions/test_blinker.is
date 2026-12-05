@@ -1,0 +1,12 @@
+function test_blinker() : int {
+    println("=== Test Blinker ===");
+    println("État initial: " + blinker.get_status());
+    println("Counter: " + str(blinker.counter));
+    var i = 0;
+    while (i < 5) {
+        toggle_blinker();
+        println("Après toggle " + str(i + 1) + ": " + blinker.get_status() + " (counter=" + str(blinker.counter) + ")");
+        i = i + 1;
+    }
+return 1;
+}

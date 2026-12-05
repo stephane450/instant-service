@@ -1,0 +1,16 @@
+template Inventory {
+    attribute items: map<string, int> = {};
+    attribute history: list<string> = [];
+function add_item(item: string, quantity: int) : void {
+    add(items, item, quantity);
+    add(history, "Added: " + item + " x" + str(quantity));
+}
+function total_items() : void {
+    var total = 0;
+    var vals = values(items);
+    foreach (qty in vals) {
+        total = total + qty;
+    }
+return total;
+}
+}

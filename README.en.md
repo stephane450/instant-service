@@ -34,7 +34,7 @@ The industrial types `IoInt`, `IoFloat`, `IoBool` and `IoString` combine a value
 
 IS is a domain-specific language integrated into the InstantService runtime. It supports templates, single inheritance, typed attributes, functions, methods, alarms and global sections, as well as parallel execution with `spawn` / `join`.
 
-Example from the demonstration project:
+Example from the [bundled test project](examples/demo/).
 
 ```text
 template FaceplatePump {
@@ -94,9 +94,7 @@ The Energy Manager uses historical data to analyze consumption and energy perfor
 - **Persistent alerts**: thresholds, time windows, hysteresis depending on the rule, SQLite registry; acknowledgment separate from return to normal and explicit validation of cumulative meter reading decreases.
 - **Occupant view**: read-only access according to user permissions.
 
-The energy demonstration dataset includes 856 meters and scripts for loading more than 7.3 million synthetic hourly readings over one year. This is a test dataset, not a production capacity benchmark.
-
-[Energy documentation](docs/energy/README.md) · [KPIs and test datasets](docs/energy/KPI.md) · [Dashboards](docs/energy/ENERGY_DASHBOARDS.md) · [Alerts](docs/energy/ENERGY_ALERTS.md)
+[Energy documentation](docs/energy/README.md) · [KPI](docs/energy/KPI.md) · [Dashboards](docs/energy/ENERGY_DASHBOARDS.md) · [Alerts](docs/energy/ENERGY_ALERTS.md)
 
 ## Scheduling and administration
 
@@ -129,17 +127,35 @@ The module supports local Ollama or ChatGPT through an account connection, as we
 
 ## Getting started
 
+**First sign-in**. Username `admin`, initial password `admin`. The server requires a password change on first sign-in.
+
 ### Prerequisites and build
 
 Install stable Rust through rustup, Cargo and the OpenSSL development libraries appropriate for your platform. On Windows, also install the Visual Studio C++ build tools (MSVC). On macOS, install the Apple command-line tools (`xcode-select --install`) and, for example, `brew install openssl@3 pkg-config`.
 
 Building also requires the OPC UA patch referenced in `Cargo.toml` (`vendor/opcua-0.12.0`). This path must be available in the source tree used for the build.
 
-From the repository root:
+### Run the test project
+
+On a fresh clone, copy the contents of [examples/demo/](examples/demo/) to the local `project/` directory. From the repository root, run the command for your shell.
+
+```powershell
+Copy-Item -LiteralPath 'examples/demo' -Destination 'project' -Recurse
+```
+
+```bash
+cp -R examples/demo project
+```
+
+If `project/` already exists, back it up and move it aside before copying. The test project includes the original IS examples and schedules, the `main` view with faceplates, air handling and heating substation views, and 856 test meters organized by building, floor, and usage. QuestDB history is populated separately.
+
+Generate a local HTTPS certificate with `.\generate-web-cert.ps1` on Windows or `bash generate-web-cert.sh` on macOS and Linux. Then start the server from the repository root.
 
 ```bash
 cargo run
 ```
+
+Open `https://127.0.0.1:3030`. [Permissions and authentication](docs/internals/rights-and-auth.md)
 
 On Windows, `build-windows.ps1` supplies default OpenSSL paths if the environment variables are missing. On macOS, if necessary, set `OPENSSL_DIR` with `export OPENSSL_DIR="$(brew --prefix openssl@3)"`.
 

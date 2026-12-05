@@ -1,0 +1,341 @@
+{
+  "intervals": [
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 6,
+        "minute": 0
+      },
+      "end": {
+        "hour": 11,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 0,
+        "minute": 0
+      },
+      "end": {
+        "hour": 1,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 1,
+        "minute": 0
+      },
+      "end": {
+        "hour": 2,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 10,
+        "minute": 0
+      },
+      "end": {
+        "hour": 11,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 0,
+        "minute": 0
+      },
+      "end": {
+        "hour": 1,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 1,
+        "minute": 0
+      },
+      "end": {
+        "hour": 2,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 2,
+        "minute": 0
+      },
+      "end": {
+        "hour": 3,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 3,
+        "minute": 0
+      },
+      "end": {
+        "hour": 4,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 4,
+        "minute": 0
+      },
+      "end": {
+        "hour": 5,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 5,
+        "minute": 0
+      },
+      "end": {
+        "hour": 10,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Sunday",
+      "start": {
+        "hour": 0,
+        "minute": 0
+      },
+      "end": {
+        "hour": 1,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Sunday",
+      "start": {
+        "hour": 1,
+        "minute": 0
+      },
+      "end": {
+        "hour": 13,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Sunday",
+      "start": {
+        "hour": 13,
+        "minute": 0
+      },
+      "end": {
+        "hour": 22,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Sunday",
+      "start": {
+        "hour": 22,
+        "minute": 0
+      },
+      "end": {
+        "hour": 23,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Sunday",
+      "start": {
+        "hour": 23,
+        "minute": 0
+      },
+      "end": {
+        "hour": 24,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 2,
+        "minute": 0
+      },
+      "end": {
+        "hour": 6,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 21,
+        "minute": 0
+      },
+      "end": {
+        "hour": 23,
+        "minute": 0
+      },
+      "state": 3,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 9,
+        "minute": 0
+      },
+      "end": {
+        "hour": 9,
+        "minute": 45
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 10,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 9,
+        "minute": 0
+      },
+      "state": 2,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 23,
+        "minute": 0
+      },
+      "end": {
+        "hour": 24,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 4,
+        "minute": 0
+      },
+      "end": {
+        "hour": 5,
+        "minute": 0
+      },
+      "state": 4,
+      "start_date": null,
+      "end_date": null
+    }
+  ],
+  "holidays_interval": [],
+  "states": [
+    {
+      "value": 1,
+      "name": "CONFORT",
+      "color": "#814646",
+      "is_default": false
+    },
+    {
+      "value": 2,
+      "name": "REDUIT",
+      "color": "#0634fe",
+      "is_default": true
+    },
+    {
+      "value": 3,
+      "name": "ARRET",
+      "color": "#000000",
+      "is_default": false
+    },
+    {
+      "value": 4,
+      "name": "toto",
+      "color": "#667eea",
+      "is_default": false
+    }
+  ],
+  "description": "td3",
+  "holidays_ref_name": "vacances"
+}

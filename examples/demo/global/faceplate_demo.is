@@ -1,0 +1,9 @@
+global faceplate_demo {
+    pump: FaceplatePump {
+        running: true,
+        motor: new FaceplateMotor {}
+    };
+    pump2: FaceplatePump {
+        motor: new FaceplateMotor {}
+    };
+}

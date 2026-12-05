@@ -1,0 +1,3 @@
+template StateSchedulerWrapper {
+    attribute etat: int;
+}

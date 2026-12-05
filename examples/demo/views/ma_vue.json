@@ -1,0 +1,60 @@
+{
+  "background": "#ffffff",
+  "fitWidth": false,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": true,
+    "snapToGrid": false
+  },
+  "height": 800,
+  "name": "ma_vue",
+  "shapes": [
+    {
+      "fill": "#2c3e50",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Arial",
+      "fontSize": 18,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "shape_0",
+      "name": "titre",
+      "opacity": 1,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "text": "vue 1",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 363,
+      "y": 220
+    },
+    {
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "blinker.value.data"
+        }
+      },
+      "fill": "#2c3e50",
+      "fontFamily": "Arial",
+      "fontSize": 10,
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "id": "shape_1",
+      "name": "text_1",
+      "opacity": 1,
+      "text": "Texte",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 489,
+      "y": 392
+    }
+  ],
+  "title": "Ma Vue",
+  "version": "1.0",
+  "width": 1200
+}

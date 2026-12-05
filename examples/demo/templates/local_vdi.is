@@ -1,0 +1,3 @@
+template local_vdi {
+    attribute temperature: float = 0;
+}

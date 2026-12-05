@@ -1,0 +1,12 @@
+function main() : int {
+    test_foreach();
+    var i = 3;
+    i = 0 - 5;
+    print(i);
+    nom1.test();
+    println("Blinker initialisé.");
+    setInterval("toggle_blinker", 2000);
+    println("Intervalle configuré : toggle_blinker toutes les 2000 ms");
+    println("Le serveur va maintenant basculer l'état automatiquement.");
+return test_blinker();
+}

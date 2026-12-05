@@ -34,7 +34,7 @@ Les types industriels `IoInt`, `IoFloat`, `IoBool` et `IoString` associent une v
 
 IS est un langage métier intégré au runtime InstantService. Il propose des templates, l’héritage simple, des attributs typés, des fonctions, des méthodes, des alarmes et des sections globales, ainsi que l’exécution parallèle avec `spawn` / `join`.
 
-Exemple issu du projet de démonstration :
+Exemple tiré du [projet de test fourni](examples/demo/).
 
 ```text
 template FaceplatePump {
@@ -94,9 +94,7 @@ L’Energy Manager exploite les historiques pour analyser les consommations et l
 - **Alertes persistantes** : seuils, fenêtres temporelles, hystérésis selon les règles, registre SQLite ; acquittement distinct du retour à la normale et validation explicite des baisses d’index.
 - **Vue Occupant** : consultation en lecture seule selon les droits de l’utilisateur.
 
-Le jeu de démonstration énergétique comprend 856 compteurs et des scripts permettant de charger plus de 7,3 millions de relevés horaires synthétiques sur une année. Il s’agit d’un jeu d’essai, pas d’un benchmark de capacité en production.
-
-[Documentation Energy](docs/energy/README.md) · [KPI et jeux d’essai](docs/energy/KPI.md) · [Dashboards](docs/energy/ENERGY_DASHBOARDS.md) · [Alertes](docs/energy/ENERGY_ALERTS.md)
+[Documentation Energy](docs/energy/README.md) · [KPI](docs/energy/KPI.md) · [Dashboards](docs/energy/ENERGY_DASHBOARDS.md) · [Alertes](docs/energy/ENERGY_ALERTS.md)
 
 ## Planification et administration
 
@@ -129,17 +127,35 @@ Le module prend en charge Ollama en local ou ChatGPT via la connexion à un comp
 
 ## Démarrer
 
+**Première connexion**. Identifiant `admin`, mot de passe initial `admin`. Le serveur demande de changer le mot de passe à la première connexion.
+
 ### Prérequis et compilation
 
 Installer Rust stable via rustup, Cargo et les bibliothèques de développement OpenSSL adaptées à la plateforme. Sous Windows, installer également les outils C++ Visual Studio (MSVC). Sous macOS, installer les outils Apple (`xcode-select --install`) et, par exemple, `brew install openssl@3 pkg-config`.
 
 La compilation nécessite également le correctif OPC UA référencé dans `Cargo.toml` (`vendor/opcua-0.12.0`). Ce chemin doit être disponible dans l’arborescence utilisée pour compiler.
 
-Depuis la racine du dépôt :
+### Lancer le projet de test
+
+Sur un clone neuf, copiez le contenu de [examples/demo/](examples/demo/) dans le dossier local `project/`. Depuis la racine du dépôt, utilisez la commande adaptée à votre terminal.
+
+```powershell
+Copy-Item -LiteralPath 'examples/demo' -Destination 'project' -Recurse
+```
+
+```bash
+cp -R examples/demo project
+```
+
+Si `project/` existe déjà, sauvegardez-le et déplacez-le avant la copie. Le projet reprend les exemples IS et les plannings d’origine. Il inclut la vue `main` avec les faceplates, les synoptiques de CTA et de sous-station de chauffage, et 856 compteurs de test organisés par bâtiment, niveau et usage. Les historiques QuestDB sont à alimenter séparément.
+
+Générez un certificat HTTPS local avec `.\generate-web-cert.ps1` sous Windows ou `bash generate-web-cert.sh` sous macOS et Linux. Lancez ensuite le serveur depuis la racine du dépôt.
 
 ```bash
 cargo run
 ```
+
+Ouvrez `https://127.0.0.1:3030`. [Droits et authentification](docs/internals/rights-and-auth.md)
 
 Sous Windows, le script `build-windows.ps1` fournit les chemins OpenSSL par défaut si les variables d’environnement sont absentes. Sous macOS, si nécessaire, définir `OPENSSL_DIR` avec `export OPENSSL_DIR="$(brew --prefix openssl@3)"`.
 

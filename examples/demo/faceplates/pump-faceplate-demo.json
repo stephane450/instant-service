@@ -1,0 +1,19 @@
+{
+  "id": "pump-faceplate-demo",
+  "name": "Pompe compacte",
+  "template": "FaceplatePump",
+  "symbolName": "FaceplatePump",
+  "symbolLibrary": "project",
+  "mappings": [
+    {
+      "templateField": "running",
+      "shapeId": "running",
+      "property": "checked"
+    },
+    {
+      "templateField": "motor.speed",
+      "shapeId": "speed-text",
+      "property": "text"
+    }
+  ]
+}

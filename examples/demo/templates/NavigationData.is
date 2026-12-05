@@ -1,0 +1,4 @@
+template NavigationData {
+    attribute published items: list<DrillNode> = [];
+    attribute draft_items: list<DrillNode> = [];
+}

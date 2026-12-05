@@ -1,0 +1,124 @@
+{
+  "intervals": [
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 18,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Tuesday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 18,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Wednesday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 18,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 18,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 8,
+        "minute": 0
+      },
+      "end": {
+        "hour": 18,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Saturday",
+      "start": {
+        "hour": 11,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 0,
+      "start_date": null,
+      "end_date": null
+    }
+  ],
+  "holidays_interval": [
+    {
+      "day": "Wednesday",
+      "start": {
+        "hour": 4,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 0,
+      "start_date": null,
+      "end_date": null
+    }
+  ],
+  "effective_period": {
+    "start": "2000-01-01",
+    "end": "2154-12-31"
+  },
+  "states": [
+    {
+      "value": 0,
+      "name": "normal",
+      "color": "#667eea",
+      "is_default": true
+    },
+    {
+      "value": 1,
+      "name": "arret",
+      "color": "#3a3d4b",
+      "is_default": false
+    }
+  ],
+  "description": "chauffage",
+  "holidays_ref_name": "h1"
+}

@@ -1,0 +1,12 @@
+locked template Nom {
+    attribute name4 : Blinker;
+    attribute name : string="salut tout le monde";
+    function test () :void
+    {
+        //commentaire
+println(name);
+
+
+
+    }
+}

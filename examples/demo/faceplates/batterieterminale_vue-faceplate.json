@@ -1,0 +1,8 @@
+{
+  "id": "batterieterminale_vue-faceplate",
+  "name": "BatterieTerminale_Vue Faceplate",
+  "template": "BatterieTerminale",
+  "symbolName": "BatterieTerminale_Vue",
+  "symbolLibrary": "project",
+  "mappings": []
+}

@@ -1,0 +1,1172 @@
+global energy_demo {
+    td001: EnergyDemoTd {
+        general: 38269.156417,
+        lighting: 8180.864000,
+        sockets: 12374.188000,
+        cvc1: 14960.769775,
+        cvc2: 2753.334642
+    };
+    td002: EnergyDemoTd {
+        general: 45981.893753,
+        lighting: 9810.958400,
+        sockets: 14509.183550,
+        cvc1: 17691.021352,
+        cvc2: 3970.730451
+    };
+    td003: EnergyDemoTd {
+        general: 57406.632253,
+        lighting: 12514.644800,
+        sockets: 18070.799100,
+        cvc1: 21498.019952,
+        cvc2: 5323.168401
+    };
+    td004: EnergyDemoTd {
+        general: 64600.487705,
+        lighting: 13994.667200,
+        sockets: 20006.374650,
+        cvc1: 24077.758504,
+        cvc2: 6521.687351
+    };
+    td005: EnergyDemoTd {
+        general: 76544.108088,
+        lighting: 16848.425600,
+        sockets: 23767.410200,
+        cvc1: 28035.270129,
+        cvc2: 7893.002159
+    };
+    td006: EnergyDemoTd {
+        general: 83219.081657,
+        lighting: 18178.376000,
+        sockets: 25503.565750,
+        cvc1: 30464.495656,
+        cvc2: 9072.644251
+    };
+    td007: EnergyDemoTd {
+        general: 95681.583924,
+        lighting: 21182.206400,
+        sockets: 29464.021300,
+        cvc1: 34572.520306,
+        cvc2: 10462.835918
+    };
+    td008: EnergyDemoTd {
+        general: 101837.675610,
+        lighting: 22362.084800,
+        sockets: 31000.756850,
+        cvc1: 36851.232808,
+        cvc2: 11623.601151
+    };
+    td009: EnergyDemoTd {
+        general: 114819.059759,
+        lighting: 25515.987200,
+        sockets: 35160.632400,
+        cvc1: 41109.770483,
+        cvc2: 13032.669677
+    };
+    td010: EnergyDemoTd {
+        general: 120456.269562,
+        lighting: 26545.793600,
+        sockets: 36497.947950,
+        cvc1: 43237.969960,
+        cvc2: 14174.558052
+    };
+    td011: EnergyDemoTd {
+        general: 133956.535595,
+        lighting: 29849.768000,
+        sockets: 40857.243500,
+        cvc1: 47647.020660,
+        cvc2: 15602.503435
+    };
+    td012: EnergyDemoTd {
+        general: 139074.863514,
+        lighting: 30729.502400,
+        sockets: 41995.139050,
+        cvc1: 49624.707113,
+        cvc2: 16725.514952
+    };
+    td013: EnergyDemoTd {
+        general: 153094.011431,
+        lighting: 34183.548800,
+        sockets: 46553.854600,
+        cvc1: 54184.270836,
+        cvc2: 18172.337194
+    };
+    td014: EnergyDemoTd {
+        general: 157693.457467,
+        lighting: 34913.211200,
+        sockets: 47492.330150,
+        cvc1: 56011.444265,
+        cvc2: 19276.471852
+    };
+    td015: EnergyDemoTd {
+        general: 172231.487266,
+        lighting: 38517.329600,
+        sockets: 52250.465700,
+        cvc1: 60721.521013,
+        cvc2: 20742.170953
+    };
+    td016: EnergyDemoTd {
+        general: 176312.051419,
+        lighting: 39096.920000,
+        sockets: 52989.521250,
+        cvc1: 62398.181417,
+        cvc2: 21827.428752
+    };
+    td017: EnergyDemoTd {
+        general: 191368.963102,
+        lighting: 42851.110400,
+        sockets: 57947.076800,
+        cvc1: 67258.771190,
+        cvc2: 23312.004711
+    };
+    td018: EnergyDemoTd {
+        general: 104672.596776,
+        lighting: 24719.104000,
+        sockets: 28760.588000,
+        cvc1: 31497.652776,
+        cvc2: 19695.252001
+    };
+    td019: EnergyDemoTd {
+        general: 115837.894335,
+        lighting: 27347.754400,
+        sockets: 32222.493550,
+        cvc1: 35229.394863,
+        cvc2: 21038.251521
+    };
+    td020: EnergyDemoTd {
+        general: 123291.190729,
+        lighting: 28902.812800,
+        sockets: 34257.779100,
+        cvc1: 37884.389928,
+        cvc2: 22246.208901
+    };
+    td021: EnergyDemoTd {
+        general: 134975.370170,
+        lighting: 31681.535200,
+        sockets: 37919.104650,
+        cvc1: 41766.645040,
+        cvc2: 23608.085280
+    };
+    td022: EnergyDemoTd {
+        general: 141909.784681,
+        lighting: 33086.521600,
+        sockets: 39754.970200,
+        cvc1: 44271.127080,
+        cvc2: 24797.165801
+    };
+    td023: EnergyDemoTd {
+        general: 154112.846006,
+        lighting: 36015.316000,
+        sockets: 43615.715750,
+        cvc1: 48303.895217,
+        cvc2: 26177.919039
+    };
+    td024: EnergyDemoTd {
+        general: 160528.378634,
+        lighting: 37270.230400,
+        sockets: 45252.161300,
+        cvc1: 50657.864232,
+        cvc2: 27348.122701
+    };
+    td025: EnergyDemoTd {
+        general: 173250.321842,
+        lighting: 40349.096800,
+        sockets: 49312.326850,
+        cvc1: 54841.145394,
+        cvc2: 28747.752797
+    };
+    td026: EnergyDemoTd {
+        general: 179146.972586,
+        lighting: 41453.939200,
+        sockets: 50749.352400,
+        cvc1: 57044.601384,
+        cvc2: 29899.079601
+    };
+    td027: EnergyDemoTd {
+        general: 192387.797677,
+        lighting: 44682.877600,
+        sockets: 55008.937950,
+        cvc1: 61378.395571,
+        cvc2: 31317.586556
+    };
+    td028: EnergyDemoTd {
+        general: 197765.566538,
+        lighting: 45637.648000,
+        sockets: 56246.543500,
+        cvc1: 63431.338537,
+        cvc2: 32450.036502
+    };
+    td029: EnergyDemoTd {
+        general: 211525.273513,
+        lighting: 49016.658400,
+        sockets: 60705.549050,
+        cvc1: 67915.645748,
+        cvc2: 33887.420315
+    };
+    td030: EnergyDemoTd {
+        general: 216384.160491,
+        lighting: 49821.356800,
+        sockets: 61743.734600,
+        cvc1: 69818.075689,
+        cvc2: 35000.993402
+    };
+    td031: EnergyDemoTd {
+        general: 230662.749348,
+        lighting: 53350.439200,
+        sockets: 66402.160150,
+        cvc1: 74452.895925,
+        cvc2: 36457.254073
+    };
+    td032: EnergyDemoTd {
+        general: 235002.754443,
+        lighting: 54005.065600,
+        sockets: 67240.925700,
+        cvc1: 76204.812841,
+        cvc2: 37551.950302
+    };
+    td033: EnergyDemoTd {
+        general: 249800.225184,
+        lighting: 57684.220000,
+        sockets: 72098.771250,
+        cvc1: 80990.146102,
+        cvc2: 39027.087832
+    };
+    td034: EnergyDemoTd {
+        general: 253621.348395,
+        lighting: 58188.774400,
+        sockets: 72738.116800,
+        cvc1: 82591.549993,
+        cvc2: 40102.907202
+    };
+    td035: EnergyDemoTd {
+        general: 174269.156417,
+        lighting: 42180.864000,
+        sockets: 46374.188000,
+        cvc1: 48960.769775,
+        cvc2: 36753.334642
+    };
+    td036: EnergyDemoTd {
+        general: 181981.893753,
+        lighting: 43810.958400,
+        sockets: 48509.183550,
+        cvc1: 51691.021352,
+        cvc2: 37970.730451
+    };
+    td037: EnergyDemoTd {
+        general: 193406.632253,
+        lighting: 46514.644800,
+        sockets: 52070.799100,
+        cvc1: 55498.019952,
+        cvc2: 39323.168401
+    };
+    td038: EnergyDemoTd {
+        general: 200600.487705,
+        lighting: 47994.667200,
+        sockets: 54006.374650,
+        cvc1: 58077.758504,
+        cvc2: 40521.687351
+    };
+    td039: EnergyDemoTd {
+        general: 212544.108088,
+        lighting: 50848.425600,
+        sockets: 57767.410200,
+        cvc1: 62035.270129,
+        cvc2: 41893.002159
+    };
+    td040: EnergyDemoTd {
+        general: 219219.081657,
+        lighting: 52178.376000,
+        sockets: 59503.565750,
+        cvc1: 64464.495656,
+        cvc2: 43072.644251
+    };
+    td041: EnergyDemoTd {
+        general: 231681.583924,
+        lighting: 55182.206400,
+        sockets: 63464.021300,
+        cvc1: 68572.520306,
+        cvc2: 44462.835918
+    };
+    td042: EnergyDemoTd {
+        general: 237837.675610,
+        lighting: 56362.084800,
+        sockets: 65000.756850,
+        cvc1: 70851.232808,
+        cvc2: 45623.601151
+    };
+    td043: EnergyDemoTd {
+        general: 250819.059759,
+        lighting: 59515.987200,
+        sockets: 69160.632400,
+        cvc1: 75109.770483,
+        cvc2: 47032.669677
+    };
+    td044: EnergyDemoTd {
+        general: 256456.269562,
+        lighting: 60545.793600,
+        sockets: 70497.947950,
+        cvc1: 77237.969960,
+        cvc2: 48174.558052
+    };
+    td045: EnergyDemoTd {
+        general: 269956.535595,
+        lighting: 63849.768000,
+        sockets: 74857.243500,
+        cvc1: 81647.020660,
+        cvc2: 49602.503435
+    };
+    td046: EnergyDemoTd {
+        general: 275074.863514,
+        lighting: 64729.502400,
+        sockets: 75995.139050,
+        cvc1: 83624.707113,
+        cvc2: 50725.514952
+    };
+    td047: EnergyDemoTd {
+        general: 289094.011431,
+        lighting: 68183.548800,
+        sockets: 80553.854600,
+        cvc1: 88184.270836,
+        cvc2: 52172.337194
+    };
+    td048: EnergyDemoTd {
+        general: 293693.457467,
+        lighting: 68913.211200,
+        sockets: 81492.330150,
+        cvc1: 90011.444265,
+        cvc2: 53276.471852
+    };
+    td049: EnergyDemoTd {
+        general: 308231.487266,
+        lighting: 72517.329600,
+        sockets: 86250.465700,
+        cvc1: 94721.521013,
+        cvc2: 54742.170953
+    };
+    td050: EnergyDemoTd {
+        general: 312312.051419,
+        lighting: 73096.920000,
+        sockets: 86989.521250,
+        cvc1: 96398.181417,
+        cvc2: 55827.428752
+    };
+    td051: EnergyDemoTd {
+        general: 327368.963102,
+        lighting: 76851.110400,
+        sockets: 91947.076800,
+        cvc1: 101258.771190,
+        cvc2: 57312.004711
+    };
+    td052: EnergyDemoTd {
+        general: 240672.596776,
+        lighting: 58719.104000,
+        sockets: 62760.588000,
+        cvc1: 65497.652776,
+        cvc2: 53695.252001
+    };
+    td053: EnergyDemoTd {
+        general: 251837.894335,
+        lighting: 61347.754400,
+        sockets: 66222.493550,
+        cvc1: 69229.394864,
+        cvc2: 55038.251521
+    };
+    td054: EnergyDemoTd {
+        general: 259291.190729,
+        lighting: 62902.812800,
+        sockets: 68257.779100,
+        cvc1: 71884.389928,
+        cvc2: 56246.208901
+    };
+    td055: EnergyDemoTd {
+        general: 213367.284890,
+        lighting: 65681.535200,
+        sockets: 71919.104650,
+        cvc1: 75766.645040
+    };
+    td056: EnergyDemoTd {
+        general: 219112.618880,
+        lighting: 67086.521600,
+        sockets: 73754.970200,
+        cvc1: 78271.127080
+    };
+    td057: EnergyDemoTd {
+        general: 290112.846006,
+        lighting: 70015.316000,
+        sockets: 77615.715750,
+        cvc1: 82303.895217,
+        cvc2: 60177.919039
+    };
+    td058: EnergyDemoTd {
+        general: 296528.378633,
+        lighting: 71270.230400,
+        sockets: 79252.161300,
+        cvc1: 84657.864232,
+        cvc2: 61348.122701
+    };
+    td059: EnergyDemoTd {
+        general: 309250.321842,
+        lighting: 74349.096800,
+        sockets: 83312.326850,
+        cvc1: 88841.145394,
+        cvc2: 62747.752797
+    };
+    td060: EnergyDemoTd {
+        general: 315146.972586,
+        lighting: 75453.939200,
+        sockets: 84749.352400,
+        cvc1: 91044.601384,
+        cvc2: 63899.079601
+    };
+    td061: EnergyDemoTd {
+        general: 328387.797677,
+        lighting: 78682.877600,
+        sockets: 89008.937950,
+        cvc1: 95378.395571,
+        cvc2: 65317.586556
+    };
+    td062: EnergyDemoTd {
+        general: 333765.566538,
+        lighting: 79637.648000,
+        sockets: 90246.543500,
+        cvc1: 97431.338537,
+        cvc2: 66450.036502
+    };
+    td063: EnergyDemoTd {
+        general: 347525.273513,
+        lighting: 83016.658400,
+        sockets: 94705.549050,
+        cvc1: 101915.645748,
+        cvc2: 67887.420315
+    };
+    td064: EnergyDemoTd {
+        general: 352384.160491,
+        lighting: 83821.356800,
+        sockets: 95743.734600,
+        cvc1: 103818.075689,
+        cvc2: 69000.993402
+    };
+    td065: EnergyDemoTd {
+        general: 366662.749348,
+        lighting: 87350.439200,
+        sockets: 100402.160150,
+        cvc1: 108452.895925,
+        cvc2: 70457.254073
+    };
+    td066: EnergyDemoTd {
+        general: 371002.754443,
+        lighting: 88005.065600,
+        sockets: 101240.925700,
+        cvc1: 110204.812841,
+        cvc2: 71551.950302
+    };
+    td067: EnergyDemoTd {
+        general: 385800.225184,
+        lighting: 91684.220000,
+        sockets: 106098.771250,
+        cvc1: 114990.146102,
+        cvc2: 73027.087832
+    };
+    td068: EnergyDemoTd {
+        general: 389621.348395,
+        lighting: 92188.774400,
+        sockets: 106738.116800,
+        cvc1: 116591.549993,
+        cvc2: 74102.907202
+    };
+    td069: EnergyDemoTd {
+        general: 310269.156417,
+        lighting: 76180.864000,
+        sockets: 80374.188000,
+        cvc1: 82960.769775,
+        cvc2: 70753.334642
+    };
+    td070: EnergyDemoTd {
+        general: 317981.893753,
+        lighting: 77810.958400,
+        sockets: 82509.183550,
+        cvc1: 85691.021352,
+        cvc2: 71970.730451
+    };
+    td071: EnergyDemoTd {
+        general: 329406.632253,
+        lighting: 80514.644800,
+        sockets: 86070.799100,
+        cvc1: 89498.019952,
+        cvc2: 73323.168401
+    };
+    td072: EnergyDemoTd {
+        general: 336600.487705,
+        lighting: 81994.667200,
+        sockets: 88006.374650,
+        cvc1: 92077.758504,
+        cvc2: 74521.687351
+    };
+    td073: EnergyDemoTd {
+        general: 348544.108088,
+        lighting: 84848.425600,
+        sockets: 91767.410200,
+        cvc1: 96035.270129,
+        cvc2: 75893.002159
+    };
+    td074: EnergyDemoTd {
+        general: 355219.081657,
+        lighting: 86178.376000,
+        sockets: 93503.565750,
+        cvc1: 98464.495656,
+        cvc2: 77072.644251
+    };
+    td075: EnergyDemoTd {
+        general: 367681.583924,
+        lighting: 89182.206400,
+        sockets: 97464.021300,
+        cvc1: 102572.520306,
+        cvc2: 78462.835918
+    };
+    td076: EnergyDemoTd {
+        general: 373837.675610,
+        lighting: 90362.084800,
+        sockets: 99000.756850,
+        cvc1: 104851.232808,
+        cvc2: 79623.601151
+    };
+    td077: EnergyDemoTd {
+        general: 386819.059759,
+        lighting: 93515.987200,
+        sockets: 103160.632400,
+        cvc1: 109109.770483,
+        cvc2: 81032.669677
+    };
+    td078: EnergyDemoTd {
+        general: 392456.269562,
+        lighting: 94545.793600,
+        sockets: 104497.947950,
+        cvc1: 111237.969960,
+        cvc2: 82174.558052
+    };
+    td079: EnergyDemoTd {
+        general: 405956.535595,
+        lighting: 97849.768000,
+        sockets: 108857.243500,
+        cvc1: 115647.020660,
+        cvc2: 83602.503435
+    };
+    td080: EnergyDemoTd {
+        general: 411074.863514,
+        lighting: 98729.502400,
+        sockets: 109995.139050,
+        cvc1: 117624.707113,
+        cvc2: 84725.514952
+    };
+    td081: EnergyDemoTd {
+        general: 425094.011431,
+        lighting: 102183.548800,
+        sockets: 114553.854600,
+        cvc1: 122184.270836,
+        cvc2: 86172.337194
+    };
+    td082: EnergyDemoTd {
+        general: 429693.457467,
+        lighting: 102913.211200,
+        sockets: 115492.330150,
+        cvc1: 124011.444265,
+        cvc2: 87276.471852
+    };
+    td083: EnergyDemoTd {
+        general: 444231.487266,
+        lighting: 106517.329600,
+        sockets: 120250.465700,
+        cvc1: 128721.521013,
+        cvc2: 88742.170953
+    };
+    td084: EnergyDemoTd {
+        general: 358484.622667,
+        lighting: 107096.920000,
+        sockets: 120989.521250,
+        cvc1: 130398.181417
+    };
+    td085: EnergyDemoTd {
+        general: 463368.963102,
+        lighting: 110851.110400,
+        sockets: 125947.076800,
+        cvc1: 135258.771190,
+        cvc2: 91312.004711
+    };
+    td086: EnergyDemoTd {
+        general: 376672.596776,
+        lighting: 92719.104000,
+        sockets: 96760.588000,
+        cvc1: 99497.652776,
+        cvc2: 87695.252001
+    };
+    td087: EnergyDemoTd {
+        general: 387837.894335,
+        lighting: 95347.754400,
+        sockets: 100222.493550,
+        cvc1: 103229.394864,
+        cvc2: 89038.251521
+    };
+    td088: EnergyDemoTd {
+        general: 395291.190729,
+        lighting: 96902.812800,
+        sockets: 102257.779100,
+        cvc1: 105884.389928,
+        cvc2: 90246.208901
+    };
+    td089: EnergyDemoTd {
+        general: 406975.370170,
+        lighting: 99681.535200,
+        sockets: 105919.104650,
+        cvc1: 109766.645040,
+        cvc2: 91608.085280
+    };
+    td090: EnergyDemoTd {
+        general: 413909.784681,
+        lighting: 101086.521600,
+        sockets: 107754.970200,
+        cvc1: 112271.127080,
+        cvc2: 92797.165801
+    };
+    td091: EnergyDemoTd {
+        general: 426112.846006,
+        lighting: 104015.316000,
+        sockets: 111615.715750,
+        cvc1: 116303.895217,
+        cvc2: 94177.919039
+    };
+    td092: EnergyDemoTd {
+        general: 432528.378633,
+        lighting: 105270.230400,
+        sockets: 113252.161300,
+        cvc1: 118657.864232,
+        cvc2: 95348.122701
+    };
+    td093: EnergyDemoTd {
+        general: 445250.321842,
+        lighting: 108349.096800,
+        sockets: 117312.326850,
+        cvc1: 122841.145394,
+        cvc2: 96747.752797
+    };
+    td094: EnergyDemoTd {
+        general: 451146.972586,
+        lighting: 109453.939200,
+        sockets: 118749.352400,
+        cvc1: 125044.601384,
+        cvc2: 97899.079602
+    };
+    td095: EnergyDemoTd {
+        general: 464387.797677,
+        lighting: 112682.877600,
+        sockets: 123008.937950,
+        cvc1: 129378.395571,
+        cvc2: 99317.586556
+    };
+    td096: EnergyDemoTd {
+        general: 469765.566538,
+        lighting: 113637.648000,
+        sockets: 124246.543500,
+        cvc1: 131431.338537,
+        cvc2: 100450.036502
+    };
+    td097: EnergyDemoTd {
+        general: 483525.273513,
+        lighting: 117016.658400,
+        sockets: 128705.549050,
+        cvc1: 135915.645748,
+        cvc2: 101887.420315
+    };
+    td098: EnergyDemoTd {
+        general: 488384.160491,
+        lighting: 117821.356800,
+        sockets: 129743.734600,
+        cvc1: 137818.075689,
+        cvc2: 103000.993402
+    };
+    td099: EnergyDemoTd {
+        general: 502662.749348,
+        lighting: 121350.439200,
+        sockets: 134402.160150,
+        cvc1: 142452.895925,
+        cvc2: 104457.254073
+    };
+    td100: EnergyDemoTd {
+        general: 507002.754443,
+        lighting: 122005.065600,
+        sockets: 135240.925700,
+        cvc1: 144204.812841,
+        cvc2: 105551.950302
+    };
+    td101: EnergyDemoTd {
+        general: 521800.225184,
+        lighting: 125684.220000,
+        sockets: 140098.771250,
+        cvc1: 148990.146102,
+        cvc2: 107027.087832
+    };
+    td102: EnergyDemoTd {
+        general: 525621.348395,
+        lighting: 126188.774400,
+        sockets: 140738.116800,
+        cvc1: 150591.549993,
+        cvc2: 108102.907202
+    };
+    td103: EnergyDemoTd {
+        general: 446269.156417,
+        lighting: 110180.864000,
+        sockets: 114374.188000,
+        cvc1: 116960.769775,
+        cvc2: 104753.334642
+    };
+    td104: EnergyDemoTd {
+        general: 453981.893753,
+        lighting: 111810.958400,
+        sockets: 116509.183550,
+        cvc1: 119691.021352,
+        cvc2: 105970.730451
+    };
+    td105: EnergyDemoTd {
+        general: 465406.632253,
+        lighting: 114514.644800,
+        sockets: 120070.799100,
+        cvc1: 123498.019952,
+        cvc2: 107323.168401
+    };
+    td106: EnergyDemoTd {
+        general: 472600.487705,
+        lighting: 115994.667200,
+        sockets: 122006.374650,
+        cvc1: 126077.758504,
+        cvc2: 108521.687351
+    };
+    td107: EnergyDemoTd {
+        general: 484544.108088,
+        lighting: 118848.425600,
+        sockets: 125767.410200,
+        cvc1: 130035.270129,
+        cvc2: 109893.002159
+    };
+    td108: EnergyDemoTd {
+        general: 491219.081657,
+        lighting: 120178.376000,
+        sockets: 127503.565750,
+        cvc1: 132464.495656,
+        cvc2: 111072.644251
+    };
+    td109: EnergyDemoTd {
+        general: 503681.583924,
+        lighting: 123182.206400,
+        sockets: 131464.021300,
+        cvc1: 136572.520306,
+        cvc2: 112462.835918
+    };
+    td110: EnergyDemoTd {
+        general: 509837.675610,
+        lighting: 124362.084800,
+        sockets: 133000.756850,
+        cvc1: 138851.232808,
+        cvc2: 113623.601151
+    };
+    td111: EnergyDemoTd {
+        general: 522819.059759,
+        lighting: 127515.987200,
+        sockets: 137160.632400,
+        cvc1: 143109.770483,
+        cvc2: 115032.669677
+    };
+    td112: EnergyDemoTd {
+        general: 412281.711510,
+        lighting: 128545.793600,
+        sockets: 138497.947950,
+        cvc1: 145237.969960
+    };
+    td113: EnergyDemoTd {
+        general: 541956.535595,
+        lighting: 131849.768000,
+        sockets: 142857.243500,
+        cvc1: 149647.020660,
+        cvc2: 117602.503435
+    };
+    td114: EnergyDemoTd {
+        general: 547074.863514,
+        lighting: 132729.502400,
+        sockets: 143995.139050,
+        cvc1: 151624.707113,
+        cvc2: 118725.514952
+    };
+    td115: EnergyDemoTd {
+        general: 561094.011431,
+        lighting: 136183.548800,
+        sockets: 148553.854600,
+        cvc1: 156184.270836,
+        cvc2: 120172.337194
+    };
+    td116: EnergyDemoTd {
+        general: 565693.457467,
+        lighting: 136913.211200,
+        sockets: 149492.330150,
+        cvc1: 158011.444265,
+        cvc2: 121276.471852
+    };
+    td117: EnergyDemoTd {
+        general: 580231.487266,
+        lighting: 140517.329600,
+        sockets: 154250.465700,
+        cvc1: 162721.521013,
+        cvc2: 122742.170953
+    };
+    td118: EnergyDemoTd {
+        general: 584312.051419,
+        lighting: 141096.920000,
+        sockets: 154989.521250,
+        cvc1: 164398.181417,
+        cvc2: 123827.428752
+    };
+    td119: EnergyDemoTd {
+        general: 599368.963102,
+        lighting: 144851.110400,
+        sockets: 159947.076800,
+        cvc1: 169258.771190,
+        cvc2: 125312.004711
+    };
+    td120: EnergyDemoTd {
+        general: 512672.596776,
+        lighting: 126719.104000,
+        sockets: 130760.588000,
+        cvc1: 133497.652776,
+        cvc2: 121695.252001
+    };
+    td121: EnergyDemoTd {
+        general: 523837.894335,
+        lighting: 129347.754400,
+        sockets: 134222.493550,
+        cvc1: 137229.394864,
+        cvc2: 123038.251521
+    };
+    td122: EnergyDemoTd {
+        general: 531291.190729,
+        lighting: 130902.812800,
+        sockets: 136257.779100,
+        cvc1: 139884.389928,
+        cvc2: 124246.208901
+    };
+    td123: EnergyDemoTd {
+        general: 542975.370171,
+        lighting: 133681.535200,
+        sockets: 139919.104650,
+        cvc1: 143766.645040,
+        cvc2: 125608.085280
+    };
+    td124: EnergyDemoTd {
+        general: 549909.784681,
+        lighting: 135086.521600,
+        sockets: 141754.970200,
+        cvc1: 146271.127080,
+        cvc2: 126797.165801
+    };
+    td125: EnergyDemoTd {
+        general: 562112.846006,
+        lighting: 138015.316000,
+        sockets: 145615.715750,
+        cvc1: 150303.895217,
+        cvc2: 128177.919039
+    };
+    td126: EnergyDemoTd {
+        general: 568528.378634,
+        lighting: 139270.230400,
+        sockets: 147252.161300,
+        cvc1: 152657.864232,
+        cvc2: 129348.122701
+    };
+    td127: EnergyDemoTd {
+        general: 581250.321842,
+        lighting: 142349.096800,
+        sockets: 151312.326850,
+        cvc1: 156841.145394,
+        cvc2: 130747.752797
+    };
+    td128: EnergyDemoTd {
+        general: 587146.972586,
+        lighting: 143453.939200,
+        sockets: 152749.352400,
+        cvc1: 159044.601384,
+        cvc2: 131899.079602
+    };
+    td129: EnergyDemoTd {
+        general: 600387.797677,
+        lighting: 146682.877600,
+        sockets: 157008.937950,
+        cvc1: 163378.395571,
+        cvc2: 133317.586556
+    };
+    td130: EnergyDemoTd {
+        general: 605765.566538,
+        lighting: 147637.648000,
+        sockets: 158246.543500,
+        cvc1: 165431.338537,
+        cvc2: 134450.036502
+    };
+    td131: EnergyDemoTd {
+        general: 619525.273513,
+        lighting: 151016.658400,
+        sockets: 162705.549050,
+        cvc1: 169915.645748,
+        cvc2: 135887.420315
+    };
+    td132: EnergyDemoTd {
+        general: 624384.160491,
+        lighting: 151821.356800,
+        sockets: 163743.734600,
+        cvc1: 171818.075689,
+        cvc2: 137000.993402
+    };
+    td133: EnergyDemoTd {
+        general: 638662.749348,
+        lighting: 155350.439200,
+        sockets: 168402.160150,
+        cvc1: 176452.895925,
+        cvc2: 138457.254073
+    };
+    td134: EnergyDemoTd {
+        general: 643002.754443,
+        lighting: 156005.065600,
+        sockets: 169240.925700,
+        cvc1: 178204.812841,
+        cvc2: 139551.950302
+    };
+    td135: EnergyDemoTd {
+        general: 657800.225184,
+        lighting: 159684.220000,
+        sockets: 174098.771250,
+        cvc1: 182990.146102,
+        cvc2: 141027.087832
+    };
+    td136: EnergyDemoTd {
+        general: 661621.348395,
+        lighting: 160188.774400,
+        sockets: 174738.116800,
+        cvc1: 184591.549993,
+        cvc2: 142102.907202
+    };
+    td137: EnergyDemoTd {
+        general: 582269.156417,
+        lighting: 144180.864000,
+        sockets: 148374.188000,
+        cvc1: 150960.769775,
+        cvc2: 138753.334642
+    };
+    td138: EnergyDemoTd {
+        general: 589981.893753,
+        lighting: 145810.958400,
+        sockets: 150509.183550,
+        cvc1: 153691.021352,
+        cvc2: 139970.730451
+    };
+    td139: EnergyDemoTd {
+        general: 601406.632253,
+        lighting: 148514.644800,
+        sockets: 154070.799100,
+        cvc1: 157498.019952,
+        cvc2: 141323.168401
+    };
+    td140: EnergyDemoTd {
+        general: 466078.800354,
+        lighting: 149994.667200,
+        sockets: 156006.374650,
+        cvc1: 160077.758504
+    };
+    td141: EnergyDemoTd {
+        general: 620544.108088,
+        lighting: 152848.425600,
+        sockets: 159767.410200,
+        cvc1: 164035.270129,
+        cvc2: 143893.002159
+    };
+    td142: EnergyDemoTd {
+        general: 627219.081657,
+        lighting: 154178.376000,
+        sockets: 161503.565750,
+        cvc1: 166464.495656,
+        cvc2: 145072.644251
+    };
+    td143: EnergyDemoTd {
+        general: 639681.583924,
+        lighting: 157182.206400,
+        sockets: 165464.021300,
+        cvc1: 170572.520306,
+        cvc2: 146462.835918
+    };
+    td144: EnergyDemoTd {
+        general: 645837.675610,
+        lighting: 158362.084800,
+        sockets: 167000.756850,
+        cvc1: 172851.232808,
+        cvc2: 147623.601151
+    };
+    td145: EnergyDemoTd {
+        general: 658819.059759,
+        lighting: 161515.987200,
+        sockets: 171160.632400,
+        cvc1: 177109.770483,
+        cvc2: 149032.669677
+    };
+    td146: EnergyDemoTd {
+        general: 664456.269562,
+        lighting: 162545.793600,
+        sockets: 172497.947950,
+        cvc1: 179237.969960,
+        cvc2: 150174.558052
+    };
+    td147: EnergyDemoTd {
+        general: 677956.535595,
+        lighting: 165849.768000,
+        sockets: 176857.243500,
+        cvc1: 183647.020660,
+        cvc2: 151602.503435
+    };
+    td148: EnergyDemoTd {
+        general: 683074.863514,
+        lighting: 166729.502400,
+        sockets: 177995.139050,
+        cvc1: 185624.707113,
+        cvc2: 152725.514952
+    };
+    td149: EnergyDemoTd {
+        general: 697094.011431,
+        lighting: 170183.548800,
+        sockets: 182553.854600,
+        cvc1: 190184.270836,
+        cvc2: 154172.337194
+    };
+    td150: EnergyDemoTd {
+        general: 701693.457467,
+        lighting: 170913.211200,
+        sockets: 183492.330150,
+        cvc1: 192011.444265,
+        cvc2: 155276.471852
+    };
+    td151: EnergyDemoTd {
+        general: 716231.487266,
+        lighting: 174517.329600,
+        sockets: 188250.465700,
+        cvc1: 196721.521013,
+        cvc2: 156742.170953
+    };
+    td152: EnergyDemoTd {
+        general: 720312.051419,
+        lighting: 175096.920000,
+        sockets: 188989.521250,
+        cvc1: 198398.181417,
+        cvc2: 157827.428752
+    };
+    td153: EnergyDemoTd {
+        general: 735368.963102,
+        lighting: 178851.110400,
+        sockets: 193947.076800,
+        cvc1: 203258.771190,
+        cvc2: 159312.004711
+    };
+    td154: EnergyDemoTd {
+        general: 648672.596776,
+        lighting: 160719.104000,
+        sockets: 164760.588000,
+        cvc1: 167497.652776,
+        cvc2: 155695.252001
+    };
+    td155: EnergyDemoTd {
+        general: 659837.894335,
+        lighting: 163347.754400,
+        sockets: 168222.493550,
+        cvc1: 171229.394864,
+        cvc2: 157038.251521
+    };
+    td156: EnergyDemoTd {
+        general: 667291.190729,
+        lighting: 164902.812800,
+        sockets: 170257.779100,
+        cvc1: 173884.389928,
+        cvc2: 158246.208901
+    };
+    td157: EnergyDemoTd {
+        general: 678975.370171,
+        lighting: 167681.535200,
+        sockets: 173919.104650,
+        cvc1: 177766.645040,
+        cvc2: 159608.085280
+    };
+    td158: EnergyDemoTd {
+        general: 685909.784681,
+        lighting: 169086.521600,
+        sockets: 175754.970200,
+        cvc1: 180271.127080,
+        cvc2: 160797.165801
+    };
+    td159: EnergyDemoTd {
+        general: 698112.846006,
+        lighting: 172015.316000,
+        sockets: 179615.715750,
+        cvc1: 184303.895217,
+        cvc2: 162177.919039
+    };
+    td160: EnergyDemoTd {
+        general: 704528.378634,
+        lighting: 173270.230400,
+        sockets: 181252.161300,
+        cvc1: 186657.864232,
+        cvc2: 163348.122701
+    };
+    td161: EnergyDemoTd {
+        general: 717250.321842,
+        lighting: 176349.096800,
+        sockets: 185312.326850,
+        cvc1: 190841.145394,
+        cvc2: 164747.752797
+    };
+    td162: EnergyDemoTd {
+        general: 723146.972586,
+        lighting: 177453.939200,
+        sockets: 186749.352400,
+        cvc1: 193044.601384,
+        cvc2: 165899.079601
+    };
+    td163: EnergyDemoTd {
+        general: 736387.797677,
+        lighting: 180682.877600,
+        sockets: 191008.937950,
+        cvc1: 197378.395571,
+        cvc2: 167317.586556
+    };
+    td164: EnergyDemoTd {
+        general: 741765.566538,
+        lighting: 181637.648000,
+        sockets: 192246.543500,
+        cvc1: 199431.338537,
+        cvc2: 168450.036502
+    };
+    td165: EnergyDemoTd {
+        general: 755525.273513,
+        lighting: 185016.658400,
+        sockets: 196705.549050,
+        cvc1: 203915.645748,
+        cvc2: 169887.420315
+    };
+    td166: EnergyDemoTd {
+        general: 760384.160491,
+        lighting: 185821.356800,
+        sockets: 197743.734600,
+        cvc1: 205818.075689,
+        cvc2: 171000.993402
+    };
+    td167: EnergyDemoTd {
+        general: 774662.749348,
+        lighting: 189350.439200,
+        sockets: 202402.160150,
+        cvc1: 210452.895925,
+        cvc2: 172457.254073
+    };
+    td168: EnergyDemoTd {
+        general: 605450.804141,
+        lighting: 190005.065600,
+        sockets: 203240.925700,
+        cvc1: 212204.812841
+    };
+}

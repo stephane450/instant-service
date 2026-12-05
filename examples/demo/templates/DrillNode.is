@@ -1,0 +1,6 @@
+template DrillNode {
+    attribute id: string;
+    attribute parent_id: string;
+    attribute label: string;
+    attribute value: float;
+}

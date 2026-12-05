@@ -1,0 +1,130 @@
+{
+  "locations": [
+    {
+      "id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "name": "T30",
+      "parent_id": null,
+      "node_type": "Bâtiment T30"
+    },
+    {
+      "id": "c3f9f671-4d4e-4403-b8e0-f1a28021068a",
+      "name": "Niveau 0",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "name": "T31",
+      "parent_id": null,
+      "node_type": "Bâtiment"
+    },
+    {
+      "id": "edd75716-58c3-4459-b89b-268f2941873f",
+      "name": "Niveau 0",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t30-n1",
+      "name": "Niveau 1",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t30-n2",
+      "name": "Niveau 2",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t31-n1",
+      "name": "Niveau 1",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t31-n2",
+      "name": "Niveau 2",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32",
+      "name": "T32",
+      "parent_id": null,
+      "node_type": "Bâtiment"
+    },
+    {
+      "id": "demo-t30-s1",
+      "name": "Niveau S1",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t30-n3",
+      "name": "Niveau 3",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t30-n4",
+      "name": "Niveau 4",
+      "parent_id": "e60eca25-7e83-4a5a-a3a6-387f6256864f",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t31-s1",
+      "name": "Niveau S1",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t31-n3",
+      "name": "Niveau 3",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t31-n4",
+      "name": "Niveau 4",
+      "parent_id": "4079cbc7-2637-4e93-b282-226758cac615",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-n0",
+      "name": "Niveau 0",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-n1",
+      "name": "Niveau 1",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-n2",
+      "name": "Niveau 2",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-s1",
+      "name": "Niveau S1",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-n3",
+      "name": "Niveau 3",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    },
+    {
+      "id": "demo-t32-n4",
+      "name": "Niveau 4",
+      "parent_id": "demo-t32",
+      "node_type": "Niveau"
+    }
+  ]
+}

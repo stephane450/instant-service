@@ -1,0 +1,13 @@
+template TodoList {
+    attribute name: string = "";
+    attribute tasks: list<string>;
+    attribute priorities: map<string, int>;
+function add_task(task: string, priority: int) : void {
+    add(tasks, task);
+    add(priorities, task, priority);
+}
+function count_tasks() : int {
+return len(tasks);
+}
+    alarm missing_name when len(name) == 0;
+}

@@ -1,0 +1,30 @@
+global application {
+    navigation: NavigationData {
+        items: [
+            new DrillNode {
+                id: "sites",
+                parent_id: "",
+                label: "Sites",
+                value: 10
+            },
+            new DrillNode {
+                id: "atelier",
+                parent_id: "sites",
+                label: "Atelier",
+                value: 1
+            },
+            new DrillNode {
+                id: "bureaux",
+                parent_id: "sites",
+                label: "Bureaux",
+                value: 2
+            },
+            new DrillNode {
+                id: "bureaux2",
+                parent_id: "bureaux",
+                label: "Bureaux 2",
+                value: 2
+            }
+        ]
+    };
+}

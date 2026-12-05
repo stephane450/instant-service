@@ -1,0 +1,4 @@
+template FaceplatePump {
+    attribute running: bool = false;
+    attribute motor: FaceplateMotor;
+}

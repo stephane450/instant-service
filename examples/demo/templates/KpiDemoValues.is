@@ -1,0 +1,22 @@
+template KpiDemoValues {
+    attribute energy_index: float = 1240.0;
+    attribute production_index: float = 620.0;
+    attribute water_index: float = 2360.0;
+    attribute temperature: float = 10.0;
+    attribute power: float = 10.0;
+    attribute t30_total_index: float = 10720.0;
+    attribute t30_n1_lighting_index: float = 2096.0;
+    attribute t30_n1_heating_index: float = 3144.0;
+    attribute t30_n2_energy_index: float = 4480.0;
+    attribute t30_n2_lighting_index: float = 1692.0;
+    attribute t30_n2_heating_index: float = 2788.0;
+    attribute t31_total_index: float = 20960.0;
+    attribute t31_n1_energy_index: float = 8360.0;
+    attribute t31_n1_lighting_index: float = 3120.0;
+    attribute t31_n1_heating_index: float = 5240.0;
+    attribute t31_n2_energy_index: float = 12600.0;
+    attribute t31_n2_lighting_index: float = 4240.0;
+    attribute t31_n2_heating_index: float = 8360.0;
+    attribute t31_water_index: float = 5960.0;
+    attribute t31_production_index: float = 1240.0;
+}

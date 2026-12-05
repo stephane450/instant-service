@@ -1,0 +1,109 @@
+{
+  "intervals": [
+    {
+      "day": "Monday",
+      "start": {
+        "hour": 7,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Tuesday",
+      "start": {
+        "hour": 7,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Wednesday",
+      "start": {
+        "hour": 7,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 7,
+        "minute": 0
+      },
+      "end": {
+        "hour": 11,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Friday",
+      "start": {
+        "hour": 7,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 1,
+      "start_date": null,
+      "end_date": null
+    },
+    {
+      "day": "Thursday",
+      "start": {
+        "hour": 11,
+        "minute": 0
+      },
+      "end": {
+        "hour": 12,
+        "minute": 0
+      },
+      "state": 0,
+      "start_date": null,
+      "end_date": null
+    }
+  ],
+  "holidays_interval": [],
+  "effective_period": {
+    "start": "2000-01-01",
+    "end": "2154-12-31"
+  },
+  "states": [
+    {
+      "value": 0,
+      "name": "État BACnet 0",
+      "color": "#667eea",
+      "is_default": true
+    },
+    {
+      "value": 1,
+      "name": "État BACnet 1",
+      "color": "#667eea",
+      "is_default": false
+    }
+  ],
+  "description": "chauffage",
+  "holidays_ref_name": null
+}

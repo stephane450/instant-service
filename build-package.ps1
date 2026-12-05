@@ -220,6 +220,13 @@ if (Test-Path -LiteralPath $tokenizerPath -PathType Leaf) {
     Write-Host "    ! Tokenizer non trouve: $tokenizerPath" -ForegroundColor Yellow
 }
 
+# Copier le projet de test distribue.
+$DemoDir = Join-Path $RootDir "examples/demo"
+if (-not (Test-Path -LiteralPath (Join-Path $DemoDir "context.is") -PathType Leaf)) {
+    throw "Projet de test introuvable : examples/demo/context.is"
+}
+Copy-Item -LiteralPath $DemoDir -Destination (Join-Path $PackageDir "project") -Recurse -ErrorAction Stop
+
 # Copier la documentation
 Write-Host "[8/8] Copie de la documentation..." -ForegroundColor Green
 $SourceDocsDir = Join-Path $RootDir "docs"
@@ -256,21 +263,21 @@ Structure du package
   data/     -> Donnees de l'application
   pki/      -> Certificats et cles pour OPC UA
   docs/     -> Documentation complete
+  project/  -> Projet de test pret a charger
 
 Installation
 ------------
 1. Copiez le contenu de ce dossier vers le repertoire de destination
 2. Modifiez les fichiers de configuration dans config/ selon vos besoins
-3. Lancez l'application depuis le dossier bin/
+3. Generez le certificat HTTPS local si necessaire avec le script bin/generate-web-cert.ps1.
+4. Lancez l'application depuis la racine du package.
+5. A la premiere connexion, utilisez admin / admin, puis changez le mot de passe.
 
 Windows:
-  cd bin
-  .\instant-service.exe
+  .\bin\instant-service.exe
 
 Linux / macOS:
-  cd bin
-  chmod +x instant-service
-  ./instant-service
+  ./bin/instant-service
 
 Configuration
 -------------

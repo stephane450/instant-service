@@ -18,6 +18,19 @@ Sous Linux ou macOS, `bash build-package.sh mon-package true` choisit un dossier
 
 Le dossier de sortie, `package/` par défaut, est recréé à chaque exécution. Le script conserve les fichiers de personnalisation de `web/common/` et `web/schedulers/` et copie les guides Markdown et l’aide web.
 
+Le package contient le projet de test de `examples/demo/` dans `project/`. Le serveur le charge automatiquement depuis la racine du package. Les données de travail locales, les comptes et les clés TLS restent dans les dossiers ignorés du dépôt.
+
+## Préparer une release GitHub
+
+Exécutez le script de packaging depuis une copie propre du commit de la release, puis archivez le contenu du dossier `package/`. Pour le ZIP Windows x64, lancez les commandes suivantes depuis la racine du dépôt.
+
+```powershell
+tar.exe -a -cf instant-service-windows-x64.zip -C package .
+Get-FileHash -Algorithm SHA256 instant-service-windows-x64.zip
+```
+
+Vérifiez que le ZIP contient `project/context.is` et le binaire dans `bin/`. Joignez le ZIP à la release GitHub et indiquez son SHA-256 dans les notes de version.
+
 ## Installer et démarrer
 
 1. Utilisez une copie propre du dépôt pour produire une archive de distribution. Vérifiez le contenu de `package/`, notamment les fichiers de configuration. Sur les deux plateformes, seul `data/ai/tokenizer.json` est copié depuis `data/`.

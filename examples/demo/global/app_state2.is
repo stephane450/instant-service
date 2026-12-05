@@ -1,0 +1,4 @@
+global app_state2 {
+    blinker20: Blinker {
+    };
+}

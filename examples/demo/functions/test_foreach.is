@@ -1,0 +1,29 @@
+function test_foreach() : void {
+    println("=== Test Foreach ===");
+    var nombres = [
+        10,
+        20,
+        30,
+        40,
+        50
+    ];
+    print("Liste: ");
+    foreach (n in nombres) {
+        print(str(n) + " ");
+    }
+    println("");
+    var ages = {
+        "Alice": 25,
+        "Bob": 30,
+        "Charlie": 35
+    };
+    println("Map:");
+    foreach (nom, age in ages) {
+        println("  " + nom + ": " + str(age));
+    }
+    var somme = 0;
+    foreach (i in range(1, 6)) {
+        somme = somme + i;
+    }
+    println("Somme 1-5: " + str(somme));
+}

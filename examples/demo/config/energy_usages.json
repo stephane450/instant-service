@@ -1,0 +1,46 @@
+{
+  "usages": [
+    {
+      "id": "fbecbea0-ee21-425d-bf9a-d77768cb623a",
+      "name": "Electricité",
+      "color": "#667eea",
+      "is_builtin": false
+    },
+    {
+      "id": "38381c52-4fa4-4152-be1a-f92c6a993125",
+      "name": "Chauffage",
+      "color": "#ea669b",
+      "is_builtin": false
+    },
+    {
+      "id": "demo-lighting",
+      "name": "Eclairage",
+      "color": "#eab308",
+      "is_builtin": false
+    },
+    {
+      "id": "demo-water",
+      "name": "Eau",
+      "color": "#38bdf8",
+      "is_builtin": false
+    },
+    {
+      "id": "demo-production",
+      "name": "Production",
+      "color": "#4ade80",
+      "is_builtin": false
+    },
+    {
+      "id": "demo-validation",
+      "name": "Controle de calcul",
+      "color": "#fb923c",
+      "is_builtin": false
+    },
+    {
+      "id": "demo-sockets",
+      "name": "Prises de courant",
+      "color": "#14b8a6",
+      "is_builtin": false
+    }
+  ]
+}

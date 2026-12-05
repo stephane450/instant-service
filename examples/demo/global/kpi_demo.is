@@ -1,0 +1,25 @@
+global kpi_demo {
+    mesures: KpiDemoValues {};
+    annuel: KpiDemoValues {
+        energy_index: 56506.689560,
+        production_index: 24022.500000,
+        water_index: 65266.100000,
+        temperature: 10.000000,
+        power: 10.000000,
+        t30_total_index: 176520.068681,
+        t30_n1_lighting_index: 22015.840000,
+        t30_n1_heating_index: 38490.849560,
+        t30_n2_energy_index: 115013.379120,
+        t30_n2_lighting_index: 41531.680000,
+        t30_n2_heating_index: 73481.699120,
+        t31_total_index: 242937.939834,
+        t31_n1_energy_index: 92171.215934,
+        t31_n1_lighting_index: 28019.800000,
+        t31_n1_heating_index: 64151.415934,
+        t31_n2_energy_index: 150766.723901,
+        t31_n2_lighting_index: 54039.600000,
+        t31_n2_heating_index: 96727.123901,
+        t31_water_index: 173709.600000,
+        t31_production_index: 48045.000000
+    };
+}

@@ -1,0 +1,8 @@
+locked template Nom {
+    attribute name : string="salut";
+    function test () : void
+    {
+println(name);
+
+    }
+}

@@ -1,0 +1,6 @@
+template Inverseur {
+    attribute published INVA1017_10601: IoBool;
+    attribute published INVA1027_10601: IoBool;
+    attribute published INVA1037_10601: IoBool;
+    attribute published INVA1047_10601: IoBool;
+}

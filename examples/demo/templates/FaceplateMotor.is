@@ -1,0 +1,3 @@
+template FaceplateMotor {
+    attribute speed: float = 1450;
+}

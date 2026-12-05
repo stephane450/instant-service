@@ -1,0 +1,5 @@
+global faceplate_equipment {
+    bt1: BatterieTerminale { name: "bat1" };
+    bt2: BatterieTerminale { name: "bat2" };
+    inverseur: Inverseur {};
+}

@@ -1,0 +1,15 @@
+global app_state {
+    calendrier4: StateScheduler {
+        holidays: h1
+    };
+    blinker: Blinker {
+    };
+    nom1: Nom {
+    };
+    h1: Holidays {
+    };
+    td1: Nom {
+    };
+    td11: Nom {
+    };
+}

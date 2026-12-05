@@ -160,6 +160,14 @@ else
     echo -e "${YELLOW}    ? Tokenizer non trouvé : $TOKENIZER_PATH${NC}"
 fi
 
+# Copier le projet de test distribue.
+DEMO_DIR="$ROOT_DIR/examples/demo"
+if [ ! -f "$DEMO_DIR/context.is" ]; then
+    echo "Projet de test introuvable : examples/demo/context.is" >&2
+    exit 1
+fi
+cp -R "$DEMO_DIR" "$PACKAGE_DIR/project"
+
 # Copier la documentation
 echo -e "${GREEN}[7/7] Copie de la documentation...${NC}"
 SOURCE_DOCS_DIR="$ROOT_DIR/docs"
@@ -196,24 +204,24 @@ Ce package contient tous les fichiers nécessaires pour déployer instant-servic
 - **data/** : Données de l'application
 - **pki/** : Certificats et clés pour OPC UA (own, private, trusted, rejected)
 - **docs/** : Documentation complète
+- **project/** : Projet de test prêt à charger
 
 ## Installation
 
 1. Copiez le contenu de ce dossier vers le répertoire de destination
 2. Modifiez les fichiers de configuration dans **config/** selon vos besoins
-3. Lancez l'application depuis le dossier **bin/**
+3. Générez le certificat HTTPS local si nécessaire avec le script bash bin/generate-web-cert.sh.
+4. Lancez l'application depuis la racine du package.
+5. Sur une installation neuve, connectez-vous avec admin / admin, puis changez le mot de passe.
 
 ### Windows
 ```powershell
-cd bin
-.\instant-service.exe
+.\bin\instant-service.exe
 ```
 
 ### Linux / macOS
 ```bash
-cd bin
-chmod +x instant-service
-./instant-service
+./bin/instant-service
 ```
 
 ## Configuration

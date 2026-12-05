@@ -1,0 +1,19 @@
+{
+  "id": "pump-supervision",
+  "name": "Pompe de circulation",
+  "template": "FaceplatePump",
+  "symbolName": "PumpSupervision",
+  "symbolLibrary": "project",
+  "mappings": [
+    {
+      "templateField": "motor.speed",
+      "shapeId": "speed-value",
+      "property": "text"
+    },
+    {
+      "templateField": "running",
+      "shapeId": "running",
+      "property": "checked"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "inverseur-faceplate",
+  "name": "Inverseur Faceplate",
+  "template": "Inverseur",
+  "symbolName": "inverseur-faceplate",
+  "symbolLibrary": "project",
+  "mappings": [],
+  "stateBinding": {
+    "rules": [
+      {
+        "expression": "this.INVA1017_10601.data",
+        "state": "main"
+      },
+      {
+        "expression": "this.INVA1027_10601.data",
+        "state": "tab_2a4921f0-d127-4a94-9c92-2417c481d896"
+      },
+      {
+        "expression": "this.INVA1037_10601.data",
+        "state": "tab_aed70d84-04c5-443c-9dea-7088c5a99df3"
+      },
+      {
+        "expression": "!this.INVA1017_10601.data && !this.INVA1027_10601.data && !this.INVA1037_10601.data",
+        "state": "tab_8705dafc-8cd5-497a-877f-a9fee91ba352"
+      }
+    ],
+    "type": "stateRules"
+  }
+}
