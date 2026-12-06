@@ -32,32 +32,38 @@ use std::sync::{Arc, Mutex};
 use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, Any, CorsLayer};
 use tower_http::services::ServeDir;
 
-/// Charge le certificat/clé TLS du serveur web depuis `pki/`, dont les noms de fichiers sont
-/// définis par `server_config.json` (`security.certificate_path`/`private_key_path`, relatifs à
-/// `pki/`, générés par `generate-web-cert.ps1`/`.sh`) — des fichiers dédiés, distincts de ceux
-/// du serveur OPC UA (extensions X.509 différentes : `serverAuth` seul, pas d'ApplicationUri).
-/// TLS est obligatoire : le serveur ne démarre pas sans ce certificat.
 async fn load_web_tls_config(
     security: &config::WebSecurityConfig,
+    host: &str,
 ) -> axum_server::tls_rustls::RustlsConfig {
     let cert_path =
-        crate::config_paths::adapt_relative_path_str(&format!("pki/{}", security.certificate_path));
+        crate::config_paths::adapt_relative_path(&format!("pki/{}", security.certificate_path));
     let key_path =
-        crate::config_paths::adapt_relative_path_str(&format!("pki/{}", security.private_key_path));
-    axum_server::tls_rustls::RustlsConfig::from_pem_file(&cert_path, &key_path)
-        .await
-        .unwrap_or_else(|_| {
-            crate::journal::record(crate::journal::events::server_failed(
-                "tls",
-                "Chargement du certificat ou de la clé impossible",
-            ));
-            eprintln!(
-                "Impossible de charger le certificat TLS web ({} / {}).",
-                cert_path, key_path
-            );
+        crate::config_paths::adapt_relative_path(&format!("pki/{}", security.private_key_path));
 
-            std::process::exit(1);
-        })
+    let result = async {
+        if web_tls::ensure_certificate(&cert_path, &key_path, host)? {
+            let event = crate::journal::events::web_certificate_generated(cert_path.display());
+            println!("{} ({})", event.message, cert_path.display());
+            crate::journal::record(event);
+        }
+
+        Ok::<_, Box<dyn std::error::Error>>(
+            axum_server::tls_rustls::RustlsConfig::from_pem_file(&cert_path, &key_path).await?,
+        )
+    }
+    .await;
+
+    result.unwrap_or_else(|error| {
+        let message = format!(
+            "Impossible de préparer le certificat TLS web ({} / {}) : {error}",
+            cert_path.display(),
+            key_path.display(),
+        );
+        crate::journal::record(crate::journal::events::server_failed("tls", &message));
+        eprintln!("{message}");
+        std::process::exit(1);
+    })
 }
 
 /// Conservé pour une éventuelle réactivation future d'un mode HTTP nu : TLS est désormais
@@ -169,6 +175,7 @@ pub mod handlers;
 pub mod models;
 pub(crate) mod persistent_login;
 pub mod trend_configs;
+mod web_tls;
 pub mod websocket;
 
 use config::{EndpointConfig, ServerConfig};
@@ -333,7 +340,7 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
         ));
         panic!("Impossible de démarrer le serveur web : {error}")
     });
-    let tls_config = load_web_tls_config(&config.security).await;
+    let tls_config = load_web_tls_config(&config.security, &config.server.host).await;
 
     let endpoints = EndpointConfig::default();
 

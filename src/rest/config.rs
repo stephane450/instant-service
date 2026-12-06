@@ -62,7 +62,7 @@ pub struct ServerSettings {
 
 /// Certificat/clé TLS du serveur web, chemins relatifs à `pki/` (même convention que
 /// `opcua_server_config.json`). Ces fichiers sont dédiés au serveur web (extension X.509
-/// `serverAuth` seule), distincts de ceux de l'OPC UA — voir generate-web-cert.ps1/.sh.
+/// `serverAuth` seule), distincts de ceux de l'OPC UA.
 #[derive(Serialize, Deserialize, Clone)]
 pub struct WebSecurityConfig {
     pub certificate_path: String,

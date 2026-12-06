@@ -172,6 +172,13 @@ impl CertificateStore {
         cert_path: &Path,
         pkey_path: &Path,
     ) -> Result<(X509, PrivateKey), String> {
+        if !overwrite && !cert_path.exists() && pkey_path.exists() {
+            let pkey = Self::read_pkey(pkey_path)?;
+            let cert = X509::from_pkey(&pkey, args)?;
+            Self::store_cert(&cert, cert_path, false)?;
+            return Ok((cert, pkey));
+        }
+
         let (cert, pkey) = X509::cert_and_pkey(args)?;
 
         // Write the public cert

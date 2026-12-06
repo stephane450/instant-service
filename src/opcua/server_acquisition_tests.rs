@@ -170,6 +170,61 @@ async fn integrated_server_acquisition_encrypted() {
 }
 
 #[test]
+fn integrated_server_acquisition_restores_certificate_from_existing_key() {
+    use ::opcua::crypto::{CertificateStore, X509Data};
+
+    let pki = tempfile::tempdir().unwrap();
+    let cert_path = pki.path().join("own/cert.der");
+    let key_path = pki.path().join("private/private.pem");
+    let args = X509Data::sample_cert();
+    CertificateStore::create_certificate_and_key(&args, false, &cert_path, &key_path).unwrap();
+    let key = std::fs::read(&key_path).unwrap();
+    std::fs::remove_file(&cert_path).unwrap();
+
+    let (_, certificate, private_key) = CertificateStore::new_with_x509_data(
+        pki.path(),
+        false,
+        Some(std::path::Path::new("own/cert.der")),
+        Some(std::path::Path::new("private/private.pem")),
+        Some(args),
+    );
+    assert!(certificate.is_some() && private_key.is_some());
+    assert_eq!(std::fs::read(key_path).unwrap(), key);
+    assert!(CertificateStore::read_cert(&cert_path).is_ok());
+}
+
+#[test]
+fn integrated_server_acquisition_rejects_missing_server_certificate() {
+    use ::opcua::client::prelude::{ClientBuilder, IdentityToken};
+    use ::opcua::types::EndpointDescription;
+
+    let pki = tempfile::tempdir().unwrap();
+    let mut client = ClientBuilder::new()
+        .application_name("certificate regression")
+        .application_uri("urn:instantservice:test:certificate")
+        .pki_dir(pki.path())
+        .client()
+        .unwrap();
+    let endpoint: EndpointDescription = (
+        "opc.tcp://127.0.0.1:4840",
+        "Basic256Sha256",
+        MessageSecurityMode::SignAndEncrypt,
+        UserTokenPolicy::anonymous(),
+    )
+        .into();
+    let session = client
+        .new_session_from_info((endpoint, IdentityToken::Anonymous))
+        .unwrap();
+    assert_eq!(
+        session.write().connect_and_activate_detailed(),
+        Err((
+            "GetEndpoints / certificat serveur OPC UA",
+            StatusCode::BadCertificateInvalid,
+        )),
+    );
+}
+
+#[test]
 fn discovery_disconnect_preserves_another_clients_session() {
     use ::opcua::client::prelude::{
         AttributeService, ClientBuilder, DataChangeCallback, IdentityToken, MonitoredItemService,

@@ -97,9 +97,7 @@ $ServiceScripts = @(
     "install-service.bat",
     "uninstall-service.bat",
     "generate-opcua-cert.ps1",
-    "generate-opcua-cert.sh",
-    "generate-web-cert.ps1",
-    "generate-web-cert.sh"
+    "generate-opcua-cert.sh"
 )
 foreach ($script in $ServiceScripts) {
     $sourcePath = Join-Path $RootDir $script
@@ -269,8 +267,8 @@ Installation
 ------------
 1. Copiez le contenu de ce dossier vers le repertoire de destination
 2. Modifiez les fichiers de configuration dans config/ selon vos besoins
-3. Generez le certificat HTTPS local si necessaire avec le script bin/generate-web-cert.ps1.
-4. Lancez l'application depuis la racine du package.
+3. Lancez l'application depuis la racine du package. Elle genere un certificat HTTPS autosigne si necessaire.
+4. Ouvrez https://127.0.0.1:3030. Le navigateur peut afficher un avertissement de confiance.
 5. A la premiere connexion, utilisez admin / admin, puis changez le mot de passe.
 
 Windows:

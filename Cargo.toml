@@ -11,6 +11,9 @@ axum = { version = "0.8.9", features = ["ws"] }
 axum-extra = { version = "0.12.6", features = ["cookie"] }
 time = "0.3"
 axum-server = { version = "0.8", features = ["tls-rustls"] }
+rcgen = "0.13"
+gethostname = "0.4"
+tempfile = "3"
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 futures = "0.3"
@@ -66,9 +69,6 @@ postgres-types = { version = "0.2", features = ["derive"] }
 # Intégration Service Control Manager Windows (mode "installé comme service"),
 # jamais compilée sur Mac/Linux
 windows-service = "0.7"
-
-[dev-dependencies]
-tempfile = "3"
 
 # Correctif local : opcua 0.12.0 panique (unwrap sur OutOfRangeError) quand
 # l'horloge d'un client Publish request est en avance sur celle du serveur.

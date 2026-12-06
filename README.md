@@ -149,7 +149,7 @@ cp -R examples/demo project
 
 Si `project/` existe déjà, sauvegardez-le et déplacez-le avant la copie. Le projet reprend les exemples IS et les plannings d’origine. Il inclut la vue `main` avec les faceplates, les synoptiques de CTA et de sous-station de chauffage, et 856 compteurs de test organisés par bâtiment, niveau et usage. Les historiques QuestDB sont à alimenter séparément.
 
-Générez un certificat HTTPS local avec `.\generate-web-cert.ps1` sous Windows ou `bash generate-web-cert.sh` sous macOS et Linux. Lancez ensuite le serveur depuis la racine du dépôt.
+Lancez le serveur depuis la racine du dépôt. Au premier démarrage, il génère automatiquement un certificat HTTPS autosigné si le certificat configuré est absent. Le serveur annonce la création dans la console et dans le journal. Le navigateur peut afficher un avertissement de confiance.
 
 ```bash
 cargo run
@@ -161,7 +161,7 @@ Sous Windows, le script `build-windows.ps1` fournit les chemins OpenSSL par déf
 
 ### Configuration
 
-Le serveur utilise par défaut `127.0.0.1:3030` dans la configuration fournie. Vérifier les chemins de certificat et de clé TLS avant le démarrage. QuestDB est nécessaire aux historiques et aux calculs qui en dépendent.
+Le serveur utilise par défaut `127.0.0.1:3030` dans la configuration fournie. Les chemins TLS de la section `security` permettent de fournir votre propre certificat HTTPS et sa clé. QuestDB est nécessaire aux historiques et aux calculs qui en dépendent.
 
 - [Configuration serveur](config/server_config.json) : adresse, port, TLS, modules et langue.
 - [Configuration Historian](config/historian_config.json) : connexion QuestDB.

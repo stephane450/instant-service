@@ -93,8 +93,6 @@ fi
 SCRIPTS=(
     "generate-opcua-cert.ps1"
     "generate-opcua-cert.sh"
-    "generate-web-cert.ps1"
-    "generate-web-cert.sh"
 )
 for script in "${SCRIPTS[@]}"; do
     source_path="$ROOT_DIR/$script"
@@ -210,8 +208,8 @@ Ce package contient tous les fichiers nécessaires pour déployer instant-servic
 
 1. Copiez le contenu de ce dossier vers le répertoire de destination
 2. Modifiez les fichiers de configuration dans **config/** selon vos besoins
-3. Générez le certificat HTTPS local si nécessaire avec le script bash bin/generate-web-cert.sh.
-4. Lancez l'application depuis la racine du package.
+3. Lancez l'application depuis la racine du package. Elle génère un certificat HTTPS autosigné si nécessaire.
+4. Ouvrez https://127.0.0.1:3030. Le navigateur peut afficher un avertissement de confiance.
 5. Sur une installation neuve, connectez-vous avec admin / admin, puis changez le mot de passe.
 
 ### Windows

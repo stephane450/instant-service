@@ -28,6 +28,15 @@ pub fn server_listening(address: impl ToString) -> LogEvent {
         .field("address", address)
 }
 
+pub fn web_certificate_generated(path: impl ToString) -> LogEvent {
+    LogEvent::new(
+        Level::Info,
+        "server.tls_certificate_generated",
+        "Certificat HTTPS autosigné généré",
+    )
+    .field("certificate_path", path)
+}
+
 pub fn server_stopped() -> LogEvent {
     LogEvent::new(Level::Info, "server.stopped", "Arrêt du serveur")
 }

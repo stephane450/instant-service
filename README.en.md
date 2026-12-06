@@ -149,7 +149,7 @@ cp -R examples/demo project
 
 If `project/` already exists, back it up and move it aside before copying. The test project includes the original IS examples and schedules, the `main` view with faceplates, air handling and heating substation views, and 856 test meters organized by building, floor, and usage. QuestDB history is populated separately.
 
-Generate a local HTTPS certificate with `.\generate-web-cert.ps1` on Windows or `bash generate-web-cert.sh` on macOS and Linux. Then start the server from the repository root.
+Start the server from the repository root. On first startup, it automatically generates a self-signed HTTPS certificate if the configured certificate is missing. The server reports certificate creation in the console and in the application log. Your browser may show a trust warning.
 
 ```bash
 cargo run

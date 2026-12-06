@@ -531,9 +531,21 @@ impl Session {
                 secure_channel.set_cert(cert);
                 secure_channel.set_security_policy(security_policy);
                 secure_channel.set_security_mode(self.session_info.endpoint.security_mode);
-                let _ = secure_channel.set_remote_cert_from_byte_string(
+                let remote_certificate = secure_channel.set_remote_cert_from_byte_string(
                     &self.session_info.endpoint.server_certificate,
                 );
+                if security_policy != SecurityPolicy::None
+                    && self.session_info.endpoint.security_mode != MessageSecurityMode::None
+                {
+                    let certificate_stage = "GetEndpoints / certificat serveur OPC UA";
+                    remote_certificate.map_err(|status| (certificate_stage, status))?;
+                    let certificate = secure_channel
+                        .remote_cert()
+                        .ok_or((certificate_stage, StatusCode::BadCertificateInvalid))?;
+                    certificate
+                        .public_key()
+                        .map_err(|status| (certificate_stage, status))?;
+                }
                 info!("Security policy = {:?}", security_policy);
                 info!(
                     "Security mode = {:?}",

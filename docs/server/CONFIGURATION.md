@@ -189,8 +189,7 @@ sont relatifs au dossier `pki/` (même convention que `opcua_server_config.json`
 | `certificate_path`   | `own/web_cert.pem`       | Certificat du serveur web (PEM).      |
 | `private_key_path`   | `private/web_key.pem`    | Clé privée du serveur web (PEM).      |
 
-Ces fichiers sont générés par `generate-web-cert.ps1`/`.sh` et sont dédiés au serveur web
-(distincts du certificat OPC UA).
+Au démarrage, le serveur génère automatiquement un certificat HTTPS autosigné s’il est absent et conserve la clé existante si elle est utilisable. La génération est annoncée dans la console et le journal. Le certificat HTTPS et celui d’OPC UA utilisent des fichiers distincts. Pour utiliser un certificat fourni par votre organisation, renseignez les chemins de son certificat PEM et de la clé correspondante.
 
 ### Limitation des tentatives de connexion
 

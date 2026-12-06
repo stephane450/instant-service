@@ -30,6 +30,34 @@ indirectes et les dépendances propres aux différentes plateformes, même si el
 ne sont pas toutes liées dans un binaire donné. Régénération :
 node project/scripts/third-party-notices.cjs --refresh
 
+rcgen 0.13.2 (https://github.com/rustls/rcgen)
+  HTTPS self-signed certificate generation
+  License: MIT OR Apache-2.0, distributed under MIT
+  Copyright (c) 2019-2022 est31 and contributors
+  Text: docs/third-party/rcgen-LICENSE.txt
+
+pem 3.0.6 (https://github.com/jcreekmore/pem-rs)
+  Indirect dependency of rcgen
+  License: MIT
+  Copyright (c) 2016 Jonathan Creekmore
+  Text: docs/third-party/pem-MIT.txt
+
+yasna 0.5.2 (https://github.com/qnighy/yasna.rs)
+  Indirect dependency of rcgen
+  License: MIT OR Apache-2.0, distributed under Apache-2.0
+  Copyright 2016 Masaki Hara
+  Text: LICENSE
+
+gethostname 0.4.3 (https://github.com/swsnr/gethostname.rs)
+  License: Apache-2.0
+  Copyright 2019-2023 Sebastian Wiesner
+  Text: LICENSE
+
+tempfile 3.27.0 (https://github.com/Stebalien/tempfile)
+  License: MIT OR Apache-2.0, distributed under MIT
+  Copyright (c) 2015 Steven Allen
+  Text: docs/third-party/tempfile-MIT.txt
+
 RustBAC 0.4.1 (rustbac-client, rustbac-core, rustbac-datalink, rustbac-bacnet-sc)
   Source: https://github.com/rbhans/rust-bac/tree/4190bcee1b24f6093ae55ca1304fd3f1b3061e45
   License: MIT OR Apache-2.0, redistribution sous MIT
