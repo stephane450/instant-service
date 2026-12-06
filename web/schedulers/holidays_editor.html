@@ -7,6 +7,7 @@
     <title data-i18n="holidays.title">Éditeur de jours fériés</title>
     <link rel="stylesheet" href="/common/topbar.css">
     <link rel="stylesheet" href="holidays_editor.css">
+    <link rel="stylesheet" href="/common/help-panel.css">
     <script src="/common/i18n-common.js"></script>
     <script src="/schedulers/i18n.js"></script>
     <script src="/common/i18n.js"></script>
@@ -68,6 +69,7 @@
             </div>
             <button class="btn btn-primary" onclick="loadHolidays()"><img src="icons/refresh.svg" alt=""> <span data-i18n="holidays.action.reload">Recharger</span></button>
             <button id="saveHolidaysBtn" class="btn btn-success" onclick="saveHolidays()"><img src="icons/save.svg" alt=""> <span data-i18n="holidays.action.save">Sauvegarder</span></button>
+            <button type="button" class="btn btn-primary" data-help-guide="schedulers.web" data-help-anchor="gérer-les-jours-fériés" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="scheduler.action.help">Aide</button>
         </div>
 
         <div class="content">
@@ -109,5 +111,8 @@
     </div>
 
     <script src="holidays_editor.js"></script>
+    <script src="/common/help-panel.js?v=native-sections"></script>
+    <script src="/help/guides.js"></script>
+    <script src="/common/help-bindings.js"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@
 use super::{BuiltinField, BuiltinMethod, BuiltinTypeRegistry};
 use crate::ast::{FieldType, Value};
 use crate::context::Context;
-use crate::statescheduler::statescheduler::{TimeOfDay, WeekDay};
+use crate::statescheduler::statescheduler::{StateInterval, TimeOfDay, WeekDay};
 use std::collections::HashMap;
 
 // Macro helper pour extraire le StateScheduler d'un Value::Template
@@ -226,6 +226,33 @@ pub fn register_statescheduler_methods(registry: &mut BuiltinTypeRegistry) {
             func: statescheduler_get_current_state,
             params: vec![],
             return_type: FieldType::Integer,
+        },
+    );
+
+    methods.insert(
+        "get_state_at_time".to_string(),
+        BuiltinMethod {
+            func: statescheduler_get_state_at_time,
+            params: vec![FieldType::Integer, FieldType::String, FieldType::String],
+            return_type: FieldType::Integer,
+        },
+    );
+
+    methods.insert(
+        "add_timed_interval".to_string(),
+        BuiltinMethod {
+            func: statescheduler_add_timed_interval,
+            params: vec![
+                FieldType::Integer, // jour
+                FieldType::String,  // début
+                FieldType::String,  // fin
+                FieldType::Integer, // état
+                FieldType::String,  // date de début
+                FieldType::String,  // date de fin
+                FieldType::Boolean, // plage fériée
+                FieldType::Boolean, // remplacement des plages recouvertes
+            ],
+            return_type: FieldType::Void,
         },
     );
 
@@ -744,6 +771,61 @@ fn statescheduler_get_state_at_date(args: &[Value], _ctx: &mut Context) -> Resul
         }
         _ => Err("Arguments invalides pour get_state_at_date(int day, int hour, int minute, string date)".to_string())
     }
+}
+
+// Point d’entrée script et REST pour lire un état à une heure précise.
+fn statescheduler_get_state_at_time(args: &[Value], _ctx: &mut Context) -> Result<Value, String> {
+    let [instance, Value::Integer(day), Value::String(time), Value::String(date)] = args else {
+        return Err(
+            "Arguments invalides pour get_state_at_time(int day, string time, string date)".into(),
+        );
+    };
+    let scheduler =
+        extract_statescheduler!(instance).ok_or("Premier argument doit être un StateScheduler")?;
+    let time = TimeOfDay::parse(time)?;
+    if time == TimeOfDay::END_OF_DAY {
+        return Err("24:00 est réservé aux fins d'intervalle".into());
+    }
+    let date = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")
+        .map_err(|error| format!("Date invalide : {error}"))?;
+    let state = scheduler
+        .lock()
+        .unwrap()
+        .get_state_at_date(int_to_weekday(*day)?, time, date);
+    Ok(state.map_or(Value::Null, |value| Value::Integer(value.into())))
+}
+
+// Traduit les arguments de l’API avant de déléguer la validation au modèle.
+fn statescheduler_add_timed_interval(args: &[Value], _ctx: &mut Context) -> Result<Value, String> {
+    let [instance, Value::Integer(day), Value::String(start), Value::String(end), Value::Integer(state), start_date, end_date, Value::Boolean(holiday), Value::Boolean(overwrite)] =
+        args
+    else {
+        return Err("Arguments invalides pour add_timed_interval".into());
+    };
+    let scheduler =
+        extract_statescheduler!(instance).ok_or("Premier argument doit être un StateScheduler")?;
+    let date = |value: &Value| match value {
+        Value::String(text) if !text.is_empty() && text != "null" => {
+            chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d")
+                .map(Some)
+                .map_err(|error| format!("Date invalide : {error}"))
+        }
+        Value::String(_) | Value::Null => Ok(None),
+        _ => Err("La date doit être une chaîne ou null".into()),
+    };
+    let interval = StateInterval {
+        day: int_to_weekday(*day)?,
+        start: TimeOfDay::parse(start)?,
+        end: TimeOfDay::parse(end)?,
+        state: i32::try_from(*state).map_err(|_| "Valeur d'état hors limites")?,
+        start_date: date(start_date)?,
+        end_date: date(end_date)?,
+    };
+    scheduler
+        .lock()
+        .unwrap()
+        .add_timed_interval(interval, *holiday, *overwrite)?;
+    Ok(Value::Void)
 }
 
 fn statescheduler_add_interval(args: &[Value], _ctx: &mut Context) -> Result<Value, String> {

@@ -1,5 +1,11 @@
 [
   {
+    "id": "schedulers.web",
+    "source": "docs/schedulers/WEB_GUIDE.md",
+    "page": "schedulers/index.html",
+    "title": "Configurer un StateScheduler"
+  },
+  {
     "id": "designer.expressions",
     "source": "docs/designer/EXPRESSIONS.md",
     "page": "designer/expressions.html",

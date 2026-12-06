@@ -28,9 +28,8 @@ use crate::{
         WeeklyTransition,
     },
 };
-use chrono::{NaiveTime, Timelike};
 use rustbac_client::ClientDataValue;
-use rustbac_core::types::{DataValue, ObjectId, ObjectType, PropertyId, Time};
+use rustbac_core::types::{DataValue, ObjectId, PropertyId, Time};
 use std::{
     collections::HashSet,
     net::SocketAddrV4,
@@ -39,7 +38,7 @@ use std::{
 
 pub(super) static TRANSFER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-pub(super) type Day = Vec<(u16, Option<i32>)>;
+pub(super) type Day = Vec<(TimeOfDay, Option<i32>)>;
 
 pub(crate) fn mapped_object(
     connection: &ConnectionConfig,
@@ -211,9 +210,9 @@ pub(super) fn load_week(
     let local_default = source.default;
 
     for (day, transitions) in DAYS.into_iter().zip(&source.weekly) {
-        let mut start = 0;
+        let mut start = TimeOfDay::MIDNIGHT;
         let mut state = source.default;
-        let mut add_interval = |start: u16, end: u16, state: Option<i32>| {
+        let mut add_interval = |start: TimeOfDay, end: TimeOfDay, state: Option<i32>| {
             if start == end || state == local_default {
                 return Ok(());
             }
@@ -222,8 +221,8 @@ pub(super) fn load_week(
             )?;
             weekly.push(StateInterval {
                 day,
-                start: local_time(start),
-                end: local_time(end),
+                start,
+                end,
                 state,
                 start_date: None,
                 end_date: None,
@@ -231,20 +230,15 @@ pub(super) fn load_week(
             Ok::<_, String>(())
         };
         for transition in transitions {
-            let time = NaiveTime::parse_from_str(&transition.time, "%H:%M:%S%.f")
-                .map_err(|error| format!("Heure de transition BACnet invalide : {error}"))?;
-            if time.second() != 0 || time.nanosecond() != 0 {
-                return Err("Le StateScheduler est à la minute. Une transition BACnet comporte des secondes.".into());
+            let time = TimeOfDay::parse(&transition.time)?;
+            if time == TimeOfDay::END_OF_DAY || time < start {
+                return Err("Heure ou ordre des transitions BACnet invalide.".into());
             }
-            let minute = (time.hour() * 60 + time.minute()) as u16;
-            if minute < start {
-                return Err("Les transitions BACnet ne sont pas dans l'ordre horaire.".into());
-            }
-            add_interval(start, minute, state)?;
-            start = minute;
+            add_interval(start, time, state)?;
+            start = time;
             state = transition.state.or(source.default);
         }
-        add_interval(start, 1440, state)?;
+        add_interval(start, TimeOfDay::END_OF_DAY, state)?;
     }
 
     // Conserver les intervalles datés et fériés locaux. Appliquer le remplacement
@@ -306,8 +300,14 @@ pub(super) fn load_week(
     Ok(())
 }
 
-fn local_time(minute: u16) -> TimeOfDay {
-    TimeOfDay::new((minute / 60) as u8, (minute % 60) as u8)
+/// Encode une transition de début de plage avec la précision native de BACnet.
+pub(super) fn encode_time(time: TimeOfDay) -> Time {
+    Time {
+        hour: time.hour,
+        minute: time.minute,
+        second: time.second,
+        hundredths: time.hundredth,
+    }
 }
 
 pub(super) fn convert(scheduler: &StateScheduler) -> Result<[Day; 7], String> {
@@ -326,9 +326,9 @@ pub(super) fn convert_week(
         .iter()
         .filter(|entry| entry.start_date.is_none() && entry.end_date.is_none())
     {
-        let start = interval.start.to_minutes();
-        let end = interval.end.to_minutes();
-        if interval.start.minute >= 60 || interval.end.minute >= 60 || start >= end || end > 1440 {
+        let start = interval.start;
+        let end = interval.end;
+        if !start.is_valid() || !end.is_valid() || start >= end {
             return Err("Heure d'intervalle invalide dans StateScheduler.".into());
         }
         intervals[interval.day as usize].push((start, end, interval.state));
@@ -337,7 +337,7 @@ pub(super) fn convert_week(
     let mut week = std::array::from_fn(|_| Vec::new());
     for (day, mut intervals) in week.iter_mut().zip(intervals) {
         intervals.sort_unstable_by_key(|interval| interval.0);
-        let mut previous_end = 0;
+        let mut previous_end = TimeOfDay::MIDNIGHT;
         for (start, end, state) in intervals {
             if start < previous_end {
                 return Err("Des intervalles hebdomadaires se chevauchent.".into());
@@ -348,16 +348,16 @@ pub(super) fn convert_week(
             change(day, start, Some(state));
             previous_end = end;
         }
-        if previous_end < 1440 {
+        if previous_end < TimeOfDay::END_OF_DAY {
             change(day, previous_end, default);
         }
     }
     Ok(week)
 }
 
-fn change(day: &mut Day, minute: u16, state: Option<i32>) {
+fn change(day: &mut Day, time: TimeOfDay, state: Option<i32>) {
     if day.last().map(|&(_, value)| value) != Some(state) {
-        day.push((minute, state));
+        day.push((time, state));
     }
 }
 
@@ -401,17 +401,15 @@ pub(super) async fn write_and_verify(
     for day in week {
         let mut values = Vec::with_capacity(day.len() * 2);
         let mut transitions = Vec::with_capacity(day.len());
-        for &(minute, state) in day {
-            let time = Time {
-                hour: (minute / 60) as u8,
-                minute: (minute % 60) as u8,
-                second: 0,
-                hundredths: 0,
-            };
+        for &(time, state) in day {
+            let time = encode_time(time);
             values.push(DataValue::Time(time));
             values.push(encode_state(state, &reference)?);
             transitions.push(WeeklyTransition {
-                time: format!("{:02}:{:02}:00.00", time.hour, time.minute),
+                time: format!(
+                    "{:02}:{:02}:{:02}.{:02}",
+                    time.hour, time.minute, time.second, time.hundredths
+                ),
                 state,
             });
         }

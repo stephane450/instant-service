@@ -43,6 +43,7 @@ fn required_right_for_method(method: &str) -> &'static str {
         | "add_interval_overwrite"
         | "add_interval_with_dates"
         | "add_interval_overwrite_with_dates"
+        | "add_timed_interval"
         | "add_holidays_interval"
         | "add_holidays_interval_overwrite"
         | "clear"
@@ -205,6 +206,7 @@ pub async fn scheduler_method_handler(
                 | "add_interval_overwrite"
                 | "add_interval_with_dates"
                 | "add_interval_overwrite_with_dates"
+                | "add_timed_interval"
                 | "add_holidays_interval"
                 | "add_holidays_interval_overwrite"
         ) {

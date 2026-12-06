@@ -19,7 +19,7 @@ d’un widget met à jour son bouton Aide pour ouvrir le guide correspondant.
 
 ## Modifier et compiler pendant le développement
 
-Les sources éditoriales restent les Markdown de `docs/energy/`.
+Les sources éditoriales sont les Markdown déclarés dans `tools/help-guides.json`.
 Depuis la racine du dépôt, après une modification :
 
 ```sh
@@ -66,13 +66,11 @@ code et expliquer les symboles, unités et bornes à côté des formules.
   Ce branchement commun ne connaît ni Energy ni les onglets ou données métier.
 
 Le HTML est affiché dans une iframe qui autorise les ressources de même origine
-mais interdit les scripts. Aucun CDN ni service distant n’est nécessaire.
-Les routes statiques existantes servent `/help/energy/readings.html`.
-
-Le panneau autorise uniquement les liens d’ancrage (`#section`) dans le guide
-courant. Les liens vers les écrans de l’application, d’autres pages ou des sites
-externes sont désactivés, y compris pour les clics secondaires. L’aide ne sert
-pas de navigation vers l’application. Cette règle s’applique à tous les modules.
+et interdit les scripts. Le guide reçoit sa propre URL Blob pour que ses ancres
+natives défilent dans ce document, indépendamment de l’URL de base de la page
+hôte. Les liens vers d’autres pages sont désactivés avant l’affichage.
+Aucun CDN ni service distant n’est nécessaire. Les routes statiques existantes
+servent le HTML, par exemple `/help/energy/readings.html`.
 
 ## Ajouter un parcours
 
@@ -108,10 +106,15 @@ module n’est nécessaire. Les titres et URL sont issus du manifeste, sans copi
 dans le code des modules. Chaque guide reste sous `docs/<module>/` et son HTML
 sous `web/help/<module>/`.
 
-L’attribut facultatif `data-help-anchor="identifiant-de-section"` positionne le
-guide sur une section après son chargement, sans navigation de l’iframe. Utiliser
+L’attribut facultatif `data-help-anchor="identifiant-de-section"` ouvre le
+guide directement sur une section. Utiliser
 l’identifiant produit par Pandoc dans le HTML généré. Le sommaire continue de
 donner accès aux autres sections du même guide.
+
+La page StateScheduler utilise le guide `schedulers.web`, compilé depuis
+`docs/schedulers/WEB_GUIDE.md`. La barre d’actions ouvre le guide complet.
+Le détail BACnet, le dialogue des exceptions et l’éditeur des jours fériés
+ouvrent leurs sections respectives.
 
 ## Contextes Energy
 
@@ -161,5 +164,4 @@ parcourues, avec vérification de l’aide ciblée et de la conservation des cha
 Il vérifie
 ensuite un bouton Planning ajouté dynamiquement, le clic sur son
 enfant HTML, le titre issu du catalogue, le partage du panneau et le retour du
-focus au bon déclencheur. Le guide Planning est une fixture de test : le module
-Planning de production n’est pas encore équipé.
+focus au bon déclencheur. Le guide Planning de ce test est une fixture.

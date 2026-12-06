@@ -40,25 +40,20 @@ const checks = async function () {
         button.click();
         await wait(() => !frame.hidden && frame.contentDocument?.querySelector('h1'));
         await loaded;
-        for (const href of ['/energy/', '/trends/', 'https://example.com/', 'other.html']) {
-            const link = frame.contentDocument.createElement('a');
-            link.href = href;
-            link.textContent = 'Lien hors du guide';
-            frame.contentDocument.body.append(link);
-            for (const type of ['click', 'auxclick']) {
-                const event = new frame.contentWindow.MouseEvent(type, { bubbles: true, cancelable: true });
-                check(!link.dispatchEvent(event), 'Navigation hors du guide bloquée : ' + href);
-            }
+        const doc = frame.contentDocument;
+        const guideUrl = doc.URL.split('#')[0];
+        check(guideUrl.startsWith('blob:'), "Document d’aide isolé");
+        const external = [...doc.querySelectorAll('[data-test-external]')];
+        check(external.length === 4 && external.every(link => !link.hasAttribute('href') && link.getAttribute('aria-disabled') === 'true'), 'Destinations externes désactivées');
+        const entries = [...doc.querySelectorAll('nav a[href^="#"]')].filter(link => link.getClientRects().length);
+        check(entries.length > 1, 'Sommaire présent');
+        for (const entry of entries) {
+            const id = decodeURIComponent(entry.getAttribute('href').slice(1));
+            entry.click();
+            await wait(() => decodeURIComponent(frame.contentWindow.location.hash) === '#' + id);
+            check(frame.contentDocument === doc && doc.URL.split('#')[0] === guideUrl, 'Le sommaire reste dans le document d’aide');
         }
-        const anchor = frame.contentDocument.querySelector('nav a[href^="#"]');
-        check(anchor, 'Sommaire présent');
-        check(!anchor.dispatchEvent(new frame.contentWindow.MouseEvent('click', { bubbles: true, cancelable: true })), 'Navigation native des ancres neutralisée');
-        for (const link of frame.contentDocument.querySelectorAll('nav a[href^="#"]')) {
-            link.click();
-            const id = decodeURIComponent(link.getAttribute('href').slice(1));
-            check(frame.contentDocument.getElementById(id), 'Section du sommaire conservée');
-            check(frame.contentWindow.location.href === 'about:srcdoc', 'Le sommaire reste dans le document d’aide');
-        }
+        check(frame.contentWindow.scrollY > 0, 'Le sommaire a fait défiler le guide');
         check(frame.contentDocument.querySelector('h1').textContent === 'Données des compteurs', 'Guide compilé affiché');
         check(frame.contentDocument.querySelectorAll('h2').length >= 4, 'Guide structuré en sections');
         check(button.getAttribute('aria-expanded') === 'true', 'État accessible ouvert');
@@ -79,7 +74,7 @@ const checks = async function () {
             await loaded;
             const guide = window.ContextHelpGuides[context.dataset.helpGuide];
             check(panel.querySelector('h2').textContent === `Aide — ${guide.title}`, 'Guide du contexte : ' + context.dataset.helpGuide);
-            check(frame.contentWindow.location.href === 'about:srcdoc', 'Aucun écran application dans le panneau');
+            check(frame.contentWindow.location.protocol === 'blob:', 'Aucun écran application dans le panneau');
             if (context.dataset.helpAnchor) {
                 check(frame.contentDocument.getElementById(context.dataset.helpAnchor), 'Section contextuelle présente');
                 check(frame.contentWindow.scrollY > 0, 'Défilement vers la section contextuelle');
@@ -209,6 +204,11 @@ const server = http.createServer((request, response) => {
     if (url.pathname === '/help/energy/readings.html') {
         requests++;
         if (fail) { response.statusCode = 404; return response.end(); }
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        const links = ['/energy/', '/trends/', 'https://example.com/', 'other.html']
+            .map(href => `<a data-test-external href="${href}">Lien hors du guide</a>`).join('');
+        const html = fs.readFileSync(path.join(root, 'web/help/energy/readings.html'), 'utf8');
+        return response.end(html.replace('</body>', links + '</body>'));
     }
     const web = path.join(root, 'web');
     const file = path.resolve(web, '.' + url.pathname);

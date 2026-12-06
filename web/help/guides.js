@@ -1,5 +1,9 @@
 // Généré par tools/build-help.cjs ; ne pas modifier.
 window.ContextHelpGuides = {
+  "schedulers.web": {
+    "title": "Configurer un StateScheduler",
+    "url": "/help/schedulers/index.html"
+  },
   "designer.expressions": {
     "title": "Expressions du Designer IHM",
     "url": "/help/designer/expressions.html"

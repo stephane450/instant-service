@@ -1,0 +1,14 @@
+{
+  "connections": [
+    {
+      "id": "essai-bacnet",
+      "name": "essai-bacnet",
+      "protocol": "bacnet_ip",
+      "enabled": true,
+      "config": {
+        "endpoint": "127.0.0.1:47808",
+        "poll_ms": 5000
+      }
+    }
+  ]
+}

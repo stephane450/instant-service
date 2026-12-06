@@ -384,21 +384,42 @@ async fn acquisition_bacnet_publication_stops_after_lost_ack_or_failed_readback(
 }
 
 #[tokio::test]
-async fn acquisition_bacnet_weekly_subminute_import_preserves_local_config() {
+async fn acquisition_bacnet_weekly_subminute_round_trip_after_restart() {
     let mut properties = schedule_properties();
-    // À 00:00:01, la transition hebdomadaire dépasse la précision de la grille locale.
-    properties.get_mut(&(SCHEDULE, WEEK)).unwrap()[4] = 1;
+    let week = properties.get_mut(&(SCHEDULE, WEEK)).unwrap();
+    // Lundi, état 1 de 08:00:15.25 à 08:00:45.50.
+    week[10..12].copy_from_slice(&[15, 25]);
+    week[15..19].copy_from_slice(&[8, 0, 45, 50]);
+    let expected_week = week.clone();
     let source = Device::start(properties, Fault::None).await;
-    let local = Local::new();
-    let before = std::fs::read(local.path()).unwrap();
-    let error = local.load(&source).await.unwrap_err();
-    assert!(error.contains("secondes"), "{error}");
-    let handle = scheduler_by_name(&local.context, "agenda").unwrap();
-    let scheduler = handle.lock().unwrap();
-    assert_eq!(scheduler.get_default_state(), Some(99));
-    assert!(scheduler.exceptions.is_empty());
-    assert!(scheduler.effective_period.is_none());
-    assert_eq!(std::fs::read(local.path()).unwrap(), before);
+    let mut local = Local::new();
+    local.load(&source).await.unwrap();
+    local.restart();
+
+    {
+        let handle = scheduler_by_name(&local.context, "agenda").unwrap();
+        let scheduler = handle.lock().unwrap();
+        let date = chrono::NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        for (time, expected) in [
+            ("08:00:15.24", None),
+            ("08:00:15.25", Some(1)),
+            ("08:00:45.49", Some(1)),
+            ("08:00:45.50", None),
+        ] {
+            assert_eq!(
+                scheduler.get_state_at_date(WeekDay::Monday, TimeOfDay::parse(time).unwrap(), date),
+                expected,
+                "{time}",
+            );
+        }
+    }
+
+    let target = Device::start(empty_properties(), Fault::None).await;
+    local.publish(&target, true).await.unwrap();
+    assert_eq!(
+        target.properties.lock().unwrap()[&(SCHEDULE, WEEK)],
+        expected_week
+    );
 }
 
 #[test]

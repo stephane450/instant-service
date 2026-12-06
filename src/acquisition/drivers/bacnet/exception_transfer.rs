@@ -418,13 +418,8 @@ async fn plan_week(
             .iter()
             .map(|day| {
                 let mut values = Vec::with_capacity(day.len() * 2);
-                for &(minute, state) in day {
-                    values.push(Value::Time(Time {
-                        hour: (minute / 60) as u8,
-                        minute: (minute % 60) as u8,
-                        second: 0,
-                        hundredths: 0,
-                    }));
+                for &(time, state) in day {
+                    values.push(Value::Time(super::schedule_link::encode_time(time)));
                     values.push(encoded_state(state, reference)?);
                 }
                 Ok(group(0, values))
@@ -674,7 +669,11 @@ mod tests {
         });
         let client = Client::connect(endpoint).await.unwrap();
         let mut week: [super::super::schedule_link::Day; 7] = std::array::from_fn(|_| Vec::new());
-        week[0] = vec![(480, Some(2)), (1080, None)];
+        use crate::statescheduler::statescheduler::TimeOfDay;
+        week[0] = vec![
+            (TimeOfDay::new(8, 0), Some(2)),
+            (TimeOfDay::new(18, 0), None),
+        ];
         let remote_default = Value::Enumerated(0);
         let mut writes = Vec::new();
         plan_week(

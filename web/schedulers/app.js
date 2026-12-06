@@ -654,8 +654,7 @@ function showNotification(message, isError = false) {
     }, 3000);
 }
 
-// L'automate calcule l'état actif. Afficher ses transitions sans les convertir en
-// intervalles locaux, afin de conserver les secondes et les valeurs BACnet NULL.
+// Affiche les transitions relevées sur l’automate et ses restitutions BACnet NULL.
 function renderBacnetSchedule(snapshot) {
     const panel = document.getElementById('bacnetSchedule');
     if (!panel) return;
@@ -911,19 +910,17 @@ function renderSchedule() {
         grid.appendChild(dayHeader);
     });
 
-    // Fonction locale pour obtenir les états pour une cellule à partir d'une liste
-    function getStatesFromList(list, day, hour, minute) {
+    // Une cellule horaire affiche toute plage qui l’intersecte, même pendant un seul centième.
+    function getStatesFromList(list, day, hour) {
+        const hourStart = timeToCentiseconds({ hour, minute: 0 });
+        const hourEnd = timeToCentiseconds({ hour: hour + 1, minute: 0 });
         const states = [];
         for (const interval of list) {
             const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
             const intervalDay = dayNames.indexOf(interval.day);
             if (intervalDay !== day) continue;
 
-            const startMinutes = interval.start.hour * 60 + interval.start.minute;
-            const endMinutes = interval.end.hour * 60 + interval.end.minute;
-            const currentMinutes = hour * 60 + minute;
-
-            if (currentMinutes >= startMinutes && currentMinutes < endMinutes) {
+            if (timeToCentiseconds(interval.start) < hourEnd && timeToCentiseconds(interval.end) > hourStart) {
                 states.push(interval);
             }
         }
@@ -975,7 +972,7 @@ function renderSchedule() {
             }
 
             // Vérifier tous les intervalles actifs pour cette plage depuis la liste choisie
-            const intervals = getStatesFromList(intervalsToConsider, dayIndex, hour, 0);
+            const intervals = getStatesFromList(intervalsToConsider, dayIndex, hour);
             if (intervals.length > 0) {
                 cell.classList.add('active');
 
@@ -1090,7 +1087,8 @@ async function finishGridSelection() {
     const endHour = Math.min(hi + 1, 24);
 
     // Mode pinceau : on écrase les intervalles existants qui chevauchent la plage dessinée
-    await addInterval(dragDayIndex, lo, 0, endHour, 0, paintSelectedStateValue, null, null, true);
+    await addInterval(dragDayIndex, formatTime({ hour: lo, minute: 0 }),
+        formatTime({ hour: endHour, minute: 0 }), paintSelectedStateValue, null, null, true);
 }
 
 // Helper: vérifier s'il y a des intervalles avec start_date ou end_date
@@ -1102,11 +1100,12 @@ function hasDateLimitedIntervals() {
 }
 
 // Obtenir tous les états pour un moment donné (peut avoir plusieurs intervalles avec dates différentes)
-function getStatesForTime(day, hour, minute) {
+function getStatesForTime(day, hour, minute, second = 0, hundredth = 0) {
     if (!currentSchedule.intervals) return [];
     
     const states = [];
-    
+    const instant = timeToCentiseconds({ hour, minute, second, hundredth });
+
     for (const interval of currentSchedule.intervals) {
         // Convertir le nom du jour en index (Monday=0, Tuesday=1, etc.)
         const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -1117,11 +1116,7 @@ function getStatesForTime(day, hour, minute) {
         // Note: On ne filtre PAS par date ici pour l'affichage graphique
         // Tous les intervalles configurés sont affichés dans la grille
         
-        const startMinutes = interval.start.hour * 60 + interval.start.minute;
-        const endMinutes = interval.end.hour * 60 + interval.end.minute;
-        const currentMinutes = hour * 60 + minute;
-        
-        if (currentMinutes >= startMinutes && currentMinutes < endMinutes) {
+        if (timeToCentiseconds(interval.start) <= instant && instant < timeToCentiseconds(interval.end)) {
             states.push(interval);
         }
     }
@@ -1215,50 +1210,34 @@ function renderIntervalsList() {
     });
 }
 
-function formatTime(time) {
-    return `${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}`;
+function formatTime({ hour, minute, second = 0, hundredth = 0 }) {
+    const pad = value => String(value).padStart(2, '0');
+    const base = `${pad(hour)}:${pad(minute)}`;
+    if (hundredth) return `${base}:${pad(second)}.${pad(hundredth)}`;
+    return second ? `${base}:${pad(second)}` : base;
 }
 
-// Vérifie si un intervalle couvre l'heure entière [hour:00, hour+1:00), ou seulement une partie
+function timeToCentiseconds({ hour, minute, second = 0, hundredth = 0 }) {
+    return ((hour * 60 + minute) * 60 + second) * 100 + hundredth;
+}
+
 function intervalCoversFullHour(interval, hour) {
-    const startMinutes = interval.start.hour * 60 + interval.start.minute;
-    const endMinutes = interval.end.hour * 60 + interval.end.minute;
-    return startMinutes <= hour * 60 && endMinutes >= (hour + 1) * 60;
+    return timeToCentiseconds(interval.start) <= timeToCentiseconds({ hour, minute: 0 })
+        && timeToCentiseconds(interval.end) >= timeToCentiseconds({ hour: hour + 1, minute: 0 });
 }
 
-// Ajouter un intervalle
-// `overwrite` = true en mode pinceau (dessin sur la grille) : l'intervalle créé remplace
-// (découpe/supprime) les intervalles existants qui chevauchent la même plage horaire,
-// au lieu de renvoyer une erreur de chevauchement.
-async function addInterval(day, startHour, startMinute, endHour, endMinute, state, startDate = null, endDate = null, overwrite = false) {
-    if (!currentSchedulerName) return;
-    
+async function addInterval(day, start, end, state, startDate = null, endDate = null, overwrite = false) {
+    if (!currentSchedulerName) return false;
+
     try {
-        // Si on est dans l'onglet "special" (périodes spéciales), utiliser add_holidays_interval
-        if (currentScheduleTab === 'special') {
-            // Utiliser la méthode add_holidays_interval qui ajoute directement dans holidays_interval
-            const method = overwrite ? 'add_holidays_interval_overwrite' : 'add_holidays_interval';
-            await callSchedulerMethod(currentSchedulerName, method, 
-                [day, startHour, startMinute, endHour, endMinute, state, startDate || "", endDate || ""], true);
-            await loadSchedule();
-        } else {
-            // Sinon, utiliser les méthodes API classiques pour intervals
-            if (startDate || endDate) {
-                // Utiliser la méthode avec dates (convertir null en chaîne vide)
-                const method = overwrite ? 'add_interval_overwrite_with_dates' : 'add_interval_with_dates';
-                await callSchedulerMethod(currentSchedulerName, method, 
-                    [day, startHour, startMinute, endHour, endMinute, state, startDate || "", endDate || ""], true);
-            } else {
-                // Méthode classique sans dates
-                const method = overwrite ? 'add_interval_overwrite' : 'add_interval';
-                await callSchedulerMethod(currentSchedulerName, method, 
-                    [day, startHour, startMinute, endHour, endMinute, state], true);
-            }
-            await loadSchedule();
-        }
+        await callSchedulerMethod(currentSchedulerName, 'add_timed_interval',
+            [day, start, end, state, startDate || '', endDate || '', currentScheduleTab === 'special', overwrite], true);
+        await loadSchedule();
         showNotification(schedulerText('scheduler.interval.added', 'Intervalle ajouté avec succès'));
+        return true;
     } catch (error) {
-        console.error('Erreur lors de l\'ajout:', error);
+        console.error('Erreur lors de l’ajout:', error);
+        return false;
     }
 }
 
@@ -1433,24 +1412,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     
     // Formulaire d'ajout d'intervalle
-    document.getElementById('addIntervalForm').addEventListener('submit', (e) => {
+    document.getElementById('addIntervalForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         
         const day = parseInt(document.getElementById('day').value);
-        const startHour = parseInt(document.getElementById('startHour').value);
-        const startMinute = parseInt(document.getElementById('startMinute').value);
-        const endHour = parseInt(document.getElementById('endHour').value);
-        const endMinute = parseInt(document.getElementById('endMinute').value);
+        const start = document.getElementById('startTime').value;
+        const end = document.getElementById('endTime').value;
         const state = parseInt(document.getElementById('state').value);
         
         const enableDates = document.getElementById('enableDates').checked;
         const startDate = enableDates ? document.getElementById('startDate').value : null;
         const endDate = enableDates ? document.getElementById('endDate').value : null;
         
-        addInterval(day, startHour, startMinute, endHour, endMinute, state, startDate, endDate);
-        
-        e.target.reset();
-        document.getElementById('dateFields').style.display = 'none';
+        if (await addInterval(day, start, end, state, startDate, endDate)) {
+            e.target.reset();
+            document.getElementById('dateFields').style.display = 'none';
+        }
     });
     
     // Modal

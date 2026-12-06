@@ -7,6 +7,7 @@
     <title data-i18n="scheduler.title">Configuration StateScheduler</title>
     <link rel="stylesheet" href="/common/topbar.css">
     <link rel="stylesheet" href="/schedulers/style.css?v=scheduler-picker-bacnet">
+    <link rel="stylesheet" href="/common/help-panel.css">
     <script src="/common/i18n-common.js"></script>
     <script src="/schedulers/i18n.js"></script>
     <script src="/common/i18n.js"></script>
@@ -43,6 +44,7 @@
             <button type="button" class="btn btn-primary" id="publishBacnetBtn" data-i18n="scheduler.bacnet.publish" hidden>Publier le planning local vers BACnet</button>
             <button id="clearBtn" class="btn btn-danger"><img src="icons/trash.svg" alt="" class="icon"> <span data-i18n="scheduler.action.clear">Tout effacer</span></button>
             <a href="holidays_editor.html" class="btn btn-primary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;"><img src="icons/calendar.svg" alt="" style="width:20px;height:20px;filter:brightness(0) invert(1);"> <span data-i18n="scheduler.action.holidays">Gérer les jours fériés</span></a>
+            <button type="button" class="btn btn-secondary" data-help-guide="schedulers.web" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="scheduler.action.help">Aide</button>
         </div>
 
         <dialog id="schedulerDirectory" class="scheduler-directory" aria-labelledby="schedulerDirectoryTitle">
@@ -69,6 +71,7 @@
             <p id="bacnetDefault"></p>
             <p id="bacnetComparison" role="status"></p>
             <button type="button" class="btn btn-secondary" id="compareBacnetClock" data-i18n="scheduler.exceptions.compareClock">Comparer les horloges</button>
+            <button type="button" class="btn btn-secondary" data-help-guide="schedulers.web" data-help-anchor="transfert-bacnet" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="scheduler.bacnet.help">Aide BACnet</button>
             <p id="bacnetClockReport" role="status" hidden></p>
             <dl id="bacnetWeek"></dl>
         </details>
@@ -127,21 +130,19 @@
                         
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="startHour" data-i18n="scheduler.interval.start">Début:</label>
-                                <input type="number" id="startHour" min="0" max="23" value="8" required>
-                                <span>:</span>
-                                <input type="number" id="startMinute" min="0" max="59" value="0" required>
+                                <label for="startTime" data-i18n="scheduler.interval.start">Début:</label>
+                                <input type="text" id="startTime" value="08:00" placeholder="HH:MM:SS.cc" aria-describedby="intervalTimeFormat" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\.[0-9]{1,2})?)?" required>
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="endHour" data-i18n="scheduler.interval.end">Fin:</label>
-                                <input type="number" id="endHour" min="0" max="23" value="18" required>
-                                <span>:</span>
-                                <input type="number" id="endMinute" min="0" max="59" value="0" required>
+                                <label for="endTime" data-i18n="scheduler.interval.end">Fin:</label>
+                                <input type="text" id="endTime" value="18:00" placeholder="HH:MM:SS.cc" aria-describedby="intervalTimeFormat" pattern="(?:(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\.[0-9]{1,2})?)?|24:00(?::00(?:\.0{1,2})?)?)" required>
                             </div>
                         </div>
+
+                        <p id="intervalTimeFormat" data-i18n="scheduler.interval.timeFormat">Ex. 08:00, 08:00:15 ou 08:00:15.25. Utilisez 24:00 pour terminer à minuit.</p>
 
                         <div class="form-group">
                             <label for="state" data-i18n="scheduler.interval.state">État:</label>
@@ -208,6 +209,7 @@
                 <button id="addException" type="button" class="btn btn-secondary" data-i18n="scheduler.exceptions.add">Ajouter une exception</button>
                 <p id="exceptionFormError" role="alert"></p>
                 <footer class="exceptions-actions">
+                    <button type="button" class="btn btn-secondary" data-help-guide="schedulers.web" data-help-anchor="exceptions-horaires" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="scheduler.exceptions.help">Aide sur les exceptions</button>
                     <button id="cancelExceptions" type="button" class="btn btn-secondary" data-i18n="scheduler.schedule.jsonCancel">Annuler</button>
                     <button id="saveExceptions" type="submit" class="btn btn-primary" data-i18n="scheduler.exceptions.save">Enregistrer</button>
                 </footer>
@@ -229,8 +231,11 @@
         <div id="notification" class="notification"></div>
     </div>
 
-    <script src="app.js?v=bacnet-full-transfer"></script>
+    <script src="app.js?v=interval-centiseconds"></script>
     <script src="exceptions.js?v=full-transfer"></script>
     <script src="scheduler-directory.js?v=4"></script>
+    <script src="/common/help-panel.js?v=native-sections"></script>
+    <script src="/help/guides.js"></script>
+    <script src="/common/help-bindings.js"></script>
 </body>
 </html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Configurer un StateScheduler</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-un-statescheduler"
+id="toc-configurer-un-statescheduler">Configurer un StateScheduler</a>
+<ul>
+<li><a href="#choisir-un-planning" id="toc-choisir-un-planning">Choisir
+un planning</a></li>
+<li><a href="#configurer-la-semaine"
+id="toc-configurer-la-semaine">Configurer la semaine</a>
+<ul>
+<li><a href="#saisir-une-plage-à-la-seconde-ou-au-centième"
+id="toc-saisir-une-plage-à-la-seconde-ou-au-centième">Saisir une plage à
+la seconde ou au centième</a></li>
+</ul></li>
+<li><a href="#gérer-les-jours-fériés"
+id="toc-gérer-les-jours-fériés">Gérer les jours fériés</a></li>
+<li><a href="#exceptions-horaires"
+id="toc-exceptions-horaires">Exceptions horaires</a>
+<ul>
+<li><a href="#programmer-une-dérogation"
+id="toc-programmer-une-dérogation">Programmer une dérogation</a></li>
+<li><a href="#comprendre-les-priorités-et-les-transitions"
+id="toc-comprendre-les-priorités-et-les-transitions">Comprendre les
+priorités et les transitions</a></li>
+</ul></li>
+<li><a href="#transfert-bacnet" id="toc-transfert-bacnet">Transfert
+BACnet</a>
+<ul>
+<li><a href="#lire-une-divergence" id="toc-lire-une-divergence">Lire une
+divergence</a></li>
+<li><a href="#diagnostiquer-un-écart"
+id="toc-diagnostiquer-un-écart">Diagnostiquer un écart</a></li>
+<li><a href="#choisir-le-sens-du-transfert"
+id="toc-choisir-le-sens-du-transfert">Choisir le sens du
+transfert</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-un-statescheduler">Configurer un StateScheduler</h1>
+<h2 id="choisir-un-planning">Choisir un planning</h2>
+<p>Dans la barre d’actions, cliquez sur le sélecteur pour rechercher un
+planning par nom ou description. L’en-tête affiche l’heure du serveur et
+l’état actuel du planning sélectionné.</p>
+<h2 id="configurer-la-semaine">Configurer la semaine</h2>
+<ol type="1">
+<li>Dans <strong>États disponibles</strong>, définissez un nom, une
+valeur et une couleur pour chaque état. Cochez <strong>Par
+défaut</strong> pour définir l’état utilisé en l’absence de plage
+applicable.</li>
+<li>Sélectionnez un état, puis cliquez ou glissez sur la grille
+<strong>Hebdomadaire</strong> pour créer un intervalle. Le formulaire
+<strong>Ajouter un intervalle</strong> permet aussi de saisir le jour et
+les horaires.</li>
+<li>Pour limiter un intervalle à certaines dates, cochez <strong>Période
+spécifique</strong> dans le formulaire et renseignez ses bornes.</li>
+</ol>
+<h3 id="saisir-une-plage-à-la-seconde-ou-au-centième">Saisir une plage à
+la seconde ou au centième</h3>
+<p>Dans <strong>Ajouter un intervalle</strong>, renseignez
+<strong>Début</strong> et <strong>Fin</strong>. Les formats
+<code>HH:MM</code>, <code>HH:MM:SS</code> et <code>HH:MM:SS.cc</code>
+sont acceptés. Par exemple, saisissez <strong>08:00:15.25</strong> et
+<strong>08:00:45.50</strong> pour activer un état au premier horaire et
+le quitter exactement au second. Une saisie <strong>08:00</strong>
+correspond à <strong>08:00:00.00</strong>.</p>
+<p>La grille regroupe les plages par heure. Consultez
+<strong>Intervalles configurés</strong> ou les infobulles pour lire
+leurs bornes exactes. Le pinceau agit sur des cellules horaires et
+remplace les portions couvertes. Pour saisir des bornes précises,
+utilisez le formulaire.</p>
+<p>Utilisez <strong>24:00</strong> pour terminer à minuit. Pour une
+plage de 23:59:50 à 00:00:10 le lendemain, créez deux intervalles, l’un
+jusqu’à <strong>24:00</strong> et l’autre à partir de
+<strong>00:00</strong> le jour suivant.</p>
+<p>L’indicateur <strong>État actuel</strong> s’actualise toutes les 30
+secondes. Une plage courte peut donc s’appliquer entre deux
+affichages.</p>
+<h2 id="gérer-les-jours-fériés">Gérer les jours fériés</h2>
+<p>Dans l’éditeur, sélectionnez un planning qui possède un calendrier
+associé. Un clic sur une date du calendrier permet d’ajouter ou de
+retirer une date fixe. Le formulaire permet aussi d’ajouter une règle
+annuelle (le 25 décembre), hebdomadaire (chaque dimanche) ou liée à une
+occurrence dans le mois (le premier lundi de juin). Si plusieurs règles
+couvrent une date, elle reste fériée tant qu’une règle s’applique.
+Cliquez sur <strong>Sauvegarder</strong> pour enregistrer vos
+changements.</p>
+<p>Le calendrier indique <strong>quels jours</strong> sont fériés. Dans
+le planning, l’onglet <strong>Périodes spéciales</strong> définit
+<strong>quelles plages horaires</strong> s’appliquent ces jours-là. Par
+exemple, pour une ouverture de 10 h à 12 h un lundi férié, créez une
+plage spéciale le lundi de 10:00 à 12:00. En dehors de cette plage, et
+en l’absence d’exception active, le planning utilise l’état par défaut.
+Le formulaire des <strong>Périodes spéciales</strong> accepte aussi les
+secondes et les centièmes.</p>
+<h2 id="exceptions-horaires">Exceptions horaires</h2>
+<h3 id="programmer-une-dérogation">Programmer une dérogation</h3>
+<p>Une exception remplace temporairement l’état prévu par le planning de
+base. Elle peut servir à programmer une fermeture, une intervention ou
+une ouverture exceptionnelle.</p>
+<ol type="1">
+<li>Dans <strong>Modifier les exceptions</strong>, cliquez sur
+<strong>Ajouter une exception</strong>. Avec <strong>Période
+datée</strong>, renseignez les deux dates, qui sont incluses. Pour une
+seule journée, saisissez la même date dans <strong>Du</strong> et
+<strong>Au</strong>. Avec <strong>Jours du calendrier Holidays
+associé</strong>, la règle s’applique aux jours fériés de ce planning.
+Les exceptions importées peuvent aussi référencer un calendrier BACnet
+dont les dates sont conservées localement.</li>
+<li>Choisissez une priorité de <strong>1 à 16</strong>. La priorité
+<strong>1</strong> est la plus forte.</li>
+<li>Créez une transition à chaque changement d’état. La première
+transition peut commencer à <strong>00:00</strong> pour couvrir le début
+de la journée. Pour terminer une dérogation à une heure précise, ajoutez
+une transition <strong>Rendre la main</strong> à cette heure. Par
+exemple, une commande à <strong>09:00:15.25</strong> suivie de
+<strong>Rendre la main</strong> à <strong>09:00:20.00</strong> dure 4,75
+secondes. Les heures doivent être distinctes dans une même
+exception.</li>
+<li>Cliquez sur <strong>Enregistrer</strong>.</li>
+</ol>
+<h3 id="comprendre-les-priorités-et-les-transitions">Comprendre les
+priorités et les transitions</h3>
+<p>Le calcul suit cet ordre :</p>
+<ol type="1">
+<li>La <strong>Période de validité</strong> du formulaire s’applique à
+tout le planning. Ses bornes sont inclusives et une borne vide laisse la
+période ouverte de ce côté. En dehors de cette période, l’état par
+défaut s’applique.</li>
+<li>Chaque exception dont la date correspond propose l’état de sa
+dernière transition atteinte dans la journée. Avant sa première
+transition et après <strong>Rendre la main</strong>, elle laisse les
+autres règles s’appliquer. Les transitions recommencent chaque jour, y
+compris au milieu d’une période de plusieurs jours.</li>
+<li>L’état proposé par l’exception de priorité la plus forte l’emporte.
+À priorité égale, la première exception active dans la liste est
+retenue. Utilisez <strong>Monter</strong> ou <strong>Descendre</strong>
+pour changer cet ordre.</li>
+<li>Quand aucune exception ne propose d’état, les plages fériées
+s’appliquent les jours fériés et les plages ordinaires les autres jours.
+Si aucune plage ne couvre l’heure, l’état par défaut s’applique.</li>
+</ol>
+<p><strong>Exemple.</strong> Un lundi, le planning hebdomadaire prévoit
+<strong>Confort</strong> de 08:00 à 18:00. Une exception de priorité 8
+impose <strong>Réduit</strong> de 09:00 à 16:00. Une intervention de
+priorité 3 impose <strong>Maintenance</strong> de 11:00 à 12:00. Les
+deux exceptions utilisent <strong>Rendre la main</strong> à leur heure
+de fin.</p>
+<table>
+<thead>
+<tr>
+<th>Heure</th>
+<th>État appliqué</th>
+<th>Règle retenue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>08:00</td>
+<td>Confort</td>
+<td>Les exceptions attendent leur première transition.</td>
+</tr>
+<tr>
+<td>09:00</td>
+<td>Réduit</td>
+<td>La priorité 8 prend effet.</td>
+</tr>
+<tr>
+<td>11:00</td>
+<td>Maintenance</td>
+<td>La priorité 3 l’emporte sur la priorité 8.</td>
+</tr>
+<tr>
+<td>12:00</td>
+<td>Réduit</td>
+<td>L’intervention rend la main. La priorité 8 reste active.</td>
+</tr>
+<tr>
+<td>16:00</td>
+<td>Confort</td>
+<td>La priorité 8 rend la main. La semaine reprend.</td>
+</tr>
+<tr>
+<td>18:00</td>
+<td>État par défaut</td>
+<td>La plage hebdomadaire se termine à 18:00.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="transfert-bacnet">Transfert BACnet</h2>
+<h3 id="lire-une-divergence">Lire une divergence</h3>
+<p>Une divergence compare <strong>deux valeurs au même instant</strong>.
+<strong>Local</strong> est l’état calculé par StateScheduler à l’heure
+du relevé. <strong>Automate</strong> est la valeur active lue sur
+l’objet Schedule BACnet (<code>Present_Value</code>). Une concordance
+signifie que ces valeurs étaient égales lors de ce relevé. Deux
+configurations peuvent produire la même valeur à cet instant et différer
+à une autre heure.</p>
+<p>Cliquez sur <strong>Divergences</strong> pour filtrer le sélecteur.
+La liste s’actualise toutes les 30 secondes. Ouvrez le planning concerné
+et dépliez <strong>Planning BACnet importé</strong> pour retrouver
+l’heure du relevé et les deux valeurs. Un planning lié peut afficher
+<strong>BACnet</strong> alors qu’aucun relevé n’est encore disponible.
+Cherchez une ligne <strong>Concordance au…</strong> ou
+<strong>Divergence au…</strong> pour savoir si une comparaison a été
+faite. <code>NULL</code> signifie qu’aucune valeur d’état n’a été
+renvoyée de ce côté pour le relevé.</p>
+<h3 id="diagnostiquer-un-écart">Diagnostiquer un écart</h3>
+<ol type="1">
+<li><strong>Repartez de l’heure du relevé.</strong> Par exemple, avec «
+local 2 / automate 3 » à 08:02, cherchez ce qui devait produire l’état 2
+à 08:02. L’<strong>État actuel</strong> en haut de page peut avoir
+changé depuis.</li>
+<li><strong>Vérifiez la règle locale applicable.</strong> Contrôlez la
+période de validité, les dates et priorités des exceptions, les
+transitions <strong>Rendre la main</strong>, le calendrier des jours
+fériés, puis la plage horaire et l’état par défaut. Comparez la semaine
+affichée dans le détail BACnet à la semaine locale. Si elles concordent,
+vérifiez aussi les exceptions et calendriers du planning sur
+l’équipement.</li>
+<li><strong>Comparez les horloges</strong>, surtout si les écarts
+apparaissent près d’un changement d’état. Le bouton affiche les heures
+civiles du serveur et de l’équipement ainsi que l’écart en secondes
+(automate moins serveur). Si l’automate retarde de trois minutes, il
+peut encore appliquer la plage précédente au moment où le serveur a déjà
+changé d’état. Vérifiez le fuseau horaire et l’heure d’été avant
+d’interpréter l’écart comme un problème de synchronisation.</li>
+<li><strong>Après correction, contrôlez un nouveau relevé.</strong>
+Vérifiez son horodatage et comparez à nouveau les deux valeurs,
+idéalement autour de la transition qui déclenchait l’écart.</li>
+</ol>
+<h3 id="choisir-le-sens-du-transfert">Choisir le sens du transfert</h3>
+<table>
+<thead>
+<tr>
+<th>Configuration à conserver</th>
+<th>Action et effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Celle de l’automate</td>
+<td><strong>Charger depuis BACnet</strong> lit et valide la semaine,
+l’état par défaut, les exceptions, la période de validité et les
+calendriers référencés avant de les sauvegarder localement. Un échec de
+lecture ou de validation préserve le planning local précédent.</td>
+</tr>
+<tr>
+<td>Celle de StateScheduler</td>
+<td><strong>Publier le planning local vers BACnet</strong> écrit ces
+éléments sur l’équipement et vérifie les propriétés modifiées par
+relecture. La modification d’un calendrier BACnet partagé demande une
+confirmation distincte.</td>
+</tr>
+</tbody>
+</table>
+<p>Les transitions hebdomadaires et les exceptions BACnet conservent
+leurs secondes et leurs centièmes au chargement et à la publication. Par
+exemple, deux changements d’état à <strong>08:00:15.25</strong> et
+<strong>08:00:45.50</strong> restent distincts. Les plages datées et
+fériées du modèle local sont conservées au chargement. Pour les publier,
+convertissez-les en exceptions horaires.</p>
+<p>Si une publication s’interrompt après le début des écritures,
+consultez le diagnostic pour savoir quelles propriétés ont déjà été
+vérifiées et lesquelles restent incertaines. Une nouvelle publication
+relit l’équipement avant de reprendre.</p>
+</body>
+</html>

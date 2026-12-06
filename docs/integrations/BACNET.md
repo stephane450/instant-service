@@ -60,12 +60,21 @@ Le lien `schedule:N` lit `present-value` (85), `schedule-default` (174) et `week
 
 Le polling actualise la vue de l'équipement. Les deux actions de l'éditeur transfèrent ensemble la semaine, l'état par défaut, les exceptions, la période de validité et les calendriers référencés.
 
-- **Charger depuis BACnet** lit toutes les propriétés avant d'enregistrer la configuration locale. Les transitions hebdomadaires doivent être à la minute pour entrer dans la grille. Les exceptions conservent leur précision au centième de seconde. Les plages locales datées et fériées de l'ancien modèle sont conservées.
-- **Publier le planning local vers BACnet** prépare toutes les écritures avant d'en envoyer une et vérifie chaque propriété modifiée par relecture. Le planning local utilise `NULL` dans les plages hebdomadaires libres pour laisser s'appliquer `Schedule_Default`. Le serveur signale les plages datées et fériées de l'ancien modèle à convertir en exceptions avant publication.
+- **Charger depuis BACnet** lit toutes les propriétés avant d'enregistrer la configuration locale. Les transitions de la semaine et des exceptions conservent leurs secondes et centièmes. La grille les regroupe par heure et la liste des intervalles affiche les bornes exactes. Les plages locales datées et fériées sont conservées.
+- **Publier le planning local vers BACnet** prépare toutes les écritures avant d'en envoyer une, transmet les horaires à la même précision et vérifie chaque propriété modifiée par relecture. Le planning local utilise `NULL` dans les plages hebdomadaires libres pour laisser s'appliquer `Schedule_Default`. Le serveur signale les plages locales datées et fériées à convertir en exceptions avant publication.
 - Les exceptions acceptent les motifs de date, les plages ouvertes ou fermées et les motifs mois/semaine/jour. Les calendriers référencés sont copiés localement à l'import. Un numéro d'instance cible un `Calendar` existant à la publication. Un numéro vide intègre les dates à l'exception.
 - La modification des listes de dates partagées demande une confirmation distincte. En cas d'échec, le diagnostic indique la propriété concernée et les écritures déjà vérifiées.
 
 Le panneau compare le résultat du StateScheduler à `Present_Value` à l'heure du relevé. La liste marque les plannings dont le dernier relevé diverge. **Comparer les horloges** lit `Local_Date` et `Local_Time` et affiche l'écart d'heure civile, qui peut provenir d'un fuseau différent. La méthode locale `get_bacnet_schedule_mismatch()` renvoie `true`, `false` ou `null` lorsqu'aucun relevé n'est disponible. Une règle de supervision peut utiliser cette information pour signaler un écart persistant.
+
+### Connexion du projet de démonstration
+
+La démo inclut la connexion `essai-bacnet` vers le
+[simulateur BACnet/IP du dépôt](../../simul/bacnet/README.md) sur
+`127.0.0.1:47808`. Elle associe `schedule:4` à `cal` et `schedule:5` à
+`calendrier4`. Pour tester l'aller-retour des horaires au centième, ouvrez
+`calendrier4` dans **Planning**, chargez `schedule:5` depuis BACnet, puis
+publiez le planning local vers le simulateur.
 
 
 

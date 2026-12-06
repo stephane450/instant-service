@@ -40,3 +40,9 @@ Lundi 14:00 apres clear() (plus aucun intervalle) -> null [OK]
 Intervalles apres clear(): 0
 is_empty() apres clear(): true
 Etats apres clear_states(): 0
+
+=== Plage datee au centieme ===
+Avant le debut -> null [OK]
+Debut inclus -> 2 [OK]
+Fin exclue -> null [OK]
+Date hors de la plage -> null [OK]

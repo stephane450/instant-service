@@ -108,6 +108,14 @@ Exemple :
 Lundi 08:00 → 18:00 → état 20
 ```
 
+Les bornes des plages peuvent inclure des secondes et des centièmes,
+par exemple `08:00:15.25`. La fin est exclue. Utilisez `24:00` comme fin
+de journée. Dans le JSON, chaque borne conserve `hour` et `minute`.
+Les champs facultatifs `second` et `hundredth` valent zéro en leur absence.
+Une borne `{"hour":8,"minute":0,"second":15,"hundredth":25}` représente
+08:00:15.25. Les fichiers qui contiennent uniquement `hour` et `minute`
+gardent leur précision à la minute.
+
 La numérotation des jours est :
 
 | Valeur | Jour     |
@@ -211,11 +219,17 @@ Les signatures ci-dessous s'appellent sur une instance, par exemple `chauffage.g
 | `get_current_state()` | `int` ou `null`. Calcule l'état à l'heure locale du serveur. Utilise l'état par défaut quand aucune plage ne s'applique. |
 | `get_state(day: int, hour: int, minute: int)` | `int` ou `null`. Interroge le jour hebdomadaire demandé avec la date locale d'aujourd'hui pour les règles calendaires. |
 | `get_state_at_date(day: int, hour: int, minute: int, date: string)` | `int` ou `null`. Interroge une date `AAAA-MM-JJ` précise. Fournissez aussi le jour de semaine correspondant, car l'API reçoit les deux séparément. |
+| `get_state_at_time(day: int, time: string, date: string)` | `int` ou `null`. Variante de `get_state_at_date` avec une heure précise, par exemple `"08:00:15.25"`. |
 | `get_description()` | `string`. Renvoie le libellé affiché dans le sélecteur. |
 | `set_description(description: string)` | Modifie le libellé. Le champ `description` offre aussi un accès en lecture et en écriture. |
 | `get_bacnet_schedule_mismatch()` | `bool` ou `null`. Indique l'écart du dernier relevé BACnet. `null` signifie qu'aucun relevé n'est disponible. |
 
-Dans les méthodes horaires, `day` va de `0` pour lundi à `6` pour dimanche. À l'intérieur de la période de validité, `get_state` et `get_state_at_date` peuvent renvoyer `null` pour une plage libre. Pour une simulation qui doit appliquer le défaut, traitez ce cas dans le script.
+Dans les méthodes horaires, `day` va de `0` pour lundi à `6` pour dimanche.
+`get_state` et `get_state_at_date` interrogent la minute indiquée à la seconde
+et au centième zéro. Utilisez `get_state_at_time` pour interroger un instant
+plus précis. À l'intérieur de la période de validité, ces trois méthodes
+peuvent renvoyer `null` pour une plage libre. Pour une simulation qui doit
+appliquer le défaut, traitez ce cas dans le script.
 
 #### Modifier les états
 
@@ -240,6 +254,7 @@ Dans le tableau suivant, `plage` désigne les six arguments `day: int, start_hou
 | `add_interval_overwrite_with_dates(plage, start_date, end_date)` | Version avec remplacement des parties recouvertes. |
 | `add_holidays_interval(plage, start_date, end_date)` | Ajoute une plage utilisable les jours du calendrier `Holidays` associé. |
 | `add_holidays_interval_overwrite(plage, start_date, end_date)` | Version avec remplacement des parties fériées recouvertes. |
+| `add_timed_interval(day: int, start: string, end: string, state: int, start_date: string, end_date: string, holiday: bool, overwrite: bool)` | Ajoute une plage avec des heures `HH:MM`, `HH:MM:SS` ou `HH:MM:SS.cc`. Une date vide laisse la borne ouverte. `holiday` sélectionne les plages fériées et `overwrite` autorise le découpage des plages recouvertes. |
 | `set_holidays(calendar: Holidays)` | Associe un calendrier partagé. L'affectation au champ `holidays` est également disponible. |
 | `get_holidays()` | Renvoie l'instance `Holidays` associée, ou aucune valeur si le planning n'en a pas. |
 | `clear_holidays()` | Détache le calendrier. |
@@ -303,6 +318,27 @@ Content-Type: application/json
 ```
 
 Pour une modification prise en charge par la sauvegarde REST, comme l'ajout d'un intervalle ou la mise à jour des exceptions, ajoutez `"persist": true` au corps de la requête.
+
+Pour ajouter une plage hebdomadaire le lundi de 08:00:15.25 à 08:00:45.50,
+passez les deux horaires sous forme de chaînes. Les dates vides laissent la
+plage sans limite de dates. Les deux booléens sélectionnent ici une plage
+ordinaire et la vérification des chevauchements.
+
+```http
+POST /api/schedulers/heating/add_timed_interval
+Content-Type: application/json
+
+{"args":[0,"08:00:15.25","08:00:45.50",1,"","",false,false],"persist":true}
+```
+
+Interrogez ensuite le planning au début de la plage.
+
+```http
+POST /api/schedulers/heating/get_state_at_time
+Content-Type: application/json
+
+{"args":[0,"08:00:15.25","2026-01-12"]}
+```
 
 ---
 
@@ -424,8 +460,9 @@ Les opérations de modification du scheduler doivent respecter les règles de va
 Notamment :
 
 * les jours doivent être compris entre `0` et `6` ;
-* les heures doivent être comprises entre `0` et `23` ;
-* les minutes doivent être comprises entre `0` et `59` ;
+* les heures vont de `0` à `23`, avec `24:00` réservé à la fin de journée ;
+* les minutes et les secondes vont de `0` à `59` ;
+* les centièmes vont de `0` à `99` ;
 * l'heure de début doit être antérieure à l'heure de fin ;
 * les intervalles incompatibles ou chevauchants doivent être refusés selon les règles du scheduler ;
 * les valeurs d'états doivent correspondre aux états définis lorsque cette contrainte s'applique ;
@@ -521,7 +558,7 @@ Depuis un script, `set_exceptions_json` remplace la liste des exceptions. `confi
 
 | Propriété | Contenu transféré |
 |---|---|
-| `Weekly_Schedule` | La semaine type. Une transition hebdomadaire comportant des secondes est refusée à l'import, car la grille locale travaille à la minute. |
+| `Weekly_Schedule` | La semaine type, avec ses secondes et centièmes. |
 | `Schedule_Default` | L'état par défaut et son type BACnet. Un défaut `NULL` est conservé après rechargement du fichier. |
 | `Exception_Schedule` | Les dates ou références de calendrier, les transitions, les priorités, l'ordre à priorité égale et les restitutions `NULL`. |
 | `Effective_Period` | Les deux bornes de validité, éventuellement ouvertes. |

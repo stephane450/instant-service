@@ -110,6 +110,15 @@ function test_cleanup_cascades() {
     println("Etats apres clear_states(): " + str(sched.states_count()));
 }
 
+function test_precise_interval_bounds() {
+    println("\n=== Plage datee au centieme ===");
+    sched.add_timed_interval(0, "08:00:15.25", "08:00:15.26", 2, "2026-01-05", "2026-01-05", false, false);
+    check("Avant le debut", sched.get_state_at_time(0, "08:00:15.24", "2026-01-05"), null);
+    check("Debut inclus", sched.get_state_at_time(0, "08:00:15.25", "2026-01-05"), 2);
+    check("Fin exclue", sched.get_state_at_time(0, "08:00:15.26", "2026-01-05"), null);
+    check("Date hors de la plage", sched.get_state_at_time(0, "08:00:15.25", "2026-01-12"), null);
+}
+
 function main() {
     setup_states();
     setup_intervals();
@@ -119,4 +128,5 @@ function main() {
     test_week_wrap_crossing();
     test_state_management();
     test_cleanup_cascades();
+    test_precise_interval_bounds();
 }

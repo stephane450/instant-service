@@ -35,25 +35,96 @@ pub enum WeekDay {
     Sunday,
 }
 
-/// Heure de la journée
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Heure de la journée, ordonnée du début à la fin de journée.
+/// Les champs sous la minute sont omis à zéro pour conserver le format des anciens fichiers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct TimeOfDay {
     pub hour: u8,
     pub minute: u8,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub second: u8,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub hundredth: u8,
+}
+
+fn is_zero(value: &u8) -> bool {
+    *value == 0
 }
 
 impl TimeOfDay {
+    pub const MIDNIGHT: Self = Self {
+        hour: 0,
+        minute: 0,
+        second: 0,
+        hundredth: 0,
+    };
+    /// Borne de fin exclusive, distincte du minuit qui ouvre la journée.
+    pub const END_OF_DAY: Self = Self {
+        hour: 24,
+        ..Self::MIDNIGHT
+    };
+
     pub fn new(hour: u8, minute: u8) -> Self {
-        // 24:00 est accepté comme marqueur de fin de journée (ex: intervalle se terminant à minuit)
-        assert!(
-            (hour < 24 && minute < 60) || (hour == 24 && minute == 0),
-            "Invalid TimeOfDay"
-        );
-        Self { hour, minute }
+        let time = Self {
+            hour,
+            minute,
+            ..Self::MIDNIGHT
+        };
+        assert!(time.is_valid(), "Invalid TimeOfDay");
+        time
     }
 
-    pub fn to_minutes(&self) -> u16 {
-        (self.hour as u16) * 60 + (self.minute as u16)
+    pub(crate) fn is_valid(self) -> bool {
+        self == Self::END_OF_DAY
+            || (self.hour < 24 && self.minute < 60 && self.second < 60 && self.hundredth < 100)
+    }
+
+    // À la lecture de l’horloge, tronquer au centième courant sans avancer la transition.
+    fn from_naive(time: NaiveTime) -> Self {
+        Self {
+            hour: time.hour() as u8,
+            minute: time.minute() as u8,
+            second: time.second() as u8,
+            hundredth: (time.nanosecond() / 10_000_000) as u8,
+        }
+    }
+
+    /// Lit une heure au format HH:MM ou HH:MM:SS avec une fraction au centième.
+    pub fn parse(text: &str) -> Result<Self, String> {
+        if matches!(text, "24:00" | "24:00:00" | "24:00:00.0" | "24:00:00.00") {
+            return Ok(Self::END_OF_DAY);
+        }
+        let time = NaiveTime::parse_from_str(text, "%H:%M:%S%.f")
+            .or_else(|_| NaiveTime::parse_from_str(text, "%H:%M"))
+            .map_err(|_| format!("Heure invalide : {text}"))?;
+        if time.nanosecond() >= 1_000_000_000 || time.nanosecond() % 10_000_000 != 0 {
+            return Err(format!(
+                "Heure invalide à la précision du centième : {text}"
+            ));
+        }
+        Ok(Self::from_naive(time))
+    }
+
+    fn to_naive(self) -> Option<NaiveTime> {
+        if !self.is_valid() {
+            return None;
+        }
+        NaiveTime::from_hms_milli_opt(
+            self.hour.into(),
+            self.minute.into(),
+            self.second.into(),
+            u32::from(self.hundredth) * 10,
+        )
+    }
+}
+
+impl std::fmt::Display for TimeOfDay {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:02}:{:02}", self.hour, self.minute)?;
+        if self.second != 0 || self.hundredth != 0 {
+            write!(f, ":{:02}.{:02}", self.second, self.hundredth)?;
+        }
+        Ok(())
     }
 }
 
@@ -217,43 +288,18 @@ impl StateScheduler {
         end_date: Option<NaiveDate>,
     ) -> Result<(), String> {
         Self::validate_interval_bounds(start_hour, start_minute, end_hour, end_minute)?;
-
-        let start = TimeOfDay::new(start_hour, start_minute);
-        let end = TimeOfDay::new(end_hour, end_minute);
-
-        if start.to_minutes() >= end.to_minutes() {
-            return Err("L'heure de début doit être avant l'heure de fin".to_string());
-        }
-
-        if let (Some(start_d), Some(end_d)) = (start_date, end_date) {
-            if start_d > end_d {
-                return Err(
-                    "La date de début doit être avant ou égale à la date de fin".to_string()
-                );
-            }
-        }
-
-        // Vérifier les chevauchements dans holidays_interval uniquement
-        if let Err(e) = self.check_interval_overlap_in(
-            &self.holidays_interval,
-            day,
-            start,
-            end,
-            start_date,
-            end_date,
-        ) {
-            return Err(e);
-        }
-
-        self.holidays_interval.push(StateInterval {
-            day,
-            start,
-            end,
-            state,
-            start_date,
-            end_date,
-        });
-        Ok(())
+        self.add_timed_interval(
+            StateInterval {
+                day,
+                start: TimeOfDay::new(start_hour, start_minute),
+                end: TimeOfDay::new(end_hour, end_minute),
+                state,
+                start_date,
+                end_date,
+            },
+            true,
+            false,
+        )
     }
 
     /// Ajoute un intervalle dans `holidays_interval` en écrasant (découpant/supprimant) les
@@ -271,32 +317,18 @@ impl StateScheduler {
         end_date: Option<NaiveDate>,
     ) -> Result<(), String> {
         Self::validate_interval_bounds(start_hour, start_minute, end_hour, end_minute)?;
-
-        let start = TimeOfDay::new(start_hour, start_minute);
-        let end = TimeOfDay::new(end_hour, end_minute);
-
-        if start.to_minutes() >= end.to_minutes() {
-            return Err("L'heure de début doit être avant l'heure de fin".to_string());
-        }
-
-        if let (Some(start_d), Some(end_d)) = (start_date, end_date) {
-            if start_d > end_d {
-                return Err(
-                    "La date de début doit être avant ou égale à la date de fin".to_string()
-                );
-            }
-        }
-
-        Self::overwrite_interval_in(
-            &mut self.holidays_interval,
-            day,
-            start,
-            end,
-            state,
-            start_date,
-            end_date,
-        );
-        Ok(())
+        self.add_timed_interval(
+            StateInterval {
+                day,
+                start: TimeOfDay::new(start_hour, start_minute),
+                end: TimeOfDay::new(end_hour, end_minute),
+                state,
+                start_date,
+                end_date,
+            },
+            true,
+            true,
+        )
     }
 
     /// Ajoute un intervalle en spécifiant les paramètres et les dates optionnelles
@@ -314,39 +346,18 @@ impl StateScheduler {
         end_date: Option<NaiveDate>,
     ) -> Result<(), String> {
         Self::validate_interval_bounds(start_hour, start_minute, end_hour, end_minute)?;
-
-        let start = TimeOfDay::new(start_hour, start_minute);
-        let end = TimeOfDay::new(end_hour, end_minute);
-
-        if start.to_minutes() >= end.to_minutes() {
-            return Err("L'heure de début doit être avant l'heure de fin".to_string());
-        }
-
-        if let (Some(start_d), Some(end_d)) = (start_date, end_date) {
-            if start_d > end_d {
-                return Err(
-                    "La date de début doit être avant ou égale à la date de fin".to_string()
-                );
-            }
-        }
-
-        // Vérifier les chevauchements dans intervals uniquement
-        if let Err(e) =
-            self.check_interval_overlap_in(&self.intervals, day, start, end, start_date, end_date)
-        {
-            return Err(e);
-        }
-
-        // Ajouter TOUJOURS dans intervals, c'est à l'utilisateur de choisir la méthode appropriée
-        self.intervals.push(StateInterval {
-            day,
-            start,
-            end,
-            state,
-            start_date,
-            end_date,
-        });
-        Ok(())
+        self.add_timed_interval(
+            StateInterval {
+                day,
+                start: TimeOfDay::new(start_hour, start_minute),
+                end: TimeOfDay::new(end_hour, end_minute),
+                state,
+                start_date,
+                end_date,
+            },
+            false,
+            false,
+        )
     }
 
     /// Ajoute un intervalle dans `intervals` en écrasant (découpant/supprimant) les intervalles
@@ -365,31 +376,51 @@ impl StateScheduler {
         end_date: Option<NaiveDate>,
     ) -> Result<(), String> {
         Self::validate_interval_bounds(start_hour, start_minute, end_hour, end_minute)?;
+        self.add_timed_interval(
+            StateInterval {
+                day,
+                start: TimeOfDay::new(start_hour, start_minute),
+                end: TimeOfDay::new(end_hour, end_minute),
+                state,
+                start_date,
+                end_date,
+            },
+            false,
+            true,
+        )
+    }
 
-        let start = TimeOfDay::new(start_hour, start_minute);
-        let end = TimeOfDay::new(end_hour, end_minute);
-
-        if start.to_minutes() >= end.to_minutes() {
+    /// Valide et insère une plage précise dans le planning ordinaire ou férié.
+    pub fn add_timed_interval(
+        &mut self,
+        interval: StateInterval,
+        holiday: bool,
+        overwrite: bool,
+    ) -> Result<(), String> {
+        let collection = if holiday {
+            &mut self.holidays_interval
+        } else {
+            &mut self.intervals
+        };
+        if !interval.start.is_valid() || !interval.end.is_valid() {
+            return Err("Heure d'intervalle invalide".to_string());
+        }
+        if interval.start >= interval.end {
             return Err("L'heure de début doit être avant l'heure de fin".to_string());
         }
-
-        if let (Some(start_d), Some(end_d)) = (start_date, end_date) {
-            if start_d > end_d {
+        if let (Some(start), Some(end)) = (interval.start_date, interval.end_date) {
+            if start > end {
                 return Err(
                     "La date de début doit être avant ou égale à la date de fin".to_string()
                 );
             }
         }
-
-        Self::overwrite_interval_in(
-            &mut self.intervals,
-            day,
-            start,
-            end,
-            state,
-            start_date,
-            end_date,
-        );
+        if overwrite {
+            Self::overwrite_interval_in(collection, interval);
+        } else {
+            Self::check_interval_overlap_in(collection, &interval)?;
+            collection.push(interval);
+        }
         Ok(())
     }
 
@@ -416,139 +447,82 @@ impl StateScheduler {
     /// Insère un intervalle dans `collection` en découpant ou supprimant les intervalles
     /// existants (même jour, période de dates compatible) qui chevauchent la nouvelle plage
     /// horaire, afin que le nouvel intervalle remplace entièrement l'ancien état sur cette plage.
-    fn overwrite_interval_in(
-        collection: &mut Vec<StateInterval>,
-        day: WeekDay,
-        start: TimeOfDay,
-        end: TimeOfDay,
-        state: i32,
-        start_date: Option<NaiveDate>,
-        end_date: Option<NaiveDate>,
-    ) {
-        let start_minutes = start.to_minutes();
-        let end_minutes = end.to_minutes();
+    /// Découpe les plages recouvertes aux bornes exactes de la nouvelle plage.
+    fn overwrite_interval_in(collection: &mut Vec<StateInterval>, interval: StateInterval) {
         let mut result = Vec::with_capacity(collection.len() + 1);
-
         for existing in collection.drain(..) {
-            let overlaps_day_and_dates = existing.day == day
-                && Self::dates_overlap(
-                    start_date,
-                    end_date,
+            if existing.day != interval.day
+                || !Self::dates_overlap(
+                    interval.start_date,
+                    interval.end_date,
                     existing.start_date,
                     existing.end_date,
-                );
-
-            if !overlaps_day_and_dates {
+                )
+                || interval.end <= existing.start
+                || interval.start >= existing.end
+            {
                 result.push(existing);
                 continue;
             }
 
-            let existing_start = existing.start.to_minutes();
-            let existing_end = existing.end.to_minutes();
-
-            if end_minutes <= existing_start || start_minutes >= existing_end {
-                // Pas de chevauchement horaire
-                result.push(existing);
-                continue;
-            }
-
-            // Portion restante avant la nouvelle plage
-            if existing_start < start_minutes {
+            if existing.start < interval.start {
                 result.push(StateInterval {
-                    day,
-                    start: existing.start,
-                    end: TimeOfDay::new((start_minutes / 60) as u8, (start_minutes % 60) as u8),
-                    state: existing.state,
-                    start_date: existing.start_date,
-                    end_date: existing.end_date,
+                    end: interval.start,
+                    ..existing.clone()
                 });
             }
-            // Portion restante après la nouvelle plage
-            if existing_end > end_minutes {
+            if existing.end > interval.end {
                 result.push(StateInterval {
-                    day,
-                    start: TimeOfDay::new((end_minutes / 60) as u8, (end_minutes % 60) as u8),
-                    end: existing.end,
-                    state: existing.state,
-                    start_date: existing.start_date,
-                    end_date: existing.end_date,
+                    start: interval.end,
+                    ..existing
                 });
             }
-            // La portion chevauchante est écrasée par le nouvel intervalle (ni conservée, ni recréée)
         }
-
-        result.push(StateInterval {
-            day,
-            start,
-            end,
-            state,
-            start_date,
-            end_date,
-        });
+        result.push(interval);
         *collection = result;
     }
 
-    /// Vérifie les chevauchements d'un intervalle avec une collection donnée
     fn check_interval_overlap_in(
-        &self,
         collection: &[StateInterval],
-        day: WeekDay,
-        start: TimeOfDay,
-        end: TimeOfDay,
-        start_date: Option<NaiveDate>,
-        end_date: Option<NaiveDate>,
+        interval: &StateInterval,
     ) -> Result<(), String> {
-        let start_minutes = start.to_minutes();
-        let end_minutes = end.to_minutes();
-
         for existing in collection {
-            // Vérifier seulement les intervalles du même jour
-            if existing.day != day {
+            if existing.day != interval.day
+                || !Self::dates_overlap(
+                    interval.start_date,
+                    interval.end_date,
+                    existing.start_date,
+                    existing.end_date,
+                )
+                || interval.start >= existing.end
+                || interval.end <= existing.start
+            {
                 continue;
             }
 
-            // Vérifier si les périodes de dates se chevauchent
-            let dates_overlap =
-                Self::dates_overlap(start_date, end_date, existing.start_date, existing.end_date);
-
-            if !dates_overlap {
-                continue;
-            }
-
-            // Vérifier si les heures se chevauchent
-            let existing_start = existing.start.to_minutes();
-            let existing_end = existing.end.to_minutes();
-
-            // Deux intervalles se chevauchent si l'un commence avant que l'autre ne se termine
-            if start_minutes < existing_end && end_minutes > existing_start {
-                let day_name = format!("{:?}", day);
-                let existing_period =
-                    if existing.start_date.is_some() || existing.end_date.is_some() {
-                        let start_str = existing
-                            .start_date
-                            .map(|d| d.to_string())
-                            .unwrap_or_else(|| "...".to_string());
-                        let end_str = existing
-                            .end_date
-                            .map(|d| d.to_string())
-                            .unwrap_or_else(|| "...".to_string());
-                        format!(" ({} → {})", start_str, end_str)
-                    } else {
-                        String::new()
-                    };
-
-                return Err(format!(
-                    "Chevauchement détecté sur {} entre {:02}:{:02}-{:02}:{:02} et l'intervalle existant {:02}:{:02}-{:02}:{:02}{}",
-                    day_name,
-                    start.hour, start.minute,
-                    end.hour, end.minute,
-                    existing.start.hour, existing.start.minute,
-                    existing.end.hour, existing.end.minute,
-                    existing_period
-                ));
-            }
+            let existing_period = if existing.start_date.is_some() || existing.end_date.is_some() {
+                let start = existing
+                    .start_date
+                    .map(|date| date.to_string())
+                    .unwrap_or_else(|| "...".to_string());
+                let end = existing
+                    .end_date
+                    .map(|date| date.to_string())
+                    .unwrap_or_else(|| "...".to_string());
+                format!(" ({start} → {end})")
+            } else {
+                String::new()
+            };
+            return Err(format!(
+                "Chevauchement détecté sur {:?} entre {}-{} et l'intervalle existant {}-{}{}",
+                interval.day,
+                interval.start,
+                interval.end,
+                existing.start,
+                existing.end,
+                existing_period
+            ));
         }
-
         Ok(())
     }
 
@@ -596,19 +570,17 @@ impl StateScheduler {
 
     /// Trouve l'état pour un jour, une heure et une date donnés
     pub fn get_state_at_date(&self, day: WeekDay, time: TimeOfDay, date: NaiveDate) -> Option<i32> {
-        self.state_at(
-            day,
-            date,
-            NaiveTime::from_hms_opt(time.hour.into(), time.minute.into(), 0),
-        )
+        self.state_at(day, date, time.to_naive())
     }
 
     fn state_at(&self, day: WeekDay, date: NaiveDate, time: Option<NaiveTime>) -> Option<i32> {
         let time = time?;
-        if self.effective_period.is_some_and(|period| !period.contains(date)) {
+        if self
+            .effective_period
+            .is_some_and(|period| !period.contains(date))
+        {
             return self.get_default_state();
         }
-        let time_minutes = (time.hour() * 60 + time.minute()) as u16;
 
         // Déterminer si la date est un jour férié (défini par l'instance Holidays uniquement)
         let mut is_holiday = false;
@@ -623,45 +595,21 @@ impl StateScheduler {
             return Some(state);
         }
 
-        // Si c'est un jour férié, chercher UNIQUEMENT dans holidays_interval
-        // Les holidays_interval ont priorité absolue sur les intervals pour les jours fériés
-        if is_holiday {
-            for interval in &self.holidays_interval {
-                if interval.day == day {
-                    if !Self::interval_covers_date(interval, date) {
-                        continue;
-                    }
-
-                    let start_minutes = interval.start.to_minutes();
-                    let end_minutes = interval.end.to_minutes();
-
-                    if time_minutes >= start_minutes && time_minutes < end_minutes {
-                        return Some(interval.state);
-                    }
-                }
-            }
-            // Si on est sur un jour férié et qu'aucun holidays_interval ne correspond,
-            // retourner None (pas d'état défini pour ce jour férié)
-            return None;
-        }
-
-        // Si ce n'est PAS un jour férié, chercher uniquement dans les intervalles hebdomadaires normaux (intervals)
-        for interval in &self.intervals {
-            if interval.day == day {
-                if !Self::interval_covers_date(interval, date) {
-                    continue;
-                }
-
-                let start_minutes = interval.start.to_minutes();
-                let end_minutes = interval.end.to_minutes();
-
-                if time_minutes >= start_minutes && time_minutes < end_minutes {
-                    return Some(interval.state);
-                }
-            }
-        }
-
-        None
+        let time = TimeOfDay::from_naive(time);
+        let intervals = if is_holiday {
+            &self.holidays_interval
+        } else {
+            &self.intervals
+        };
+        intervals
+            .iter()
+            .find(|interval| {
+                interval.day == day
+                    && Self::interval_covers_date(interval, date)
+                    && interval.start <= time
+                    && time < interval.end
+            })
+            .map(|interval| interval.state)
     }
 
     /// Trouve l'état pour un jour et une heure donnés (sans vérifier la date)
@@ -706,6 +654,21 @@ impl StateScheduler {
         let scheduler: StateScheduler =
             serde_json::from_str(json_str).map_err(|e| format!("Erreur de parsing JSON: {}", e))?;
 
+        for interval in scheduler
+            .intervals
+            .iter()
+            .chain(&scheduler.holidays_interval)
+        {
+            if !interval.start.is_valid()
+                || !interval.end.is_valid()
+                || interval.start >= interval.end
+            {
+                return Err(format!(
+                    "Intervalle horaire invalide : {}–{}",
+                    interval.start, interval.end
+                ));
+            }
+        }
         self.configure_exceptions(scheduler.exceptions, scheduler.effective_period)?;
         self.intervals = scheduler.intervals;
         self.holidays_interval = scheduler.holidays_interval;
@@ -1053,6 +1016,69 @@ impl StateScheduler {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn precise_intervals_keep_legacy_json_and_overwrite_boundaries() {
+        let mut scheduler = StateScheduler::default();
+        scheduler
+            .load_from_json(
+                r#"{
+            "intervals": [{"day":"Monday","start":{"hour":8,"minute":0},
+                "end":{"hour":9,"minute":0},"state":1}],
+            "holidays_interval": [],
+            "states": []
+        }"#,
+            )
+            .unwrap();
+        assert_eq!(scheduler.intervals[0].start, TimeOfDay::new(8, 0));
+        assert_eq!(
+            serde_json::to_value(scheduler.intervals[0].start).unwrap(),
+            serde_json::json!({"hour": 8, "minute": 0})
+        );
+
+        let date = NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        let interval = StateInterval {
+            day: WeekDay::Monday,
+            start: TimeOfDay::parse("08:00:15.25").unwrap(),
+            end: TimeOfDay::parse("08:00:15.26").unwrap(),
+            state: 2,
+            start_date: None,
+            end_date: None,
+        };
+        assert!(scheduler
+            .add_timed_interval(interval.clone(), false, false)
+            .is_err());
+        scheduler
+            .add_timed_interval(interval.clone(), false, true)
+            .unwrap();
+        assert_eq!(scheduler.intervals[0].end, interval.start);
+        assert_eq!(scheduler.intervals[1].start, interval.end);
+
+        let mut holiday = Holidays::default();
+        holiday
+            .entries
+            .push(super::super::holidays::HolidayEntry::FixedDate { date });
+        scheduler.set_holidays_ref(Arc::new(Mutex::new(holiday)));
+        scheduler.add_timed_interval(interval, true, false).unwrap();
+        for (time, weekly, holiday_state) in [
+            ("08:00:15.24", Some(1), None),
+            ("08:00:15.25", Some(2), Some(2)),
+            ("08:00:15.26", Some(1), None),
+        ] {
+            let time = TimeOfDay::parse(time).unwrap();
+            assert_eq!(
+                scheduler.get_state_at_date(WeekDay::Monday, time, date),
+                holiday_state
+            );
+            assert_eq!(
+                scheduler.get_state_at_date(WeekDay::Monday, time, date + chrono::Days::new(7)),
+                weekly
+            );
+        }
+        assert!(TimeOfDay::parse("08:00:15.001").is_err());
+        assert!(TimeOfDay::parse("24:00:00.01").is_err());
+        assert!(TimeOfDay::parse("23:59:60").is_err());
+    }
 
     #[test]
     fn scheduler_autosave_commits_state_and_clear_only_after_persistence() {

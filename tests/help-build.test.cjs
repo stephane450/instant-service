@@ -13,8 +13,8 @@ test('chaque Markdown Energy est compilé et chaque contexte vise un guide et un
     assert.deepEqual(energy.map(guide => guide.source.replace('docs/energy/', '')).sort(), files.sort());
     for (const guide of energy) assert.doesNotMatch(fs.readFileSync(path.join(root, guide.source), 'utf8'), /internals\//, guide.source);
     const used = new Set();
-    for (const page of ['index.html', 'public.html']) {
-        const html = fs.readFileSync(path.join(root, 'web/energy', page), 'utf8');
+    for (const page of ['energy/index.html', 'energy/public.html', 'schedulers/index.html', 'schedulers/holidays_editor.html']) {
+        const html = fs.readFileSync(path.join(root, 'web', page), 'utf8');
         for (const [tag, id] of html.matchAll(/<button\b[^>]*data-help-guide="([^"]+)"[^>]*>/g)) {
             const guide = guides.find(guide => guide.id === id);
             assert.ok(guide, `Guide inconnu dans ${page} : ${id}`);
@@ -30,6 +30,7 @@ test('chaque Markdown Energy est compilé et chaque contexte vise un guide et un
         used.add(guide.id);
     }
     for (const guide of energy) assert.ok(used.has(guide.id), `Guide sans bouton : ${guide.id}`);
+    assert.ok(used.has('schedulers.web'), 'Guide StateScheduler sans bouton');
 });
 
 test('compile deux modules sans modifier le compilateur ou le panneau', () => {

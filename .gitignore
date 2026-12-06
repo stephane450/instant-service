@@ -20,8 +20,12 @@ tests/output/
 /data/ai/chatgpt-host-id
 /data/ai/chatgpt-credentials/
 /simul/*
-/simul/bacnet/__pycache__/
-/simul/bacnet/*.pyc
+!/simul/bacnet/
+/simul/bacnet/*
+!/simul/bacnet/README.md
+!/simul/bacnet/requirements.txt
+!/simul/bacnet/scheduler.py
+!/simul/bacnet/start.sh
 /vendor/opcua-0.12.0/pki_user_name_pass_token/
 /tests-archive/
 /data/ai/index.db
@@ -30,4 +34,3 @@ tests/output/
 /.idea/
 /.vscode/
 /.cargo/
-/simul/bacnet/

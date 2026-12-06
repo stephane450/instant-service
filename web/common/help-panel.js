@@ -21,51 +21,69 @@
             const frame = panel.querySelector('iframe');
             let trigger;
             let generation = 0;
-            let initialAnchor = '';
+            let documentUrl;
+            function releaseDocument() {
+                frame.hidden = true;
+                frame.removeAttribute('src');
+                if (documentUrl) {
+                    URL.revokeObjectURL(documentUrl);
+                    documentUrl = undefined;
+                }
+            }
             function close() {
                 generation++;
                 panel.hidden = true;
                 if (panel.matches(':popover-open')) panel.hidePopover();
-                frame.srcdoc = '';
+                releaseDocument();
                 trigger?.setAttribute('aria-expanded', 'false');
                 trigger?.focus();
             }
             closeButton.addEventListener('click', close);
             function onKeydown(event) {
-                if (event.key === 'Escape' && !panel.hidden) { event.preventDefault(); event.stopImmediatePropagation(); close(); }
+                if (event.key === 'Escape' && !panel.hidden) {
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    close();
+                }
             }
             document.addEventListener('keydown', onKeydown);
-            function restrictNavigation(event) {
-                const link = event.target.closest?.('a[href]');
-                if (!link) return;
-                const href = link.getAttribute('href').trim();
-                // Dans srcdoc, une ancre native utilise l'URL de la page hôte
-                // comme base et peut charger l'application dans l'iframe.
-                event.preventDefault();
-                // Seules les ancres du guide courant sont navigables.
-                // Aucun lien documentaire ne doit ouvrir une vue de l'application.
-                if (event.type === 'click' && href.startsWith('#') && !link.hasAttribute('target') && !link.hasAttribute('download')) {
-                    try {
-                        const target = link.ownerDocument.getElementById(decodeURIComponent(href.slice(1)));
-                        target?.scrollIntoView({ block: 'start' });
-                    } catch (error) { /* Une ancre mal encodée ne doit jamais naviguer. */ }
+
+            function isSectionLink(link, doc) {
+                const href = link.getAttribute('href')?.trim() || '';
+                if (!href.startsWith('#') || link.hasAttribute('target') || link.hasAttribute('download')) return false;
+                try {
+                    return Boolean(doc.getElementById(decodeURIComponent(href.slice(1))));
+                } catch {
+                    return false;
                 }
+            }
+
+            function prepareDocument(html, guideUrl) {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                // Le document Blob a sa propre URL : ses ancres ne reprennent pas
+                // l'URL de base de l'éditeur. Les styles gardent leur URL serveur.
+                doc.querySelectorAll('base').forEach(base => base.remove());
+                for (const style of doc.querySelectorAll('link[rel="stylesheet"][href]')) {
+                    style.href = new URL(style.getAttribute('href'), guideUrl).href;
+                }
+                for (const link of doc.querySelectorAll('a[href]')) {
+                    if (isSectionLink(link, doc)) continue;
+                    link.removeAttribute('href');
+                    link.setAttribute('aria-disabled', 'true');
+                    link.tabIndex = -1;
+                    link.title = 'Navigation désactivée dans l’aide';
+                }
+                return new Blob(['<!DOCTYPE html>\n', doc.documentElement.outerHTML], { type: 'text/html' });
             }
             // Les touches de l'iframe ne remontent pas au document parent.
             frame.addEventListener('load', () => {
                 const doc = frame.contentDocument;
-                if (initialAnchor) doc?.getElementById(initialAnchor)?.scrollIntoView({ block: 'start' });
-                doc?.addEventListener('keydown', onKeydown);
-                doc?.addEventListener('click', restrictNavigation, true);
-                doc?.addEventListener('auxclick', restrictNavigation, true);
-                // Rendre la restriction visible aussi aux utilisateurs clavier.
-                doc?.querySelectorAll('a[href]').forEach(link => {
-                    if (!link.getAttribute('href').trim().startsWith('#') || link.hasAttribute('target') || link.hasAttribute('download')) {
-                        link.setAttribute('aria-disabled', 'true');
-                        link.setAttribute('tabindex', '-1');
-                        link.title = 'Navigation désactivée dans l’aide';
-                    }
-                });
+                if (!documentUrl || !doc || doc.URL.split('#')[0] !== documentUrl) return;
+                doc.addEventListener('keydown', onKeydown);
+                frame.hidden = false;
+                status.hidden = true;
+                const anchor = frame.src.split('#')[1];
+                if (anchor) doc.getElementById(decodeURIComponent(anchor))?.scrollIntoView({ block: 'start' });
             });
             return {
                 close,
@@ -82,7 +100,7 @@
                     panel.hidden = false;
                     panel.showPopover();
                     title.textContent = guide.title;
-                    frame.hidden = true;
+                    releaseDocument();
                     status.hidden = false;
                     status.textContent = 'Chargement de l’aide…';
                     closeButton.focus();
@@ -91,10 +109,9 @@
                         if (!response.ok) throw new Error(`HTTP ${response.status}`);
                         const html = await response.text();
                         if (token !== generation) return;
-                        initialAnchor = guide.anchor || '';
-                        frame.srcdoc = html;
-                        frame.hidden = false;
-                        status.hidden = true;
+                        const guideUrl = response.url || new URL(guide.url, location.href);
+                        documentUrl = URL.createObjectURL(prepareDocument(html, guideUrl));
+                        frame.src = guide.anchor ? `${documentUrl}#${encodeURIComponent(guide.anchor)}` : documentUrl;
                     } catch (error) {
                         if (token !== generation) return;
                         status.textContent = 'Impossible de charger l’aide. Fermez le panneau puis réessayez.';

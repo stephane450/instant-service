@@ -85,22 +85,7 @@
       "end_date": null
     }
   ],
-  "holidays_interval": [
-    {
-      "day": "Wednesday",
-      "start": {
-        "hour": 4,
-        "minute": 0
-      },
-      "end": {
-        "hour": 12,
-        "minute": 0
-      },
-      "state": 0,
-      "start_date": null,
-      "end_date": null
-    }
-  ],
+  "holidays_interval": [],
   "effective_period": {
     "start": "2000-01-01",
     "end": "2154-12-31"

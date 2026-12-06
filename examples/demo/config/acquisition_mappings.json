@@ -1,0 +1,25 @@
+{
+  "mappings": [
+    {
+      "id": "44f25bae-0003-4682-9d1a-13535f7d5f93",
+      "connection_id": "essai-bacnet",
+      "address": "schedule:4",
+      "context_path": "cal",
+      "direction": "read",
+      "io_type": null,
+      "deadband": 0.0,
+      "description": "Horaires de confort"
+    },
+    {
+      "id": "0bf54fec-3c06-4124-98e6-3006d49c026e",
+      "connection_id": "essai-bacnet",
+      "address": "schedule:5",
+      "context_path": "calendrier4",
+      "direction": "read",
+      "io_type": null,
+      "deadband": 0.0,
+      "description": "Horaires au centième"
+    }
+  ],
+  "legacy_bacnet_links_imported": false
+}
