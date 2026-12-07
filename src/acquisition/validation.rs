@@ -85,6 +85,10 @@ pub fn inspect(
             );
             continue;
         };
+        if let Err(error) = acquisition::model::validate_connection_id(&connection.id) {
+            issue("connection_id", "invalid_connection", error.into());
+            continue;
+        }
         let driver = drivers.entry(connection.id.clone()).or_insert_with(|| {
             registry
                 .get(&connection.protocol)

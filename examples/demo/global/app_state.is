@@ -1,5 +1,5 @@
 global app_state {
-    calendrier4: StateScheduler {
+    horairesSousStation: StateScheduler {
         holidays: h1
     };
     blinker: Blinker {

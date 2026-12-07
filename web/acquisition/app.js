@@ -236,7 +236,7 @@
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const payload = {
-            id: idInput.value.trim(),
+            id: idInput.value,
             name: nameInput.value.trim(),
             protocol: protocolSelect.value,
             enabled: enabledInput.checked,

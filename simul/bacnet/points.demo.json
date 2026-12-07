@@ -1,0 +1,319 @@
+{
+  "points": [
+    {
+      "type": "analog-input",
+      "instance": 10,
+      "name": "Température air neuf",
+      "range": [
+        -3,
+        14
+      ],
+      "mode": "sine",
+      "period_seconds": 150,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 11,
+      "name": "Température soufflage",
+      "range": [
+        17,
+        23
+      ],
+      "mode": "sine",
+      "period_seconds": 55,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 12,
+      "name": "Température air extrait",
+      "range": [
+        20,
+        25
+      ],
+      "mode": "sine",
+      "period_seconds": 90,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 13,
+      "name": "Pression de soufflage",
+      "range": [
+        260,
+        440
+      ],
+      "mode": "triangle",
+      "period_seconds": 45,
+      "units": "pascals"
+    },
+    {
+      "type": "binary-value",
+      "instance": 14,
+      "name": "Ventilateur de soufflage",
+      "range": [
+        0,
+        1
+      ],
+      "mode": "square",
+      "period_seconds": 50
+    },
+    {
+      "type": "binary-value",
+      "instance": 15,
+      "name": "Ventilateur de reprise",
+      "range": [
+        0,
+        1
+      ],
+      "mode": "square",
+      "period_seconds": 64
+    },
+    {
+      "type": "analog-input",
+      "instance": 16,
+      "name": "Vitesse ventilateur de soufflage",
+      "range": [
+        38,
+        96
+      ],
+      "mode": "triangle",
+      "period_seconds": 22,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "analog-input",
+      "instance": 17,
+      "name": "Vitesse ventilateur de reprise",
+      "range": [
+        32,
+        82
+      ],
+      "mode": "triangle",
+      "period_seconds": 26,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "analog-input",
+      "instance": 20,
+      "name": "Température aller primaire",
+      "range": [
+        65,
+        77
+      ],
+      "mode": "sine",
+      "period_seconds": 80,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 21,
+      "name": "Température retour primaire",
+      "range": [
+        47,
+        56
+      ],
+      "mode": "sine",
+      "period_seconds": 80,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 22,
+      "name": "Température aller secondaire",
+      "range": [
+        43,
+        58
+      ],
+      "mode": "triangle",
+      "period_seconds": 65,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 23,
+      "name": "Température retour secondaire",
+      "range": [
+        33,
+        42
+      ],
+      "mode": "triangle",
+      "period_seconds": 65,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "binary-value",
+      "instance": 24,
+      "name": "Circulateur chauffage",
+      "range": [
+        0,
+        1
+      ],
+      "mode": "square",
+      "period_seconds": 70
+    },
+    {
+      "type": "analog-input",
+      "instance": 25,
+      "name": "Température aller secondaire annexe",
+      "range": [
+        36,
+        49
+      ],
+      "mode": "sine",
+      "period_seconds": 95,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "binary-value",
+      "instance": 26,
+      "name": "Circulateur chauffage annexe",
+      "range": [
+        0,
+        1
+      ],
+      "mode": "square",
+      "period_seconds": 86
+    },
+    {
+      "type": "analog-input",
+      "instance": 27,
+      "name": "Ouverture vanne principale",
+      "range": [
+        0,
+        95
+      ],
+      "mode": "triangle",
+      "period_seconds": 60,
+      "units": "percent"
+    },
+    {
+      "type": "analog-input",
+      "instance": 28,
+      "name": "Ouverture vanne annexe",
+      "range": [
+        0,
+        85
+      ],
+      "mode": "triangle",
+      "period_seconds": 75,
+      "units": "percent"
+    },
+    {
+      "type": "analog-input",
+      "instance": 29,
+      "name": "Vitesse circulateur principal",
+      "range": [
+        30,
+        75
+      ],
+      "mode": "triangle",
+      "period_seconds": 28,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "analog-input",
+      "instance": 30,
+      "name": "Vitesse circulateur annexe",
+      "range": [
+        26,
+        66
+      ],
+      "mode": "triangle",
+      "period_seconds": 31,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "analog-input",
+      "instance": 31,
+      "name": "Température aller eau glacée",
+      "range": [
+        5.5,
+        7.5
+      ],
+      "mode": "sine",
+      "period_seconds": 65,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 32,
+      "name": "Température retour eau glacée",
+      "range": [
+        10,
+        13
+      ],
+      "mode": "sine",
+      "period_seconds": 65,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "binary-value",
+      "instance": 33,
+      "name": "Marche circulateur eau glacée",
+      "mode": "fixed",
+      "range": [
+        1,
+        1
+      ]
+    },
+    {
+      "type": "analog-input",
+      "instance": 34,
+      "name": "Vitesse circulateur eau glacée",
+      "mode": "triangle",
+      "range": [
+        42,
+        74
+      ],
+      "period_seconds": 31,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "multi-state-value",
+      "instance": 35,
+      "name": "État groupe froid 1",
+      "mode": "fixed",
+      "range": [
+        2,
+        3
+      ]
+    },
+    {
+      "type": "analog-input",
+      "instance": 36,
+      "name": "Vitesse ventilateurs groupe froid 1",
+      "mode": "triangle",
+      "range": [
+        42,
+        72
+      ],
+      "period_seconds": 29,
+      "units": "revolutions-per-minute"
+    },
+    {
+      "type": "multi-state-value",
+      "instance": 37,
+      "name": "État groupe froid 2",
+      "mode": "triangle",
+      "range": [
+        1,
+        3
+      ],
+      "period_seconds": 48
+    },
+    {
+      "type": "analog-input",
+      "instance": 38,
+      "name": "Vitesse ventilateurs groupe froid 2",
+      "mode": "triangle",
+      "range": [
+        34,
+        62
+      ],
+      "period_seconds": 23,
+      "units": "revolutions-per-minute"
+    }
+  ]
+}

@@ -30,10 +30,17 @@ Une connexion `connected` peut avoir des points en erreur. Établir la connexion
 ne renseigne pas `last_success` : il faut un échange de données réussi.
 Les secrets et la configuration propre au protocole ne sont pas exposés.
 
-Le segment sous `communications` vient de l’identifiant de connexion, jamais de son nom affiché.
-Un renommage conserve donc les liaisons. Les identifiants qui ne sont pas valides dans le langage
-(ou commencent par `_connection_`) sont encodés en `_connection_` suivi des octets UTF-8 hexadécimaux.
-Le concepteur propose directement le chemin correspondant.
+Le segment sous `communications` correspond exactement à l'identifiant de connexion.
+Choisissez un identifiant IS comme `automateCVC` ou compteur_1. Une lettre sans
+accent ou un trait de soulignement doit ouvrir l'identifiant, suivie de lettres
+sans accent, de chiffres ou de traits de soulignement. Les mots réservés et le
+préfixe `_connection_` sont interdits. Le nom affiché peut contenir des espaces,
+des accents et de la ponctuation. Un changement du nom affiché conserve les liaisons.
+
+Pour corriger un identifiant déjà enregistré, remplacez l'identifiant dans
+`acquisition_connections.json` et ses références dans `acquisition_mappings.json`,
+puis mettez à jour les liaisons des vues concernées. Une connexion dont
+l'identifiant est invalide reste arrêtée jusqu'à correction.
 La section et ses types sont gérés par le moteur d’exécution et ne sont pas sauvegardés en fichiers IS.
 
 ## Inspection et complétion

@@ -1018,6 +1018,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn live_and_preview_agree_at_hundredth_boundaries() {
+        use chrono::{Local, TimeZone};
+
+        let mut scheduler = StateScheduler::default();
+        scheduler.states.push(StateDefinition {
+            value: 0,
+            name: "Default".into(),
+            color: "#000000".into(),
+            is_default: true,
+        });
+        scheduler.intervals.push(StateInterval {
+            day: WeekDay::Monday,
+            start: TimeOfDay::parse("08:00:15.25").unwrap(),
+            end: TimeOfDay::parse("08:00:15.26").unwrap(),
+            state: 1,
+            start_date: None,
+            end_date: None,
+        });
+        let date = NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        for (nanos, expected) in [
+            (249_999_999, 0),
+            (250_000_000, 1),
+            (259_999_999, 1),
+            (260_000_000, 0),
+        ] {
+            let time = NaiveTime::from_hms_nano_opt(8, 0, 15, nanos).unwrap();
+            let instant = Local
+                .from_local_datetime(&date.and_time(time))
+                .single()
+                .unwrap();
+            let preview = scheduler
+                .get_state_at_date(WeekDay::Monday, TimeOfDay::from_naive(time), date)
+                .or_else(|| scheduler.get_default_state());
+            assert_eq!(preview, Some(expected));
+            assert_eq!(scheduler.get_state_at_instant(instant), preview);
+        }
+    }
+
+    #[test]
     fn precise_intervals_keep_legacy_json_and_overwrite_boundaries() {
         let mut scheduler = StateScheduler::default();
         scheduler

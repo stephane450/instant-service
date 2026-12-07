@@ -4,6 +4,10 @@ window.ContextHelpGuides = {
     "title": "Configurer un StateScheduler",
     "url": "/help/schedulers/index.html"
   },
+  "acquisition.overview": {
+    "title": "Configurer l’acquisition terrain",
+    "url": "/help/acquisition/index.html"
+  },
   "designer.expressions": {
     "title": "Expressions du Designer IHM",
     "url": "/help/designer/expressions.html"

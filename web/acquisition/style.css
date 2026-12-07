@@ -45,6 +45,12 @@ body {
     gap: 12px;
 }
 
+.acquisition-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .acquisition-assistant-review {
     margin-top: 12px;
     padding: 12px;

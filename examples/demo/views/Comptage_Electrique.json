@@ -1,0 +1,1668 @@
+{
+  "background": "#edf3f7",
+  "fitWidth": true,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": false,
+    "snapToGrid": true
+  },
+  "height": 1080,
+  "name": "Comptage_Electrique",
+  "referencePoint": {
+    "x": 0,
+    "y": 0
+  },
+  "shapes": [
+    {
+      "id": "en-tete",
+      "name": "en-tete",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 218,
+      "fill": "#132b3c",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "accent-en-tete",
+      "name": "accent-en-tete",
+      "type": "rectangle",
+      "x": 76,
+      "y": 59,
+      "width": 5,
+      "height": 109,
+      "fill": "#58cbb4",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "titre",
+      "name": "Comptage électrique",
+      "type": "text",
+      "text": "Comptage électrique",
+      "x": 105,
+      "y": 119,
+      "fontSize": 60,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#ffffff",
+      "textAnchor": "start"
+    },
+    {
+      "id": "sous-titre",
+      "name": "Mesures triphasées des deux centrales Modbus",
+      "type": "text",
+      "text": "Mesures triphasées des deux centrales Modbus",
+      "x": 107,
+      "y": 174,
+      "fontSize": 25,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "400",
+      "fill": "#c7d8e3",
+      "textAnchor": "start"
+    },
+    {
+      "id": "accueil",
+      "name": "← Accueil",
+      "type": "button",
+      "text": "← Accueil",
+      "x": 1437,
+      "y": 75,
+      "width": 121,
+      "height": 50,
+      "cornerRadius": 7,
+      "fill": "#233e51",
+      "textColor": "#ffffff",
+      "fontSize": 20,
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "stroke": "#587386",
+      "strokeWidth": 1,
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "main.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "name": "CTA",
+      "type": "button",
+      "text": "CTA",
+      "x": 1570,
+      "y": 75,
+      "width": 93,
+      "height": 50,
+      "cornerRadius": 7,
+      "fill": "#233e51",
+      "textColor": "#ffffff",
+      "fontSize": 20,
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "stroke": "#587386",
+      "strokeWidth": 1,
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "CTA.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sous-station",
+      "name": "Sous-station",
+      "type": "button",
+      "text": "Sous-station",
+      "x": 1675,
+      "y": 75,
+      "width": 169,
+      "height": 50,
+      "cornerRadius": 7,
+      "fill": "#233e51",
+      "textColor": "#ffffff",
+      "fontSize": 20,
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "stroke": "#587386",
+      "strokeWidth": 1,
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "Synoptique_Chauffage.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compteurCTA-panneau",
+      "name": "compteurCTA-panneau",
+      "type": "rectangle",
+      "x": 76,
+      "y": 256,
+      "width": 866,
+      "height": 744,
+      "fill": "#ffffff",
+      "stroke": "#cedbe4",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-accent",
+      "name": "compteurCTA-accent",
+      "type": "rectangle",
+      "x": 76,
+      "y": 256,
+      "width": 866,
+      "height": 5,
+      "fill": "#176f65",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-nom",
+      "name": "Centrale CTA",
+      "type": "text",
+      "text": "Centrale CTA",
+      "x": 107,
+      "y": 326,
+      "fontSize": 35,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#172d3f",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-bus",
+      "name": "UNITÉ MODBUS 10",
+      "type": "text",
+      "text": "UNITÉ MODBUS 10",
+      "x": 648,
+      "y": 321,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#176f65",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-separation",
+      "name": "compteurCTA-separation",
+      "type": "rectangle",
+      "x": 107,
+      "y": 351,
+      "width": 804,
+      "height": 1,
+      "fill": "#cedbe4",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-tensionL1-label",
+      "name": "Tension L1",
+      "type": "text",
+      "text": "Tension L1",
+      "x": 109,
+      "y": 392,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-tensionL1-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL1.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-tensionL1-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL1.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.tensionL1.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL1-label",
+      "name": "Courant L1",
+      "type": "text",
+      "text": "Courant L1",
+      "x": 528,
+      "y": 392,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-courantL1-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL1.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL1-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL1.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.courantL1.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-separation-0",
+      "name": "compteurCTA-separation-0",
+      "type": "rectangle",
+      "x": 107,
+      "y": 453,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-tensionL2-label",
+      "name": "Tension L2",
+      "type": "text",
+      "text": "Tension L2",
+      "x": 109,
+      "y": 492,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-tensionL2-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL2.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-tensionL2-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL2.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.tensionL2.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL2-label",
+      "name": "Courant L2",
+      "type": "text",
+      "text": "Courant L2",
+      "x": 528,
+      "y": 492,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-courantL2-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL2.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL2-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL2.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.courantL2.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-separation-1",
+      "name": "compteurCTA-separation-1",
+      "type": "rectangle",
+      "x": 107,
+      "y": 553,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-tensionL3-label",
+      "name": "Tension L3",
+      "type": "text",
+      "text": "Tension L3",
+      "x": 109,
+      "y": 592,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-tensionL3-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL3.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-tensionL3-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.tensionL3.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.tensionL3.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL3-label",
+      "name": "Courant L3",
+      "type": "text",
+      "text": "Courant L3",
+      "x": 528,
+      "y": 592,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-courantL3-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL3.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-courantL3-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.courantL3.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.courantL3.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-separation-2",
+      "name": "compteurCTA-separation-2",
+      "type": "rectangle",
+      "x": 107,
+      "y": 653,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-frequence-label",
+      "name": "Fréquence",
+      "type": "text",
+      "text": "Fréquence",
+      "x": 109,
+      "y": 692,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-frequence-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.frequence.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-frequence-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.frequence.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.frequence.data * 100) / 100) + \" Hz\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-facteurPuissance-label",
+      "name": "Facteur de puissance",
+      "type": "text",
+      "text": "Facteur de puissance",
+      "x": 528,
+      "y": 692,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-facteurPuissance-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.facteurPuissance.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-facteurPuissance-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.facteurPuissance.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.facteurPuissance.data * 1000) / 1000)"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-separation-3",
+      "name": "compteurCTA-separation-3",
+      "type": "rectangle",
+      "x": 107,
+      "y": 753,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-puissanceActive-label",
+      "name": "Puissance active",
+      "type": "text",
+      "text": "Puissance active",
+      "x": 109,
+      "y": 792,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-puissanceActive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceActive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-puissanceActive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceActive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.puissanceActive.data * 100) / 100) + \" kW\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-puissanceReactive-label",
+      "name": "Puissance réactive",
+      "type": "text",
+      "text": "Puissance réactive",
+      "x": 528,
+      "y": 792,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-puissanceReactive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceReactive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-puissanceReactive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceReactive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.puissanceReactive.data * 100) / 100) + \" kvar\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-separation-4",
+      "name": "compteurCTA-separation-4",
+      "type": "rectangle",
+      "x": 107,
+      "y": 853,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurCTA-puissanceApparente-label",
+      "name": "Puissance apparente",
+      "type": "text",
+      "text": "Puissance apparente",
+      "x": 109,
+      "y": 892,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-puissanceApparente-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceApparente.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-puissanceApparente-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 109,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.puissanceApparente.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.puissanceApparente.data * 100) / 100) + \" kVA\""
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-energieActive-label",
+      "name": "Énergie active",
+      "type": "text",
+      "text": "Énergie active",
+      "x": 528,
+      "y": 892,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurCTA-energieActive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.energieActive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurCTA-energieActive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 528,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurCTA.energieActive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurCTA.energieActive.data * 100) / 100) + \" kWh\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-panneau",
+      "name": "compteurSousStation-panneau",
+      "type": "rectangle",
+      "x": 978,
+      "y": 256,
+      "width": 866,
+      "height": 744,
+      "fill": "#ffffff",
+      "stroke": "#cedbe4",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-accent",
+      "name": "compteurSousStation-accent",
+      "type": "rectangle",
+      "x": 978,
+      "y": 256,
+      "width": 866,
+      "height": 5,
+      "fill": "#93512d",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-nom",
+      "name": "Centrale Sous-station",
+      "type": "text",
+      "text": "Centrale Sous-station",
+      "x": 1009,
+      "y": 326,
+      "fontSize": 35,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#172d3f",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-bus",
+      "name": "UNITÉ MODBUS 11",
+      "type": "text",
+      "text": "UNITÉ MODBUS 11",
+      "x": 1550,
+      "y": 321,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#93512d",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-separation",
+      "name": "compteurSousStation-separation",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 351,
+      "width": 804,
+      "height": 1,
+      "fill": "#cedbe4",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-tensionL1-label",
+      "name": "Tension L1",
+      "type": "text",
+      "text": "Tension L1",
+      "x": 1011,
+      "y": 392,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-tensionL1-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL1.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-tensionL1-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL1.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.tensionL1.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL1-label",
+      "name": "Courant L1",
+      "type": "text",
+      "text": "Courant L1",
+      "x": 1430,
+      "y": 392,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-courantL1-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL1.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL1-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 427,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL1.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.courantL1.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-separation-0",
+      "name": "compteurSousStation-separation-0",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 453,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-tensionL2-label",
+      "name": "Tension L2",
+      "type": "text",
+      "text": "Tension L2",
+      "x": 1011,
+      "y": 492,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-tensionL2-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL2.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-tensionL2-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL2.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.tensionL2.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL2-label",
+      "name": "Courant L2",
+      "type": "text",
+      "text": "Courant L2",
+      "x": 1430,
+      "y": 492,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-courantL2-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL2.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL2-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 527,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL2.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.courantL2.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-separation-1",
+      "name": "compteurSousStation-separation-1",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 553,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-tensionL3-label",
+      "name": "Tension L3",
+      "type": "text",
+      "text": "Tension L3",
+      "x": 1011,
+      "y": 592,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-tensionL3-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL3.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-tensionL3-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.tensionL3.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.tensionL3.data * 10) / 10) + \" V\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL3-label",
+      "name": "Courant L3",
+      "type": "text",
+      "text": "Courant L3",
+      "x": 1430,
+      "y": 592,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-courantL3-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL3.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-courantL3-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 627,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.courantL3.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.courantL3.data * 10) / 10) + \" A\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-separation-2",
+      "name": "compteurSousStation-separation-2",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 653,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-frequence-label",
+      "name": "Fréquence",
+      "type": "text",
+      "text": "Fréquence",
+      "x": 1011,
+      "y": 692,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-frequence-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.frequence.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-frequence-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.frequence.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.frequence.data * 100) / 100) + \" Hz\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-facteurPuissance-label",
+      "name": "Facteur de puissance",
+      "type": "text",
+      "text": "Facteur de puissance",
+      "x": 1430,
+      "y": 692,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-facteurPuissance-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.facteurPuissance.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-facteurPuissance-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 727,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.facteurPuissance.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.facteurPuissance.data * 1000) / 1000)"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-separation-3",
+      "name": "compteurSousStation-separation-3",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 753,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-puissanceActive-label",
+      "name": "Puissance active",
+      "type": "text",
+      "text": "Puissance active",
+      "x": 1011,
+      "y": 792,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-puissanceActive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceActive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-puissanceActive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceActive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.puissanceActive.data * 100) / 100) + \" kW\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-puissanceReactive-label",
+      "name": "Puissance réactive",
+      "type": "text",
+      "text": "Puissance réactive",
+      "x": 1430,
+      "y": 792,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-puissanceReactive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceReactive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-puissanceReactive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 827,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceReactive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.puissanceReactive.data * 100) / 100) + \" kvar\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-separation-4",
+      "name": "compteurSousStation-separation-4",
+      "type": "rectangle",
+      "x": 1009,
+      "y": 853,
+      "width": 804,
+      "height": 1,
+      "fill": "#e1e9ee",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "compteurSousStation-puissanceApparente-label",
+      "name": "Puissance apparente",
+      "type": "text",
+      "text": "Puissance apparente",
+      "x": 1011,
+      "y": 892,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-puissanceApparente-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceApparente.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-puissanceApparente-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1011,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.puissanceApparente.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.puissanceApparente.data * 100) / 100) + \" kVA\""
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-energieActive-label",
+      "name": "Énergie active",
+      "type": "text",
+      "text": "Énergie active",
+      "x": 1430,
+      "y": 892,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "compteurSousStation-energieActive-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.energieActive.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "compteurSousStation-energieActive-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1430,
+      "y": 927,
+      "fontSize": 34,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "compteurSousStation.energieActive.quality == 0"
+        },
+        "text": {
+          "expression": "(round(compteurSousStation.energieActive.data * 100) / 100) + \" kWh\""
+        }
+      }
+    }
+  ],
+  "title": "Comptage électrique",
+  "version": "1.0",
+  "width": 1920,
+  "thumbnail": "data:image/png;base64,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"
+}

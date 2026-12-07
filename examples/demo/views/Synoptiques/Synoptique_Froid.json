@@ -1,0 +1,1542 @@
+{
+  "background": "#edf3f7",
+  "fitWidth": true,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": false,
+    "snapToGrid": true
+  },
+  "height": 1080,
+  "name": "Synoptique_Froid",
+  "referencePoint": {
+    "x": 0,
+    "y": 0
+  },
+  "title": "Production de froid",
+  "version": "1.0",
+  "width": 1920,
+  "shapes": [
+    {
+      "fill": "#edf3f7",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 1080,
+      "id": "background",
+      "name": "background",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 1920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "fill": "#fff",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 120,
+      "id": "header",
+      "name": "header",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 1920,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 32,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "text-3",
+      "name": "Production de froid",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "Production de froid",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 65,
+      "y": 58
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 17,
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "text-4",
+      "name": "Distribution d’eau glacée",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "Groupes froid air-eau · distribution d’eau glacée",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 65,
+      "y": 91
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 20,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "text-5",
+      "name": "GF-01",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "GF-01",
+      "textAnchor": "end",
+      "type": "text",
+      "x": 1855,
+      "y": 58
+    },
+    {
+      "fill": "#fff",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 690,
+      "id": "panel",
+      "name": "panel",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "textAnchor": "start",
+      "type": "rectangle",
+      "width": 1840,
+      "x": 40,
+      "y": 155
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 18,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "text-6",
+      "name": "Production en toiture",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "PRODUCTION EN TOITURE",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 75,
+      "y": 196
+    },
+    {
+      "fill": "#405462",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 18,
+      "fontStyle": "normal",
+      "fontWeight": "bold",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "id": "text-7",
+      "name": "Distribution d’eau glacée",
+      "opacity": 1,
+      "stroke": "none",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 0,
+      "text": "DISTRIBUTION D’EAU GLACÉE",
+      "textAnchor": "start",
+      "type": "text",
+      "x": 970,
+      "y": 196
+    },
+    {
+      "id": "depart-0",
+      "name": "depart-0",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 458,
+      "y1": 391,
+      "x2": 793,
+      "y2": 391,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "depart-reflet-0",
+      "name": "depart-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 458,
+      "y1": 389,
+      "x2": 793,
+      "y2": 389,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "depart-1",
+      "name": "depart-1",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 1007,
+      "y1": 391,
+      "x2": 1470,
+      "y2": 391,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "depart-reflet-1",
+      "name": "depart-reflet-1",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 1007,
+      "y1": 389,
+      "x2": 1470,
+      "y2": 389,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "retour-0",
+      "name": "retour-0",
+      "type": "line",
+      "stroke": "#87a9bd",
+      "strokeWidth": 12,
+      "x1": 458,
+      "y1": 653,
+      "x2": 1810,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "retour-reflet-0",
+      "name": "retour-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 458,
+      "y1": 651,
+      "x2": 1810,
+      "y2": 651,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-1-depart-0",
+      "name": "groupe-1-depart-0",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 206,
+      "y1": 391,
+      "x2": 206,
+      "y2": 476,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-1-depart-reflet-0",
+      "name": "groupe-1-depart-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 204,
+      "y1": 391,
+      "x2": 204,
+      "y2": 476,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-1-retour-0",
+      "name": "groupe-1-retour-0",
+      "type": "line",
+      "stroke": "#87a9bd",
+      "strokeWidth": 12,
+      "x1": 206,
+      "y1": 567,
+      "x2": 206,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-1-retour-reflet-0",
+      "name": "groupe-1-retour-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 204,
+      "y1": 567,
+      "x2": 204,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "liaison-depart-0",
+      "name": "liaison-depart-0",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 206,
+      "y1": 391,
+      "x2": 458,
+      "y2": 391,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "liaison-depart-reflet-0",
+      "name": "liaison-depart-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 206,
+      "y1": 389,
+      "x2": 458,
+      "y2": 389,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "liaison-retour-0",
+      "name": "liaison-retour-0",
+      "type": "line",
+      "stroke": "#87a9bd",
+      "strokeWidth": 12,
+      "x1": 206,
+      "y1": 653,
+      "x2": 458,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "liaison-retour-reflet-0",
+      "name": "liaison-retour-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 206,
+      "y1": 651,
+      "x2": 458,
+      "y2": 651,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-2-depart-0",
+      "name": "groupe-2-depart-0",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 458,
+      "y1": 391,
+      "x2": 458,
+      "y2": 476,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-2-depart-reflet-0",
+      "name": "groupe-2-depart-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 456,
+      "y1": 391,
+      "x2": 456,
+      "y2": 476,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-2-retour-0",
+      "name": "groupe-2-retour-0",
+      "type": "line",
+      "stroke": "#87a9bd",
+      "strokeWidth": 12,
+      "x1": 458,
+      "y1": 567,
+      "x2": 458,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "groupe-2-retour-reflet-0",
+      "name": "groupe-2-retour-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 456,
+      "y1": 567,
+      "x2": 456,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "charge-depart-0",
+      "name": "charge-depart-0",
+      "type": "line",
+      "stroke": "#477fa6",
+      "strokeWidth": 12,
+      "x1": 1470,
+      "y1": 391,
+      "x2": 1470,
+      "y2": 438,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "charge-depart-reflet-0",
+      "name": "charge-depart-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 1468,
+      "y1": 391,
+      "x2": 1468,
+      "y2": 438,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "charge-retour-0",
+      "name": "charge-retour-0",
+      "type": "line",
+      "stroke": "#87a9bd",
+      "strokeWidth": 12,
+      "x1": 1810,
+      "y1": 627,
+      "x2": 1810,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "charge-retour-reflet-0",
+      "name": "charge-retour-reflet-0",
+      "type": "line",
+      "stroke": "#b5cedc",
+      "strokeWidth": 3,
+      "x1": 1808,
+      "y1": 627,
+      "x2": 1808,
+      "y2": 653,
+      "strokeLinecap": "round"
+    },
+    {
+      "id": "sens-depart",
+      "name": "sens-depart",
+      "type": "polygon",
+      "points": [
+        {
+          "x": 1248,
+          "y": 391
+        },
+        {
+          "x": 1227,
+          "y": 382
+        },
+        {
+          "x": 1227,
+          "y": 400
+        }
+      ],
+      "fill": "#477fa6",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "sens-retour",
+      "name": "sens-retour",
+      "type": "polygon",
+      "points": [
+        {
+          "x": 1222,
+          "y": 653
+        },
+        {
+          "x": 1243,
+          "y": 644
+        },
+        {
+          "x": 1243,
+          "y": 662
+        }
+      ],
+      "fill": "#87a9bd",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 144,
+      "id": "groupe-froid-1",
+      "name": "Groupe froid air-eau",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {},
+      "type": "symbol",
+      "viewName": "CVC_GroupeFroidAirEau",
+      "width": 220,
+      "x": 206,
+      "y": 476,
+      "propertyExpressions": {
+        "vitesseVentilateurs": "(vitesseVentilateursGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 2) * vitesseVentilateursGroupeFroid1.data"
+      },
+      "bindings": {
+        "tabId": {
+          "type": "stateRules",
+          "rules": [
+            {
+              "expression": "alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 3",
+              "state": "red"
+            },
+            {
+              "expression": "alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 2",
+              "state": "green"
+            },
+            {
+              "expression": "true",
+              "state": "main"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 144,
+      "id": "groupe-froid-2",
+      "name": "Groupe froid air-eau",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {},
+      "type": "symbol",
+      "viewName": "CVC_GroupeFroidAirEau",
+      "width": 220,
+      "x": 458,
+      "y": 476,
+      "propertyExpressions": {
+        "vitesseVentilateurs": "(vitesseVentilateursGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 2) * vitesseVentilateursGroupeFroid2.data"
+      },
+      "bindings": {
+        "tabId": {
+          "type": "stateRules",
+          "rules": [
+            {
+              "expression": "alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 3",
+              "state": "red"
+            },
+            {
+              "expression": "alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 2",
+              "state": "green"
+            },
+            {
+              "expression": "true",
+              "state": "main"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-1-tag",
+      "name": "groupe-froid-1-tag",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "GF-101",
+      "x": 225,
+      "y": 615,
+      "fontSize": 17,
+      "fill": "#405462",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700"
+    },
+    {
+      "id": "groupe-froid-1-etat-marche",
+      "name": "En marche",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "En marche",
+      "x": 225,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#087b56",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 2"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-1-etat-arret",
+      "name": "Arrêt",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Arrêt",
+      "x": 225,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#49677f",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 1"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-1-etat-defaut",
+      "name": "En défaut",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "En défaut",
+      "x": 225,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#a13138",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid1.quality == 0 && alarmesProductionFroid.etatGroupeFroid1.data == 3"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-1-etat-indisponible",
+      "name": "État indisponible",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "État indisponible",
+      "x": 225,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#5a6975",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid1.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-2-tag",
+      "name": "groupe-froid-2-tag",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "GF-102",
+      "x": 477,
+      "y": 615,
+      "fontSize": 17,
+      "fill": "#405462",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700"
+    },
+    {
+      "id": "groupe-froid-2-etat-marche",
+      "name": "En marche",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "En marche",
+      "x": 477,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#087b56",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 2"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-2-etat-arret",
+      "name": "Arrêt",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Arrêt",
+      "x": 477,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#49677f",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 1"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-2-etat-defaut",
+      "name": "En défaut",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "En défaut",
+      "x": 477,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#a13138",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid2.quality == 0 && alarmesProductionFroid.etatGroupeFroid2.data == 3"
+        }
+      }
+    },
+    {
+      "id": "groupe-froid-2-etat-indisponible",
+      "name": "État indisponible",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "État indisponible",
+      "x": 477,
+      "y": 636,
+      "fontSize": 15,
+      "fill": "#5a6975",
+      "textAnchor": "start",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "bindings": {
+        "visibility": {
+          "expression": "alarmesProductionFroid.etatGroupeFroid2.quality != 0"
+        }
+      }
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 160,
+      "id": "circulateur",
+      "name": "Pompe centrifuge",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {
+        "tag": "P-101"
+      },
+      "type": "symbol",
+      "viewName": "SCADA_PompeCentrifuge",
+      "width": 240,
+      "x": 793,
+      "y": 391,
+      "bindings": {
+        "tabId": {
+          "type": "stateRules",
+          "rules": [
+            {
+              "expression": "circulateurEauGlacee.quality == 0 && circulateurEauGlacee.data == true",
+              "state": "green"
+            },
+            {
+              "expression": "circulateurEauGlacee.quality == 0",
+              "state": "blue"
+            },
+            {
+              "expression": "true",
+              "state": "main"
+            }
+          ]
+        }
+      },
+      "propertyExpressions": {
+        "vitesse": "(vitesseCirculateurEauGlacee.quality == 0 && circulateurEauGlacee.quality == 0) * (vitesseCirculateurEauGlacee.data * circulateurEauGlacee.data)"
+      }
+    },
+    {
+      "id": "circulateur-nom",
+      "name": "circulateur-nom",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Circulation eau glacée",
+      "x": 900,
+      "y": 488,
+      "fontSize": 15,
+      "fill": "#405462",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600"
+    },
+    {
+      "id": "circulateur-vitesse-indisponible",
+      "name": "Vitesse circulateur",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "— tr/min",
+      "x": 900,
+      "y": 512,
+      "fontSize": 21,
+      "fill": "#203c50",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "bindings": {
+        "visibility": {
+          "expression": "vitesseCirculateurEauGlacee.quality != 0 || circulateurEauGlacee.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "circulateur-vitesse",
+      "name": "Vitesse circulateur",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "— tr/min",
+      "x": 900,
+      "y": 512,
+      "fontSize": 21,
+      "fill": "#203c50",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "vitesseCirculateurEauGlacee.quality == 0 && circulateurEauGlacee.quality == 0"
+        },
+        "text": {
+          "expression": "round(vitesseCirculateurEauGlacee.data * circulateurEauGlacee.data) + \" tr/min\""
+        }
+      }
+    },
+    {
+      "id": "circuit-etage-0-aller",
+      "name": "circuit-etage-0-aller",
+      "type": "line",
+      "x1": 1514,
+      "x2": 1614,
+      "y1": 477,
+      "y2": 477,
+      "stroke": "#477fa6",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-0-retour",
+      "name": "circuit-etage-0-retour",
+      "type": "line",
+      "x1": 1666,
+      "x2": 1766,
+      "y1": 477,
+      "y2": 477,
+      "stroke": "#87a9bd",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-0-terminal",
+      "name": "Batterie eau glacée",
+      "type": "rectangle",
+      "x": 1614,
+      "y": 468,
+      "width": 52,
+      "height": 18,
+      "fill": "#d8e6ee",
+      "stroke": "#608095",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-ailette-0",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1624,
+      "x2": 1624,
+      "y1": 472,
+      "y2": 482,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-ailette-1",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1632,
+      "x2": 1632,
+      "y1": 472,
+      "y2": 482,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-ailette-2",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1640,
+      "x2": 1640,
+      "y1": 472,
+      "y2": 482,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-ailette-3",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1648,
+      "x2": 1648,
+      "y1": 472,
+      "y2": 482,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-ailette-4",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1656,
+      "x2": 1656,
+      "y1": 472,
+      "y2": 482,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-0-libelle",
+      "name": "Rez-de-chaussée",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Rez-de-chaussée",
+      "x": 1640,
+      "y": 462,
+      "fontSize": 14,
+      "fill": "#405462",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600"
+    },
+    {
+      "id": "circuit-etage-1-aller",
+      "name": "circuit-etage-1-aller",
+      "type": "line",
+      "x1": 1514,
+      "x2": 1614,
+      "y1": 526,
+      "y2": 526,
+      "stroke": "#477fa6",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-1-retour",
+      "name": "circuit-etage-1-retour",
+      "type": "line",
+      "x1": 1666,
+      "x2": 1766,
+      "y1": 526,
+      "y2": 526,
+      "stroke": "#87a9bd",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-1-terminal",
+      "name": "Batterie eau glacée",
+      "type": "rectangle",
+      "x": 1614,
+      "y": 517,
+      "width": 52,
+      "height": 18,
+      "fill": "#d8e6ee",
+      "stroke": "#608095",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-ailette-0",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1624,
+      "x2": 1624,
+      "y1": 521,
+      "y2": 531,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-ailette-1",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1632,
+      "x2": 1632,
+      "y1": 521,
+      "y2": 531,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-ailette-2",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1640,
+      "x2": 1640,
+      "y1": 521,
+      "y2": 531,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-ailette-3",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1648,
+      "x2": 1648,
+      "y1": 521,
+      "y2": 531,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-ailette-4",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1656,
+      "x2": 1656,
+      "y1": 521,
+      "y2": 531,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-1-libelle",
+      "name": "Étage 1 · zone A",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Étage 1 · zone A",
+      "x": 1640,
+      "y": 511,
+      "fontSize": 14,
+      "fill": "#405462",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600"
+    },
+    {
+      "id": "circuit-etage-2-aller",
+      "name": "circuit-etage-2-aller",
+      "type": "line",
+      "x1": 1514,
+      "x2": 1614,
+      "y1": 575,
+      "y2": 575,
+      "stroke": "#477fa6",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-2-retour",
+      "name": "circuit-etage-2-retour",
+      "type": "line",
+      "x1": 1666,
+      "x2": 1766,
+      "y1": 575,
+      "y2": 575,
+      "stroke": "#87a9bd",
+      "strokeWidth": 6
+    },
+    {
+      "id": "circuit-etage-2-terminal",
+      "name": "Batterie eau glacée",
+      "type": "rectangle",
+      "x": 1614,
+      "y": 566,
+      "width": 52,
+      "height": 18,
+      "fill": "#d8e6ee",
+      "stroke": "#608095",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-ailette-0",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1624,
+      "x2": 1624,
+      "y1": 570,
+      "y2": 580,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-ailette-1",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1632,
+      "x2": 1632,
+      "y1": 570,
+      "y2": 580,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-ailette-2",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1640,
+      "x2": 1640,
+      "y1": 570,
+      "y2": 580,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-ailette-3",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1648,
+      "x2": 1648,
+      "y1": 570,
+      "y2": 580,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-ailette-4",
+      "name": "Ailette",
+      "type": "line",
+      "x1": 1656,
+      "x2": 1656,
+      "y1": 570,
+      "y2": 580,
+      "stroke": "#7290a4",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "circuit-etage-2-libelle",
+      "name": "Étage 1 · zone B",
+      "type": "text",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "text": "Étage 1 · zone B",
+      "x": 1640,
+      "y": 560,
+      "fontSize": 14,
+      "fill": "#405462",
+      "textAnchor": "middle",
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600"
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 197,
+      "id": "collecteur",
+      "name": "Collecteur d’eau glacée",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {},
+      "type": "symbol",
+      "viewName": "CVC_CollecteurEauGlacee",
+      "width": 380,
+      "x": 1470,
+      "y": 438
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 112,
+      "id": "sonde-aller",
+      "name": "Sonde de température à immersion",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {
+        "tag": "TT-101"
+      },
+      "type": "symbol",
+      "viewName": "CVC_SondeTemperatureImmersion",
+      "width": 126,
+      "x": 1130,
+      "y": 391
+    },
+    {
+      "id": "aller-libelle",
+      "name": "Aller eau glacée",
+      "type": "text",
+      "text": "Aller eau glacée",
+      "x": 1170,
+      "y": 347,
+      "fontSize": 15,
+      "fill": "#405462",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start"
+    },
+    {
+      "id": "aller-indisponible",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1170,
+      "y": 374,
+      "fontSize": 22,
+      "fill": "#203c50",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "temperatureAllerEauGlacee.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "aller-temperature",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1170,
+      "y": 374,
+      "fontSize": 22,
+      "fill": "#203c50",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "temperatureAllerEauGlacee.quality == 0"
+        },
+        "text": {
+          "expression": "(round(temperatureAllerEauGlacee.data * 10) / 10) + \" °C\""
+        }
+      }
+    },
+    {
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontStyle": "normal",
+      "fontWeight": "normal",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 112,
+      "id": "sonde-retour",
+      "name": "Sonde de température à immersion",
+      "opacity": 1,
+      "rotation": 0,
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "textAnchor": "start",
+      "textOverrides": {
+        "tag": "TT-102"
+      },
+      "type": "symbol",
+      "viewName": "CVC_SondeTemperatureImmersion",
+      "width": 126,
+      "x": 1130,
+      "y": 653
+    },
+    {
+      "id": "retour-libelle",
+      "name": "Retour eau glacée",
+      "type": "text",
+      "text": "Retour eau glacée",
+      "x": 1170,
+      "y": 609,
+      "fontSize": 15,
+      "fill": "#405462",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start"
+    },
+    {
+      "id": "retour-indisponible",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1170,
+      "y": 636,
+      "fontSize": 22,
+      "fill": "#203c50",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "temperatureRetourEauGlacee.quality != 0"
+        }
+      }
+    },
+    {
+      "id": "retour-temperature",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1170,
+      "y": 636,
+      "fontSize": 22,
+      "fill": "#203c50",
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "temperatureRetourEauGlacee.quality == 0"
+        },
+        "text": {
+          "expression": "(round(temperatureRetourEauGlacee.data * 10) / 10) + \" °C\""
+        }
+      }
+    },
+    {
+      "id": "demo-nav-accueil",
+      "name": "Accueil",
+      "type": "button",
+      "text": "Accueil",
+      "x": 820,
+      "y": 38,
+      "width": 114,
+      "height": 36,
+      "cornerRadius": 6,
+      "fontFamily": "Segoe UI",
+      "fontSize": 15,
+      "fontWeight": "600",
+      "fill": "#ffffff",
+      "fillOpacity": 1,
+      "stroke": "#b9c9d4",
+      "strokeWidth": 1,
+      "textColor": "#2c5269",
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "main.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-nav-cta",
+      "name": "CTA",
+      "type": "button",
+      "text": "CTA",
+      "x": 944,
+      "y": 38,
+      "width": 88,
+      "height": 36,
+      "cornerRadius": 6,
+      "fontFamily": "Segoe UI",
+      "fontSize": 15,
+      "fontWeight": "600",
+      "fill": "#ffffff",
+      "fillOpacity": 1,
+      "stroke": "#b9c9d4",
+      "strokeWidth": 1,
+      "textColor": "#2c5269",
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "CTA.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo-nav-sous-station",
+      "name": "Sous-station",
+      "type": "button",
+      "text": "Sous-station",
+      "x": 1042,
+      "y": 38,
+      "width": 146,
+      "height": 36,
+      "cornerRadius": 6,
+      "fontFamily": "Segoe UI",
+      "fontSize": 15,
+      "fontWeight": "600",
+      "fill": "#ffffff",
+      "fillOpacity": 1,
+      "stroke": "#b9c9d4",
+      "strokeWidth": 1,
+      "textColor": "#2c5269",
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "Synoptique_Chauffage.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alarmes-groupes-froid",
+      "name": "Alarmes groupes froid",
+      "type": "rectangle",
+      "componentType": "alarmBanner",
+      "x": 40,
+      "y": 865,
+      "width": 1840,
+      "height": 140,
+      "alarmState": "follow",
+      "alarmPath": "mesuresDemo.alarmesProductionFroid",
+      "alarmSortBy": "label",
+      "alarmSortDirection": "asc",
+      "alarmScroll": true,
+      "alarmColumns": [
+        {
+          "id": "label",
+          "visible": true
+        },
+        {
+          "id": "state",
+          "visible": true,
+          "widthPx": 210
+        },
+        {
+          "id": "severity",
+          "visible": false
+        },
+        {
+          "id": "priority",
+          "visible": false
+        },
+        {
+          "id": "path",
+          "visible": false
+        },
+        {
+          "id": "acknowledge",
+          "visible": true,
+          "widthPx": 135
+        }
+      ]
+    }
+  ],
+  "thumbnail": "data:image/png;base64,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"
+}

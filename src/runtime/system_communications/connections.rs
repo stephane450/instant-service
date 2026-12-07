@@ -16,7 +16,7 @@
 //! Projection des connexions d’acquisition et maintien des références runtime.
 
 use super::schema::{field, COMMUNICATION_TYPE, ROOT_TYPE};
-use crate::acquisition::{model::ConnectionConfig, runtime::RuntimeReporter};
+use crate::acquisition::{model::{validate_connection_id, ConnectionConfig}, runtime::RuntimeReporter};
 use crate::ast::{FieldType, TemplateInstance, Value};
 use crate::context::Context;
 use std::{
@@ -24,36 +24,19 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-/// Conserve les identifiants valides dans le langage et encode les autres en hexadécimal.
-/// Le préfixe réservé évite les collisions ; la clé reste stable lors d’un renommage.
-pub fn path_key(id: &str) -> String {
-    let tokens: Vec<_> = crate::lexer::Lexer::new(id).collect();
-    if !id.starts_with("_connection_") && tokens.len() == 1 {
-        if let Ok((start, crate::lexer::Token::Identifier(_), end)) = &tokens[0] {
-            if *start == 0 && *end == id.len() {
-                return id.into();
-            }
-        }
-    }
-    format!(
-        "_connection_{}",
-        id.as_bytes()
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>()
-    )
-}
-
 /// Ajoute une connexion ou actualise ses paramètres et son suivi d’état.
 /// Réutilise l’instance existante pour conserver les références utilisateur,
 /// puis notifie les liaisons et les observateurs de structure.
 pub fn upsert(ctx: &mut Context, config: &ConnectionConfig, reporter: &RuntimeReporter) {
-    let key = path_key(&config.id);
+    if validate_connection_id(&config.id).is_err() {
+        return;
+    }
+    let key = config.id.as_str();
     let Value::Template(root) = ctx.vars.get("communications").unwrap() else {
         unreachable!()
     };
     let mut root = root.lock().unwrap();
-    let instance = match root.fields.get(&key) {
+    let instance = match root.fields.get(key) {
         Some(Value::Template(instance)) => instance.clone(),
         _ => Arc::new(Mutex::new(TemplateInstance {
             template_name: COMMUNICATION_TYPE.into(),
@@ -78,13 +61,13 @@ pub fn upsert(ctx: &mut Context, config: &ConnectionConfig, reporter: &RuntimeRe
             .insert("enabled".into(), Value::Boolean(config.enabled));
     }
     root.fields
-        .insert(key.clone(), Value::Template(instance.clone()));
+        .insert(key.to_owned(), Value::Template(instance.clone()));
     drop(root);
     let definition = ctx.templates.get_mut(ROOT_TYPE).unwrap();
     if !definition.fields.iter().any(|f| f.name == key) {
         definition
             .fields
-            .push(field(&key, FieldType::Template(COMMUNICATION_TYPE.into())));
+            .push(field(key, FieldType::Template(COMMUNICATION_TYPE.into())));
         definition.fields.sort_by(|a, b| a.name.cmp(&b.name));
     }
     let new_fields = instance.lock().unwrap().fields.clone();
@@ -107,12 +90,11 @@ pub fn upsert(ctx: &mut Context, config: &ConnectionConfig, reporter: &RuntimeRe
 /// Retire la connexion de l’instance et de son schéma de complétion.
 /// Le gestionnaire doit d’abord arrêter et détacher son suivi d’état.
 pub fn remove(ctx: &mut Context, id: &str) {
-    let key = path_key(id);
     if let Some(Value::Template(root)) = ctx.vars.get("communications") {
-        root.lock().unwrap().fields.remove(&key);
+        root.lock().unwrap().fields.remove(id);
     }
     if let Some(definition) = ctx.templates.get_mut(ROOT_TYPE) {
-        definition.fields.retain(|f| f.name != key);
+        definition.fields.retain(|f| f.name != id);
     }
     ctx.reload_generation
         .fetch_add(1, std::sync::atomic::Ordering::Release);
@@ -148,10 +130,10 @@ pub fn load_configured(ctx: &mut Context) {
     };
     let mappings = AcquisitionMappings::load_project(&connections).unwrap_or_default().mappings;
     for config in connections.connections {
-        if ctx.templates[ROOT_TYPE]
+        if validate_connection_id(&config.id).is_err() || ctx.templates[ROOT_TYPE]
             .fields
             .iter()
-            .any(|f| f.name == path_key(&config.id))
+            .any(|f| f.name == config.id)
         {
             continue;
         }

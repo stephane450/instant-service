@@ -938,6 +938,7 @@ class RuntimeViewer {
             case 'r':
             case 'startAngle':
             case 'endAngle':
+            case 'rotationRpm':
             case 'fontSize':
                 // Propriétés numériques
                 shape[property] = Number(value);

@@ -1,13 +1,53 @@
 {
   "connections": [
     {
-      "id": "essai-bacnet",
-      "name": "essai-bacnet",
+      "id": "automateCVC",
+      "name": "Automate CVC",
       "protocol": "bacnet_ip",
       "enabled": true,
       "config": {
         "endpoint": "127.0.0.1:47808",
         "poll_ms": 5000
+      }
+    },
+    {
+      "id": "compteurModbusCTA",
+      "name": "Centrale CTA",
+      "protocol": "modbus_tcp",
+      "enabled": true,
+      "config": {
+        "host": "127.0.0.1",
+        "port": 1502,
+        "unit_id": 10,
+        "read_frames": [
+          {
+            "id": "mesures",
+            "function": "input_registers",
+            "start": 100,
+            "quantity": 26,
+            "poll_ms": 1000
+          }
+        ]
+      }
+    },
+    {
+      "id": "compteurModbusSousStation",
+      "name": "Centrale Sous-station",
+      "protocol": "modbus_tcp",
+      "enabled": true,
+      "config": {
+        "host": "127.0.0.1",
+        "port": 1502,
+        "unit_id": 11,
+        "read_frames": [
+          {
+            "id": "mesures",
+            "function": "input_registers",
+            "start": 100,
+            "quantity": 26,
+            "poll_ms": 1000
+          }
+        ]
       }
     }
   ]

@@ -521,6 +521,74 @@ test('variable actions browse complete writable paths and ignore cancelled or st
     assert.equal(input.value, 'this.enabled');
 });
 
+test("la vitesse d'un groupe accepte une constante ou une expression et le pivot central conserve le réglage", context => {
+    const designer = makeDesigner();
+    const owner = new DesignerPropertiesPanel(designer);
+    const rotor = { id: 'rotor', type: 'group', rotationRpm: 72, rotationPivotX: 35, shapes: [] };
+    designer.selectedShape = rotor;
+    designer.getBindableProperties = shape => owner.getBindableProperties(shape);
+    designer.setupBindingsListeners = () => {};
+    designer.updatePropertiesPanel = () => {};
+    designer.render = () => {};
+    let saves = 0;
+    designer.saveState = () => { saves++; };
+
+    const speed = new EventTarget();
+    const buttons = [];
+    speed.parentElement = { appendChild(button) { buttons.push(button); } };
+    speed.isConnected = true;
+    const checkbox = new EventTarget();
+    const customPivot = { hidden: false };
+    const otherSpeed = { value: '72' };
+    const otherCheckbox = { checked: false };
+    const otherPivot = { hidden: false };
+    const previousDocument = global.document;
+    context.after(() => { global.document = previousDocument; });
+    const counterparts = {
+        'prop-rotationRpm': otherSpeed, 'prop-rotationPivotCentered': otherCheckbox,
+        'prop-rotationCustomPivot': otherPivot,
+    };
+    global.document = {
+        getElementById: id => counterparts[id],
+        createElement: () => ({ children: [], attributes: {},
+            appendChild(child) { this.children.push(child); },
+            setAttribute(key, value) { this.attributes[key] = value; }, addEventListener() {} }),
+    };
+    const inputs = {
+        '#prop-binding-rotationRpm': speed, '#prop-binding-rotationPivotCentered': checkbox,
+        '#prop-binding-rotationCustomPivot': customPivot,
+    };
+    const panel = { innerHTML: '', querySelector: selector => inputs[selector] || null };
+    owner.updateBindingsTab(panel);
+    assert.match(panel.innerHTML, /type="text" id="prop-binding-rotationRpm" value="72"/);
+    assert.match(panel.innerHTML, /value="rotationRpm">Vitesse de rotation/);
+    assert.deepEqual(buttons.map(button => button.className), ['expression-help-command', 'variable-browse-command']);
+    assert.equal(buttons[0].attributes['data-help-guide'], 'designer.expressions');
+
+    for (const expression of ['props.vitesse', 'cta.ventilateur.data * 72', '72 * 2']) {
+        speed.value = expression;
+        speed.dispatchEvent(new Event('change'));
+        assert.deepEqual(rotor.bindings.rotationRpm, { type: 'expression', expression });
+        assert.equal(otherSpeed.value, expression);
+    }
+    speed.value = '-30';
+    speed.dispatchEvent(new Event('change'));
+    assert.equal(rotor.rotationRpm, -30);
+    assert.equal(rotor.bindings.rotationRpm, undefined);
+    assert.equal(otherSpeed.value, '-30');
+
+    for (const centered of [true, false]) {
+        checkbox.checked = centered;
+        checkbox.dispatchEvent(new Event('change'));
+        assert.equal(rotor.rotationPivotCentered, centered);
+        assert.equal(otherCheckbox.checked, centered);
+        assert.equal(customPivot.hidden, centered);
+        assert.equal(otherPivot.hidden, centered);
+        assert.equal(rotor.rotationPivotX, 35);
+    }
+    assert.equal(saves, 6);
+});
+
 test('faceplate bindings expose context variables, symbol properties and relative template fields', () => {
     const designer = makeDesigner();
     const owner = new DesignerPropertiesPanel(designer);

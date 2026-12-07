@@ -27,6 +27,7 @@ class ShapeRenderer {
         this.gradients = new Map();
         this.runtimeMode = false;
         this.thumbnailMode = false;
+        this.previewAnimations = false;
     }
 
     isShapeLocked(shape) {
@@ -117,6 +118,7 @@ class ShapeRenderer {
             // Permet au runtime de retrouver la forme d'un élément imbriqué dans un groupe
             element.__shape = shape;
             element.setAttribute('opacity', shape.opacity || 1);
+            this.appendRotationAnimation(element, shape);
             if (!this.runtimeMode && this.isShapeLocked(shape)) element.setAttribute('pointer-events', 'none');
             
             // Gérer la visibilité
@@ -130,6 +132,46 @@ class ShapeRenderer {
         }
         
         return element;
+    }
+
+    appendRotationAnimation(element, shape) {
+        if (this.thumbnailMode || !(this.runtimeMode || this.previewAnimations)) return;
+        const rotationRpm = this.rotationSpeed(shape);
+        if (!Number.isFinite(rotationRpm) || rotationRpm === 0) return;
+        const { rotationPivotCentered, rotationPivotX = 50, rotationPivotY = 50 } = shape;
+
+        // Attendre l'insertion dans le SVG pour mesurer le groupe dans son repère local.
+        requestAnimationFrame(() => {
+            if (!element.isConnected) return;
+            const bounds = element.getBBox();
+            const x = bounds.x + bounds.width * (rotationPivotCentered ? 50 : rotationPivotX) / 100;
+            const y = bounds.y + bounds.height * (rotationPivotCentered ? 50 : rotationPivotY) / 100;
+            const duration = 60 / Math.abs(rotationRpm);
+            if (![x, y, duration].every(Number.isFinite)) return;
+
+            const animation = document.createElementNS(SVG_NS, 'animateTransform');
+            animation.setAttribute('attributeName', 'transform');
+            animation.setAttribute('type', 'rotate');
+            // Additionner la rotation au placement existant d'une instance de symbole.
+            animation.setAttribute('additive', 'sum');
+            animation.setAttribute('from', ['0', x, y].join(' '));
+            animation.setAttribute('to', [Math.sign(rotationRpm) * 360, x, y].join(' '));
+            animation.setAttribute('dur', duration + 's');
+            animation.setAttribute('repeatCount', 'indefinite');
+            animation.setAttribute('begin', 'indefinite');
+            element.appendChild(animation);
+            animation.beginElement();
+        });
+    }
+
+    rotationSpeed(shape) {
+        const expression = shape.bindings?.rotationRpm?.expression;
+        if (this.runtimeMode || !expression || !globalThis.ExpressionEvaluator) return shape.rotationRpm;
+
+        // L'aperçu évalue les constantes et les propriétés d'instance déjà résolues.
+        const evaluator = new globalThis.ExpressionEvaluator();
+        return evaluator.extractVariables(expression).length === 0
+            ? evaluator.evaluate(expression, new Map()) : shape.rotationRpm;
     }
 
     createAlarmBannerThumbnail(shape) {

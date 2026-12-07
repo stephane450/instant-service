@@ -20,5 +20,6 @@ pub mod manager;
 pub mod metrics;
 pub mod observer;
 pub mod protocol;
+pub(super) mod scheduler_states;
 
 pub use handler::{websocket_handler, WebSocketState};

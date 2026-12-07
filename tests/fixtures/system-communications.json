@@ -15,7 +15,7 @@
       "config": {}
     },
     {
-      "id": "plc-a",
+      "id": "plcA",
       "name": "Automate A",
       "protocol": "modbus_tcp",
       "enabled": false,
@@ -85,7 +85,7 @@
         "is_builtin": true,
         "fields": [
           {
-            "name": "_connection_706c632d61",
+            "name": "plcA",
             "field_type": "Communication"
           },
           {

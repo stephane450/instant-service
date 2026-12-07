@@ -102,6 +102,21 @@ impl SubscriptionManager {
         }
     }
 
+    /// Réunit les chemins suivis par au moins un client, sans doublons.
+    pub(super) fn subscribed_paths(&self, filter: impl Fn(&str) -> bool) -> HashSet<String> {
+        self.subscriptions
+            .read()
+            .map(|subscriptions| {
+                subscriptions
+                    .values()
+                    .flatten()
+                    .filter(|path| filter(path))
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// Récupère tous les clients abonnés à un path spécifique
     pub fn get_subscribers(&self, path: &str) -> Vec<String> {
         if let Ok(subs) = self.subscriptions.read() {

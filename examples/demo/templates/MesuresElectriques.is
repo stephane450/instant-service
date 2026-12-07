@@ -1,0 +1,30 @@
+// Copyright 2025 Stéphane Berruer
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+
+// Les deux centrales partagent la même table de mesures Modbus.
+template MesuresElectriques {
+    attribute published tensionL1: IoFloat;
+    attribute published tensionL2: IoFloat;
+    attribute published tensionL3: IoFloat;
+    attribute published courantL1: IoFloat;
+    attribute published courantL2: IoFloat;
+    attribute published courantL3: IoFloat;
+    attribute published frequence: IoFloat;
+    attribute published facteurPuissance: IoFloat;
+    attribute published puissanceActive: IoFloat;
+    attribute published puissanceReactive: IoFloat;
+    attribute published puissanceApparente: IoFloat;
+    attribute published energieActive: IoFloat;
+}

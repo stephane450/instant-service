@@ -1,4 +1,4 @@
 template BatterieTerminale {
-    attribute name: string;
+    attribute published name: string;
     attribute temperature: IoFloat;
 }

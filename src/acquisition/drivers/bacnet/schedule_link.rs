@@ -20,7 +20,7 @@ use super::{address::Address, parse_config, schedule, wire::Client, MAX_INSTANCE
 use crate::{
     acquisition::{
         config::{AcquisitionConnections, AcquisitionMappings},
-        model::{ConnectionConfig, MappingDirection, MappingEntry},
+        model::{validate_connection_id, ConnectionConfig, MappingDirection, MappingEntry},
     },
     context::Context,
     statescheduler::statescheduler::{
@@ -44,7 +44,7 @@ pub(crate) fn mapped_object(
     connection: &ConnectionConfig,
     mapping: &MappingEntry,
 ) -> Option<ObjectId> {
-    if connection.protocol != "bacnet_ip" {
+    if connection.protocol != "bacnet_ip" || validate_connection_id(&connection.id).is_err() {
         return None;
     }
     match Address::parse(&mapping.address).ok()? {
@@ -59,7 +59,7 @@ pub(crate) fn linked_names() -> HashSet<String> {
         let bacnet_connections: HashSet<_> = connections
             .connections
             .iter()
-            .filter(|connection| connection.protocol == "bacnet_ip")
+            .filter(|connection| connection.protocol == "bacnet_ip" && validate_connection_id(&connection.id).is_ok())
             .map(|connection| connection.id.as_str())
             .collect();
         mappings
@@ -78,7 +78,7 @@ pub(crate) fn linked_names() -> HashSet<String> {
 
 /// Convertit l'ancien lien de connexion en ligne de mapping stable.
 pub(crate) fn legacy_mapping(connection: &ConnectionConfig) -> Option<MappingEntry> {
-    if connection.protocol != "bacnet_ip" {
+    if connection.protocol != "bacnet_ip" || validate_connection_id(&connection.id).is_err() {
         return None;
     }
     let raw = connection.config.get("schedule_instance")?;
@@ -385,36 +385,68 @@ pub(super) fn encode_state(
     }
 }
 
+/// Ne conserve que les changements d'état utiles pour comparer les journées au centième.
+fn effective_day(mut day: Day, default: Option<i32>) -> Day {
+    day.sort_by_key(|&(time, _)| time);
+    let mut previous = default;
+    day.retain_mut(|(_, state)| {
+        *state = state.or(default);
+        let changed = *state != previous;
+        previous = *state;
+        changed
+    });
+    day
+}
+
+fn same_effective_week(
+    expected: &[Day; 7],
+    actual: &[Vec<WeeklyTransition>],
+    default: Option<i32>,
+) -> Result<bool, String> {
+    if actual.len() != expected.len() {
+        return Ok(false);
+    }
+    for (expected, actual) in expected.iter().zip(actual) {
+        let actual = actual
+            .iter()
+            .map(|entry| Ok((TimeOfDay::parse(&entry.time)?, entry.state)))
+            .collect::<Result<Day, String>>()?;
+        if effective_day(expected.clone(), default) != effective_day(actual, default) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 pub(super) async fn write_and_verify(
     client: &Client,
     object: ObjectId,
     week: &[Day; 7],
 ) -> Result<Vec<Vec<WeeklyTransition>>, String> {
     let default = client.read(object, PropertyId::ScheduleDefault).await?;
+    let default_state = schedule::state(default.clone())?;
     let reference = if matches!(default, ClientDataValue::Null) {
         client.read(object, PropertyId::PresentValue).await?
     } else {
         default
     };
-    let mut expected = Vec::with_capacity(7);
     let mut days = Vec::with_capacity(7);
     for day in week {
         let mut values = Vec::with_capacity(day.len() * 2);
-        let mut transitions = Vec::with_capacity(day.len());
+        // Omettre minuit uniquement si le défaut distant donne déjà le même état.
+        let day = match day.split_first() {
+            Some((&(TimeOfDay::MIDNIGHT, state), rest))
+                if state.or(default_state) == default_state =>
+            {
+                rest
+            }
+            _ => day.as_slice(),
+        };
         for &(time, state) in day {
-            let time = encode_time(time);
-            values.push(DataValue::Time(time));
+            values.push(DataValue::Time(encode_time(time)));
             values.push(encode_state(state, &reference)?);
-            transitions.push(WeeklyTransition {
-                time: format!(
-                    "{:02}:{:02}:{:02}.{:02}",
-                    time.hour, time.minute, time.second, time.hundredths
-                ),
-                state,
-            });
         }
         days.push(DataValue::Constructed { tag_num: 0, values });
-        expected.push(transitions);
     }
     client.write_week(object, &days).await?;
     let actual = client
@@ -422,8 +454,42 @@ pub(super) async fn write_and_verify(
         .await
         .and_then(|value| schedule::transitions(&value))
         .map_err(|error| format!("Écriture acquittée, relecture BACnet impossible : {error}"))?;
-    if actual != expected {
+    if !same_effective_week(week, &actual, default_state)? {
         return Err("Écriture acquittée, mais le planning relu diffère du planning envoyé.".into());
     }
     Ok(actual)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn acquisition_bacnet_week_compares_effective_states_at_hundredths() {
+        let start = TimeOfDay::parse("08:00:15.25").unwrap();
+        let end = TimeOfDay::parse("08:00:15.26").unwrap();
+        let mut expected: [Day; 7] = std::array::from_fn(|_| Vec::new());
+        expected[0] = vec![
+            (TimeOfDay::MIDNIGHT, Some(0)),
+            (start, Some(1)),
+            (end, Some(0)),
+        ];
+        expected[1] = vec![(start, Some(1)), (end, Some(1))];
+        let transition = |time: &str, state| WeeklyTransition {
+            time: time.into(),
+            state,
+        };
+        let mut actual = vec![vec![]; 7];
+        actual[0] = vec![
+            transition("08:00:15.26", None),
+            transition("08:00:15.25", Some(1)),
+        ];
+        actual[1] = vec![transition("08:00:15.25", Some(1))];
+        assert!(same_effective_week(&expected, &actual, Some(0)).unwrap());
+        assert!(!same_effective_week(&expected, &actual, Some(2)).unwrap());
+        actual[0][0].time = "08:00:15.27".into();
+        assert!(!same_effective_week(&expected, &actual, Some(0)).unwrap());
+        actual[0].clear();
+        assert!(!same_effective_week(&expected, &actual, Some(0)).unwrap());
+    }
 }

@@ -1,4 +1,4 @@
 template FaceplatePump {
-    attribute running: bool = false;
-    attribute motor: FaceplateMotor;
+    attribute published running: bool = false;
+    attribute published motor: FaceplateMotor;
 }

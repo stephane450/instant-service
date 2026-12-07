@@ -446,6 +446,14 @@ class GraphicDesigner {
         document.getElementById('btn-snap-grid').addEventListener('click', () => this.toggleSnapToGrid());
         document.getElementById('btn-snap-guides').addEventListener('click', () => this.toggleSnapGuides());
         document.getElementById('btn-anchor').addEventListener('click', () => this.selectTool('referencePoint'));
+        const animationPreview = document.getElementById('btn-animation-preview');
+        animationPreview?.addEventListener('click', () => {
+            const active = !this.renderer.previewAnimations;
+            this.renderer.previewAnimations = active;
+            animationPreview.classList.toggle('active', active);
+            animationPreview.setAttribute('aria-pressed', String(active));
+            this.render();
+        });
     }
     
     setupPropertiesTabs() {

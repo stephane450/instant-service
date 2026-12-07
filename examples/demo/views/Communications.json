@@ -1,0 +1,1307 @@
+{
+  "background": "#edf3f7",
+  "fitWidth": true,
+  "grid": {
+    "gridSize": 20,
+    "showGrid": false,
+    "snapToGrid": true
+  },
+  "height": 1080,
+  "name": "Communications",
+  "referencePoint": {
+    "x": 0,
+    "y": 0
+  },
+  "shapes": [
+    {
+      "id": "en-tete",
+      "name": "en-tete",
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 218,
+      "fill": "#132b3c",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "accent-en-tete",
+      "name": "accent-en-tete",
+      "type": "rectangle",
+      "x": 76,
+      "y": 59,
+      "width": 5,
+      "height": 109,
+      "fill": "#58cbb4",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "titre",
+      "name": "Communications",
+      "type": "text",
+      "text": "Communications",
+      "x": 105,
+      "y": 119,
+      "fontSize": 60,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#ffffff",
+      "textAnchor": "start"
+    },
+    {
+      "id": "sous-titre",
+      "name": "État des connexions d’acquisition de la démo",
+      "type": "text",
+      "text": "État des connexions d’acquisition de la démo",
+      "x": 107,
+      "y": 174,
+      "fontSize": 25,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "400",
+      "fill": "#c7d8e3",
+      "textAnchor": "start"
+    },
+    {
+      "id": "accueil",
+      "name": "← Accueil",
+      "type": "button",
+      "text": "← Accueil",
+      "x": 1437,
+      "y": 75,
+      "width": 121,
+      "height": 50,
+      "cornerRadius": 7,
+      "fill": "#233e51",
+      "textColor": "#ffffff",
+      "fontSize": 20,
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "stroke": "#587386",
+      "strokeWidth": 1,
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "main.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comptage",
+      "name": "Détail du comptage",
+      "type": "button",
+      "text": "Détail du comptage",
+      "x": 1570,
+      "y": 75,
+      "width": 274,
+      "height": 50,
+      "cornerRadius": 7,
+      "fill": "#233e51",
+      "textColor": "#ffffff",
+      "fontSize": 20,
+      "fontWeight": "600",
+      "fontFamily": "Segoe UI",
+      "stroke": "#587386",
+      "strokeWidth": 1,
+      "events": [
+        {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "Comptage_Electrique.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "liaison-0-carte",
+      "name": "liaison-0-carte",
+      "type": "rectangle",
+      "x": 76,
+      "y": 273,
+      "width": 1768,
+      "height": 185,
+      "fill": "#ffffff",
+      "stroke": "#cedbe4",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-0-accent",
+      "name": "liaison-0-accent",
+      "type": "rectangle",
+      "x": 76,
+      "y": 273,
+      "width": 6,
+      "height": 185,
+      "fill": "#527986",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-0-protocole",
+      "name": "BACnet/IP",
+      "type": "text",
+      "text": "BACnet/IP",
+      "x": 111,
+      "y": 315,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#34616b",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-titre",
+      "name": "Automate CVC",
+      "type": "text",
+      "text": "Automate CVC",
+      "x": 109,
+      "y": 362,
+      "fontSize": 28,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#172d3f",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-endpoint",
+      "name": "127.0.0.1:47808",
+      "type": "text",
+      "text": "127.0.0.1:47808",
+      "x": 110,
+      "y": 403,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "500",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-etat-label",
+      "name": "État de liaison",
+      "type": "text",
+      "text": "État de liaison",
+      "x": 478,
+      "y": 331,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-waiting-fond",
+      "name": "liaison-0-waiting-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 348,
+      "width": 167,
+      "height": 48,
+      "fill": "#fff0d6",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-0-waiting",
+      "name": "En attente",
+      "type": "text",
+      "text": "En attente",
+      "x": 491,
+      "y": 380,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#745227",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-0-connected-fond",
+      "name": "liaison-0-connected-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 348,
+      "width": 167,
+      "height": 48,
+      "fill": "#e0f3eb",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-connected",
+      "name": "Connectée",
+      "type": "text",
+      "text": "Connectée",
+      "x": 491,
+      "y": 380,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#176f65",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-error-fond",
+      "name": "liaison-0-error-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 348,
+      "width": 167,
+      "height": 48,
+      "fill": "#fae8e7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-error",
+      "name": "En erreur",
+      "type": "text",
+      "text": "En erreur",
+      "x": 491,
+      "y": 380,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#9b3332",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-stopped-fond",
+      "name": "liaison-0-stopped-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 348,
+      "width": 167,
+      "height": 48,
+      "fill": "#edf3f7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-stopped",
+      "name": "Arrêtée",
+      "type": "text",
+      "text": "Arrêtée",
+      "x": 491,
+      "y": 380,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#465d70",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-0-dernier-label",
+      "name": "Dernière réussite (UTC)",
+      "type": "text",
+      "text": "Dernière réussite (UTC)",
+      "x": 708,
+      "y": 331,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-dernier-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 371,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.last_success == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-0-dernier-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 371,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.last_success != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.automateCVC.last_success"
+        }
+      }
+    },
+    {
+      "id": "liaison-0-points-label",
+      "name": "Points",
+      "type": "text",
+      "text": "Points",
+      "x": 1100,
+      "y": 331,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-points",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1100,
+      "y": 371,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.automateCVC.point_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-0-erreurs-label",
+      "name": "Points en erreur",
+      "type": "text",
+      "text": "Points en erreur",
+      "x": 1262,
+      "y": 331,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-erreurs",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1262,
+      "y": 371,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.automateCVC.error_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-0-diagnostic-label",
+      "name": "Diagnostic",
+      "type": "text",
+      "text": "Diagnostic",
+      "x": 1485,
+      "y": 331,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-0-diagnostic-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 371,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.diagnostic_code == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-0-diagnostic-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 371,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.automateCVC.diagnostic_code != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.automateCVC.diagnostic_code"
+        }
+      }
+    },
+    {
+      "id": "liaison-1-carte",
+      "name": "liaison-1-carte",
+      "type": "rectangle",
+      "x": 76,
+      "y": 496,
+      "width": 1768,
+      "height": 185,
+      "fill": "#ffffff",
+      "stroke": "#cedbe4",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-1-accent",
+      "name": "liaison-1-accent",
+      "type": "rectangle",
+      "x": 76,
+      "y": 496,
+      "width": 6,
+      "height": 185,
+      "fill": "#527986",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-1-protocole",
+      "name": "Modbus TCP",
+      "type": "text",
+      "text": "Modbus TCP",
+      "x": 111,
+      "y": 538,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#34616b",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-titre",
+      "name": "Centrale CTA",
+      "type": "text",
+      "text": "Centrale CTA",
+      "x": 109,
+      "y": 585,
+      "fontSize": 28,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#172d3f",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-endpoint",
+      "name": "127.0.0.1:1502 · Unité 10",
+      "type": "text",
+      "text": "127.0.0.1:1502 · Unité 10",
+      "x": 110,
+      "y": 626,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "500",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-etat-label",
+      "name": "État de liaison",
+      "type": "text",
+      "text": "État de liaison",
+      "x": 478,
+      "y": 554,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-waiting-fond",
+      "name": "liaison-1-waiting-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 571,
+      "width": 167,
+      "height": 48,
+      "fill": "#fff0d6",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-1-waiting",
+      "name": "En attente",
+      "type": "text",
+      "text": "En attente",
+      "x": 491,
+      "y": 603,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#745227",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-1-connected-fond",
+      "name": "liaison-1-connected-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 571,
+      "width": 167,
+      "height": 48,
+      "fill": "#e0f3eb",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-connected",
+      "name": "Connectée",
+      "type": "text",
+      "text": "Connectée",
+      "x": 491,
+      "y": 603,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#176f65",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-error-fond",
+      "name": "liaison-1-error-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 571,
+      "width": 167,
+      "height": 48,
+      "fill": "#fae8e7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-error",
+      "name": "En erreur",
+      "type": "text",
+      "text": "En erreur",
+      "x": 491,
+      "y": 603,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#9b3332",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-stopped-fond",
+      "name": "liaison-1-stopped-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 571,
+      "width": 167,
+      "height": 48,
+      "fill": "#edf3f7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-stopped",
+      "name": "Arrêtée",
+      "type": "text",
+      "text": "Arrêtée",
+      "x": 491,
+      "y": 603,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#465d70",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-1-dernier-label",
+      "name": "Dernière réussite (UTC)",
+      "type": "text",
+      "text": "Dernière réussite (UTC)",
+      "x": 708,
+      "y": 554,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-dernier-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 594,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.last_success == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-1-dernier-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 594,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.last_success != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusCTA.last_success"
+        }
+      }
+    },
+    {
+      "id": "liaison-1-points-label",
+      "name": "Points",
+      "type": "text",
+      "text": "Points",
+      "x": 1100,
+      "y": 554,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-points",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1100,
+      "y": 594,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusCTA.point_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-1-erreurs-label",
+      "name": "Points en erreur",
+      "type": "text",
+      "text": "Points en erreur",
+      "x": 1262,
+      "y": 554,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-erreurs",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1262,
+      "y": 594,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusCTA.error_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-1-diagnostic-label",
+      "name": "Diagnostic",
+      "type": "text",
+      "text": "Diagnostic",
+      "x": 1485,
+      "y": 554,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-1-diagnostic-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 594,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.diagnostic_code == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-1-diagnostic-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 594,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusCTA.diagnostic_code != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusCTA.diagnostic_code"
+        }
+      }
+    },
+    {
+      "id": "liaison-2-carte",
+      "name": "liaison-2-carte",
+      "type": "rectangle",
+      "x": 76,
+      "y": 719,
+      "width": 1768,
+      "height": 185,
+      "fill": "#ffffff",
+      "stroke": "#cedbe4",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-2-accent",
+      "name": "liaison-2-accent",
+      "type": "rectangle",
+      "x": 76,
+      "y": 719,
+      "width": 6,
+      "height": 185,
+      "fill": "#527986",
+      "stroke": "none",
+      "strokeWidth": 1
+    },
+    {
+      "id": "liaison-2-protocole",
+      "name": "Modbus TCP",
+      "type": "text",
+      "text": "Modbus TCP",
+      "x": 111,
+      "y": 761,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#34616b",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-titre",
+      "name": "Centrale Sous-station",
+      "type": "text",
+      "text": "Centrale Sous-station",
+      "x": 109,
+      "y": 808,
+      "fontSize": 28,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#172d3f",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-endpoint",
+      "name": "127.0.0.1:1502 · Unité 11",
+      "type": "text",
+      "text": "127.0.0.1:1502 · Unité 11",
+      "x": 110,
+      "y": 849,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "500",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-etat-label",
+      "name": "État de liaison",
+      "type": "text",
+      "text": "État de liaison",
+      "x": 478,
+      "y": 777,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-waiting-fond",
+      "name": "liaison-2-waiting-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 794,
+      "width": 167,
+      "height": 48,
+      "fill": "#fff0d6",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-2-waiting",
+      "name": "En attente",
+      "type": "text",
+      "text": "En attente",
+      "x": 491,
+      "y": 826,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#745227",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"waiting\""
+        }
+      }
+    },
+    {
+      "id": "liaison-2-connected-fond",
+      "name": "liaison-2-connected-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 794,
+      "width": 167,
+      "height": 48,
+      "fill": "#e0f3eb",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-connected",
+      "name": "Connectée",
+      "type": "text",
+      "text": "Connectée",
+      "x": 491,
+      "y": 826,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#176f65",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"connected\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-error-fond",
+      "name": "liaison-2-error-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 794,
+      "width": 167,
+      "height": 48,
+      "fill": "#fae8e7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-error",
+      "name": "En erreur",
+      "type": "text",
+      "text": "En erreur",
+      "x": 491,
+      "y": 826,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#9b3332",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"error\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-stopped-fond",
+      "name": "liaison-2-stopped-fond",
+      "type": "rectangle",
+      "x": 477,
+      "y": 794,
+      "width": 167,
+      "height": 48,
+      "fill": "#edf3f7",
+      "stroke": "none",
+      "strokeWidth": 1,
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-stopped",
+      "name": "Arrêtée",
+      "type": "text",
+      "text": "Arrêtée",
+      "x": 491,
+      "y": 826,
+      "fontSize": 22,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "700",
+      "fill": "#465d70",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.state == \"stopped\""
+        }
+      },
+      "visibility": "hidden"
+    },
+    {
+      "id": "liaison-2-dernier-label",
+      "name": "Dernière réussite (UTC)",
+      "type": "text",
+      "text": "Dernière réussite (UTC)",
+      "x": 708,
+      "y": 777,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-dernier-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 817,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.last_success == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-2-dernier-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 708,
+      "y": 817,
+      "fontSize": 18,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.last_success != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusSousStation.last_success"
+        }
+      }
+    },
+    {
+      "id": "liaison-2-points-label",
+      "name": "Points",
+      "type": "text",
+      "text": "Points",
+      "x": 1100,
+      "y": 777,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-points",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1100,
+      "y": 817,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusSousStation.point_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-2-erreurs-label",
+      "name": "Points en erreur",
+      "type": "text",
+      "text": "Points en erreur",
+      "x": 1262,
+      "y": 777,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-erreurs",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1262,
+      "y": 817,
+      "fontSize": 26,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusSousStation.error_count"
+        }
+      }
+    },
+    {
+      "id": "liaison-2-diagnostic-label",
+      "name": "Diagnostic",
+      "type": "text",
+      "text": "Diagnostic",
+      "x": 1485,
+      "y": 777,
+      "fontSize": 17,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "600",
+      "fill": "#465d70",
+      "textAnchor": "start"
+    },
+    {
+      "id": "liaison-2-diagnostic-missing",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 817,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.diagnostic_code == \"\""
+        }
+      }
+    },
+    {
+      "id": "liaison-2-diagnostic-value",
+      "name": "—",
+      "type": "text",
+      "text": "—",
+      "x": 1485,
+      "y": 817,
+      "fontSize": 19,
+      "fontFamily": "Segoe UI",
+      "fontWeight": "650",
+      "fill": "#172d3f",
+      "textAnchor": "start",
+      "visibility": "hidden",
+      "bindings": {
+        "visibility": {
+          "expression": "communications.compteurModbusSousStation.diagnostic_code != \"\""
+        },
+        "text": {
+          "type": "direct",
+          "variable": "communications.compteurModbusSousStation.diagnostic_code"
+        }
+      }
+    }
+  ],
+  "title": "Communications",
+  "version": "1.0",
+  "width": 1920,
+  "thumbnail": "data:image/png;base64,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"
+}

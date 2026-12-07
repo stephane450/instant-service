@@ -6,11 +6,12 @@
     <title data-i18n="acquisition.title">Acquisition terrain</title>
     <link rel="stylesheet" href="/common/topbar.css">
     <link rel="stylesheet" href="/common/schema-form.css?v=20261018-4">
-    <link rel="stylesheet" href="style.css?v=acquisition-assistant">
+    <link rel="stylesheet" href="style.css?v=acquisition-help">
     <link rel="stylesheet" href="/common/ai/panel.css">
+    <link rel="stylesheet" href="/common/help-panel.css">
     <script src="/common/i18n-common.js"></script>
     <script src="/common/ai/i18n.js?v=acquisition-mapping-batch"></script>
-    <script src="/acquisition/i18n.js?v=20261018-4"></script>
+    <script src="/acquisition/i18n.js?v=acquisition-help"></script>
     <script src="/common/i18n.js"></script>
     <script src="/common/branding.js"></script>
 </head>
@@ -23,9 +24,12 @@
     <div class="container">
         <header class="acquisition-header">
             <h1 data-i18n="acquisition.title">Acquisition terrain</h1>
-            <button type="button" class="btn btn-secondary" id="editor-assistant-toggle"
-                aria-controls="editor-assistant" aria-expanded="false" hidden
-                data-i18n="editor.assistant.toggle">Assistant IA</button>
+            <div class="acquisition-header-actions">
+                <button type="button" class="btn btn-secondary" data-help-guide="acquisition.overview" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="acquisition.help.overview">Aide Acquisition</button>
+                <button type="button" class="btn btn-secondary" id="editor-assistant-toggle"
+                    aria-controls="editor-assistant" aria-expanded="false" hidden
+                    data-i18n="editor.assistant.toggle">Assistant IA</button>
+            </div>
         </header>
 
         <div class="tabs">
@@ -37,6 +41,7 @@
             <div class="toolbar">
                 <button id="refreshBtn" class="btn btn-primary" data-i18n="acquisition.refresh">Actualiser</button>
                 <button id="newConnectionBtn" class="btn btn-success" data-i18n="acquisition.newConnection">+ Nouvelle connexion</button>
+                <button type="button" class="btn btn-secondary" data-help-guide="acquisition.overview" data-help-anchor="connexions" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="acquisition.help.connections">Aide connexions</button>
             </div>
 
             <div class="connections-table-wrap">
@@ -56,7 +61,10 @@
 
                     <div class="schema-form-field">
                         <label for="connIdInput" data-i18n="acquisition.id">Identifiant</label>
-                        <input type="text" id="connIdInput" required>
+                        <input type="text" id="connIdInput" pattern="(?!_connection_)[A-Za-z_][A-Za-z0-9_]*"
+                               aria-describedby="connIdHint" placeholder="automateCVC" required>
+                        <small id="connIdHint" data-i18n="acquisition.connection.idHint">Lettres sans accent, chiffres et traits de soulignement. Commencer par une lettre ou un trait de soulignement. Les mots réservés et le préfixe _connection_ sont interdits.</small>
+                        <button type="button" class="btn btn-secondary" data-help-guide="acquisition.overview" data-help-anchor="identifiants" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="acquisition.help.identifiers">Aide sur les identifiants</button>
                     </div>
                     <div class="schema-form-field">
                         <label for="connNameInput" data-i18n="acquisition.name">Nom</label>
@@ -97,6 +105,7 @@
                 </label>
                 <button id="openAssistantBtn" class="btn btn-primary" data-i18n="acquisition.assistance.open">Assistant de création</button>
                 <button id="newMappingBtn" class="btn btn-success" data-i18n="acquisition.newMapping">+ Nouveau mapping</button>
+                <button type="button" class="btn btn-secondary" data-help-guide="acquisition.overview" data-help-anchor="mappings" aria-controls="contextHelpPanel" aria-expanded="false" data-i18n="acquisition.help.mappings">Aide mappings</button>
             </div>
 
             <div class="mapping-transfers">
@@ -340,11 +349,14 @@
     </dialog>
     <script src="bacnet-schedule-link.js?v=schedule-mappings"></script>
     <script src="assistance.js?v=schedule-mappings"></script>
-    <script src="app.js?v=bacnet-properties"></script>
+    <script src="app.js?v=connection-id"></script>
     <script src="/common/ai/panel.js?v=acquisition-batch"></script>
     <script src="/common/ai/provider.js"></script>
     <script src="/common/ai/resizer.js"></script>
     <script src="assistant.js?v=acquisition-mapping-batch"></script>
     <script src="/common/ai/conversation.js?v=acquisition-batch"></script>
+    <script src="/common/help-panel.js"></script>
+    <script src="/help/guides.js?v=acquisition-help"></script>
+    <script src="/common/help-bindings.js"></script>
 </body>
 </html>

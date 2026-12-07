@@ -669,7 +669,7 @@ function read_plc_state(): string {
 }
 ```
 
-Cet exemple suppose une connexion dont l’identifiant est `plc`. La clé du chemin est l’identifiant de configuration. Si cet identifiant ne peut pas servir d’identifiant DSL ou commence par `_connection_`, utilisez `_connection_` suivi des octets UTF-8 de l’identifiant encodés en hexadécimal minuscule. Par exemple, `plc-1` devient `_connection_706c632d31`.
+Cet exemple suppose une connexion dont l’identifiant est `plc`. La clé du chemin reprend directement l’identifiant IS configuré. Voir le [guide des communications système](../acquisition/SYSTEM_COMMUNICATIONS.md).
 
 | Type | Champs disponibles en lecture sur chaque connexion |
 | --- | --- |

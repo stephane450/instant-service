@@ -451,6 +451,7 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
     // Initialiser l'état WebSocket
     println!("Initialisation du système WebSocket...");
     let ws_state = WebSocketState::new(1000, ctx.clone());
+    let scheduler_observation = websocket::scheduler_states::observe(ws_state.clone());
     println!(
         "  - WebSocket: wss://{}:{}/ws",
         config.server.host, config.server.port
@@ -1235,6 +1236,7 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
     });
     // Ouvrir le serveur HTTPS et attendre sa fin. ConnectInfo rend l'adresse du
     // client disponible aux handlers, notamment pour limiter les tentatives de connexion.
+    let scheduler_task = tokio::spawn(scheduler_observation);
     let result = axum_server::bind_rustls(addr, tls_config)
         .handle(handle)
         .serve(app.into_make_service_with_connect_info::<SocketAddr>())
@@ -1242,6 +1244,7 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
     // Le serveur est terminé : ne pas conserver une tâche d'observation en attente,
     // notamment si l'ouverture du port a échoué avant la mise en écoute.
     listening_task.abort();
+    scheduler_task.abort();
     // Distinguer l'arrêt normal d'une erreur fatale, journalisée avant la panic.
     match result {
         Ok(()) => crate::journal::record(crate::journal::events::server_stopped()),

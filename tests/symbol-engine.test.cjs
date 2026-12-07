@@ -399,7 +399,7 @@ test('SCADA library graphics are native editable definitions with anchors and un
         assert.ok(view.shapes.some(shape => shape.id === 'tag' && shape.type === 'text'), view.name);
         assert.equal(new Set(view.shapes.map(shape => shape.id)).size, view.shapes.length, view.name);
         for (const shape of view.shapes) {
-            assert.ok(['rectangle', 'ellipse', 'line', 'polygon', 'text'].includes(shape.type), `${view.name}/${shape.id}`);
+            assert.ok(['rectangle', 'ellipse', 'line', 'polygon', 'text', 'group'].includes(shape.type), `${view.name}/${shape.id}`);
             if (!view.propertyDefinitions) assert.equal(shape.bindings, undefined);
             assert.ok(renderer.createShapeElement(shape), `${view.name}/${shape.id}`);
         }
@@ -445,6 +445,11 @@ test('all eight measurement displays expose working properties with their origin
     }
 });
 
+// Les pales gardent leur géométrie lorsqu'elles sont regroupées pour tourner.
+function withoutRotationGroups(shapes) {
+    return shapes.flatMap(shape => shape.type === 'group' && shape.bindings?.rotationRpm ? shape.shapes : [shape]);
+}
+
 test('drive and valve color states preserve geometry, anchors, labels and metal details', async () => {
     const path = require('node:path');
     const folders = ['Equipements/Entrainements', 'Vannes'];
@@ -459,10 +464,12 @@ test('drive and valve color states preserve geometry, anchors, labels and metal 
         for (const tab of view.tabs.slice(1)) {
             assert.match(tab.thumbnail, /^data:image\/png;base64,/);
             assert.notEqual(tab.thumbnail, view.thumbnail);
-            assert.equal(tab.shapes.length, view.shapes.length);
-            for (let index = 0; index < view.shapes.length; index++) {
-                const source = view.shapes[index];
-                const variant = tab.shapes[index];
+            const sources = withoutRotationGroups(view.shapes);
+            const shapes = withoutRotationGroups(tab.shapes);
+            assert.equal(shapes.length, sources.length);
+            for (let index = 0; index < sources.length; index++) {
+                const source = sources[index];
+                const variant = shapes[index];
                 const geometry = shape => Object.fromEntries(Object.entries(shape).filter(([key]) => !colorFields.has(key)));
                 assert.deepEqual(geometry(variant), geometry(source), `${view.name}/${tab.id}/${source.id}`);
                 if (source.type === 'text' || /^(shadow|inlet|outlet|flange|shaft|stem|bearing|blade|seat|flap|hinge|axis|hub)|bolt|slot/.test(source.id)) {
@@ -500,10 +507,12 @@ test('air treatment filters and duct fan expose color states without changing ge
         for (const tab of view.tabs.slice(1)) {
             assert.match(tab.thumbnail, /^data:image\/png;base64,/);
             assert.notEqual(tab.thumbnail, view.thumbnail);
-            assert.equal(tab.shapes.length, view.shapes.length);
-            for (let index = 0; index < view.shapes.length; index++) {
-                const source = view.shapes[index];
-                const variant = tab.shapes[index];
+            const sources = withoutRotationGroups(view.shapes);
+            const shapes = withoutRotationGroups(tab.shapes);
+            assert.equal(shapes.length, sources.length);
+            for (let index = 0; index < sources.length; index++) {
+                const source = sources[index];
+                const variant = shapes[index];
                 if (!painted.has(source.id)) assert.deepEqual(variant, source, source.id);
                 else {
                     const geometry = shape => Object.fromEntries(Object.entries(shape).filter(([key]) => !colorFields.has(key)));
@@ -517,6 +526,33 @@ test('air treatment filters and duct fan expose color states without changing ge
             x: 200, y: 100, width: view.width, height: view.height, rotation: 25 }));
         await engine.loadSymbols(instances);
         assert.equal(new Set(engine.expandShapes(instances).map(instance => instance.instanceTransform)).size, 1);
+    }
+});
+
+test("la vitesse publique pilote les rotors dans tous les états graphiques", () => {
+    const path = require('node:path');
+    const catalogue = readScadaLibrary(path.resolve(__dirname, '../lib/graphics/SCADA'));
+    const motors = catalogue.filter(({ view }) => view.propertyDefinitions?.some(property => property.name === 'vitesse')
+        && view.tabs?.some(tab => tab.shapes.some(shape => shape.bindings?.rotationRpm)));
+    assert.equal(motors.length, 4);
+    const runtime = Object.create(RuntimeViewer.prototype);
+    runtime.expressionEvaluator = new ExpressionEvaluator();
+    for (const { view } of motors) {
+        const engine = new ViewSymbolEngine();
+        engine.views.set(view.name, view);
+        runtime.symbolEngine = engine;
+        for (const tab of view.tabs) {
+            const [instance] = engine.expandShapes([{ id: 'moteur', type: 'symbol', viewName: view.name,
+                tabId: tab.id, x: 0, y: 0, propertyExpressions: { vitesse: 'moteur.vitesse' } }]);
+            const rotors = instance.shapes.filter(shape => shape.bindings?.rotationRpm);
+            assert.equal(rotors.length, view.name === 'SCADA_PompeVolumetrique' ? 2 : 1);
+            for (const rpm of [0, 60, 84, 0]) {
+                runtime.applyBindingsToShapes([instance], new Map([['moteur.vitesse', rpm]]));
+                assert.equal(instance.sourceTabId, tab.id);
+                assert.equal(rotors[0].rotationRpm, rpm);
+                if (rotors.length === 2) assert.equal(rotors[1].rotationRpm, -rpm);
+            }
+        }
     }
 });
 

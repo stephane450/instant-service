@@ -277,6 +277,7 @@ fn plan(
                 (before, None)
             }
             Action::CreateConnection | Action::UpdateConnection => {
+                acquisition::model::validate_connection_id(&change.id).map_err(invalid)?;
                 if matches!(change.action, Action::CreateConnection) == index.is_some() {
                     return Err(invalid(
                         "La connexion existe déjà ou la cible à modifier est introuvable.",

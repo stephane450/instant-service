@@ -2,23 +2,553 @@
   "mappings": [
     {
       "id": "44f25bae-0003-4682-9d1a-13535f7d5f93",
-      "connection_id": "essai-bacnet",
+      "connection_id": "automateCVC",
       "address": "schedule:4",
-      "context_path": "cal",
+      "context_path": "horairesCTA",
       "direction": "read",
       "io_type": null,
-      "deadband": 0.0,
-      "description": "Horaires de confort"
+      "deadband": 0,
+      "description": "Horaires CTA"
     },
     {
       "id": "0bf54fec-3c06-4124-98e6-3006d49c026e",
-      "connection_id": "essai-bacnet",
+      "connection_id": "automateCVC",
       "address": "schedule:5",
-      "context_path": "calendrier4",
+      "context_path": "horairesSousStation",
       "direction": "read",
       "io_type": null,
-      "deadband": 0.0,
-      "description": "Horaires au centième"
+      "deadband": 0,
+      "description": "Horaires Sous-station"
+    },
+    {
+      "id": "demo-bacnet-10",
+      "connection_id": "automateCVC",
+      "address": "analog-input:10/present-value",
+      "context_path": "airNeuf",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température air neuf"
+    },
+    {
+      "id": "demo-bacnet-11",
+      "connection_id": "automateCVC",
+      "address": "analog-input:11/present-value",
+      "context_path": "cta.temperatureSoufflage",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température soufflage"
+    },
+    {
+      "id": "demo-bacnet-12",
+      "connection_id": "automateCVC",
+      "address": "analog-input:12/present-value",
+      "context_path": "cta.temperatureExtraction",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température air extrait"
+    },
+    {
+      "id": "demo-bacnet-13",
+      "connection_id": "automateCVC",
+      "address": "analog-input:13/present-value",
+      "context_path": "cta.pressionSoufflage",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Pression de soufflage"
+    },
+    {
+      "id": "demo-bacnet-14",
+      "connection_id": "automateCVC",
+      "address": "binary-value:14/present-value",
+      "context_path": "cta.ventilateur",
+      "direction": "read",
+      "io_type": "bool",
+      "deadband": 0,
+      "description": "Ventilateur de soufflage"
+    },
+    {
+      "id": "demo-bacnet-15",
+      "connection_id": "automateCVC",
+      "address": "binary-value:15/present-value",
+      "context_path": "cta.ventilateurReprise",
+      "direction": "read",
+      "io_type": "bool",
+      "deadband": 0,
+      "description": "Ventilateur de reprise"
+    },
+    {
+      "id": "demo-bacnet-20",
+      "connection_id": "automateCVC",
+      "address": "analog-input:20/present-value",
+      "context_path": "sousStation.temperatureAllerPrimaire",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température aller primaire"
+    },
+    {
+      "id": "demo-bacnet-21",
+      "connection_id": "automateCVC",
+      "address": "analog-input:21/present-value",
+      "context_path": "sousStation.temperatureRetourPrimaire",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température retour primaire"
+    },
+    {
+      "id": "demo-bacnet-22",
+      "connection_id": "automateCVC",
+      "address": "analog-input:22/present-value",
+      "context_path": "sousStation.temperatureAllerSecondaire",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température aller secondaire"
+    },
+    {
+      "id": "demo-bacnet-23",
+      "connection_id": "automateCVC",
+      "address": "analog-input:23/present-value",
+      "context_path": "sousStation.temperatureRetourSecondaire",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température retour secondaire"
+    },
+    {
+      "id": "demo-bacnet-24",
+      "connection_id": "automateCVC",
+      "address": "binary-value:24/present-value",
+      "context_path": "sousStation.circulateur",
+      "direction": "read",
+      "io_type": "bool",
+      "deadband": 0,
+      "description": "Circulateur chauffage"
+    },
+    {
+      "id": "demo-bacnet-25",
+      "connection_id": "automateCVC",
+      "address": "analog-input:25/present-value",
+      "context_path": "sousStation.temperatureAllerAnnexe",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température aller secondaire annexe"
+    },
+    {
+      "id": "demo-bacnet-26",
+      "connection_id": "automateCVC",
+      "address": "binary-value:26/present-value",
+      "context_path": "sousStation.circulateurAnnexe",
+      "direction": "read",
+      "io_type": "bool",
+      "deadband": 0,
+      "description": "Circulateur chauffage annexe"
+    },
+    {
+      "id": "demo-bacnet-27",
+      "connection_id": "automateCVC",
+      "address": "analog-input:27/present-value",
+      "context_path": "sousStation.ouvertureVannePrincipale",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Ouverture vanne principale"
+    },
+    {
+      "id": "demo-bacnet-28",
+      "connection_id": "automateCVC",
+      "address": "analog-input:28/present-value",
+      "context_path": "sousStation.ouvertureVanneAnnexe",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Ouverture vanne annexe"
+    },
+    {
+      "id": "demo-bacnet-horaires-4-etat",
+      "connection_id": "automateCVC",
+      "address": "schedule:4/present-value",
+      "context_path": "cta.etatProgrammation",
+      "direction": "read",
+      "io_type": "int",
+      "deadband": 0,
+      "description": "État horaire CTA"
+    },
+    {
+      "id": "demo-bacnet-horaires-5-etat",
+      "connection_id": "automateCVC",
+      "address": "schedule:5/present-value",
+      "context_path": "sousStation.etatProgrammation",
+      "direction": "read",
+      "io_type": "int",
+      "deadband": 0,
+      "description": "État horaire Sous-station"
+    },
+    {
+      "id": "demo-bacnet-16",
+      "connection_id": "automateCVC",
+      "address": "analog-input:16/present-value",
+      "context_path": "cta.vitesseVentilateur",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse ventilateur de soufflage"
+    },
+    {
+      "id": "demo-bacnet-17",
+      "connection_id": "automateCVC",
+      "address": "analog-input:17/present-value",
+      "context_path": "cta.vitesseVentilateurReprise",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse ventilateur de reprise"
+    },
+    {
+      "id": "demo-bacnet-29",
+      "connection_id": "automateCVC",
+      "address": "analog-input:29/present-value",
+      "context_path": "sousStation.vitesseCirculateur",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse circulateur principal"
+    },
+    {
+      "id": "demo-bacnet-30",
+      "connection_id": "automateCVC",
+      "address": "analog-input:30/present-value",
+      "context_path": "sousStation.vitesseCirculateurAnnexe",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse circulateur annexe"
+    },
+    {
+      "id": "modbus-compteur-10-100",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR100:FLOAT32:BE",
+      "context_path": "compteurCTA.tensionL1",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L1"
+    },
+    {
+      "id": "modbus-compteur-10-102",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR102:FLOAT32:BE",
+      "context_path": "compteurCTA.tensionL2",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L2"
+    },
+    {
+      "id": "modbus-compteur-10-104",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR104:FLOAT32:BE",
+      "context_path": "compteurCTA.tensionL3",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L3"
+    },
+    {
+      "id": "modbus-compteur-10-106",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR106:FLOAT32:BE",
+      "context_path": "compteurCTA.courantL1",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L1"
+    },
+    {
+      "id": "modbus-compteur-10-108",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR108:FLOAT32:BE",
+      "context_path": "compteurCTA.courantL2",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L2"
+    },
+    {
+      "id": "modbus-compteur-10-110",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR110:FLOAT32:BE",
+      "context_path": "compteurCTA.courantL3",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L3"
+    },
+    {
+      "id": "modbus-compteur-10-112",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR112:FLOAT32:BE",
+      "context_path": "compteurCTA.frequence",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Fréquence"
+    },
+    {
+      "id": "modbus-compteur-10-114",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR114:FLOAT32:BE",
+      "context_path": "compteurCTA.facteurPuissance",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Facteur de puissance"
+    },
+    {
+      "id": "modbus-compteur-10-116",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR116:FLOAT32:BE",
+      "context_path": "compteurCTA.puissanceActive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance active"
+    },
+    {
+      "id": "modbus-compteur-10-118",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR118:FLOAT32:BE",
+      "context_path": "compteurCTA.puissanceReactive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance réactive"
+    },
+    {
+      "id": "modbus-compteur-10-120",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR120:FLOAT32:BE",
+      "context_path": "compteurCTA.puissanceApparente",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance apparente"
+    },
+    {
+      "id": "modbus-compteur-10-122",
+      "connection_id": "compteurModbusCTA",
+      "address": "IR122:FLOAT64:BE",
+      "context_path": "compteurCTA.energieActive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Énergie active"
+    },
+    {
+      "id": "modbus-compteur-11-100",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR100:FLOAT32:BE",
+      "context_path": "compteurSousStation.tensionL1",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L1"
+    },
+    {
+      "id": "modbus-compteur-11-102",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR102:FLOAT32:BE",
+      "context_path": "compteurSousStation.tensionL2",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L2"
+    },
+    {
+      "id": "modbus-compteur-11-104",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR104:FLOAT32:BE",
+      "context_path": "compteurSousStation.tensionL3",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Tension L3"
+    },
+    {
+      "id": "modbus-compteur-11-106",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR106:FLOAT32:BE",
+      "context_path": "compteurSousStation.courantL1",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L1"
+    },
+    {
+      "id": "modbus-compteur-11-108",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR108:FLOAT32:BE",
+      "context_path": "compteurSousStation.courantL2",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L2"
+    },
+    {
+      "id": "modbus-compteur-11-110",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR110:FLOAT32:BE",
+      "context_path": "compteurSousStation.courantL3",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Courant L3"
+    },
+    {
+      "id": "modbus-compteur-11-112",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR112:FLOAT32:BE",
+      "context_path": "compteurSousStation.frequence",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Fréquence"
+    },
+    {
+      "id": "modbus-compteur-11-114",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR114:FLOAT32:BE",
+      "context_path": "compteurSousStation.facteurPuissance",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Facteur de puissance"
+    },
+    {
+      "id": "modbus-compteur-11-116",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR116:FLOAT32:BE",
+      "context_path": "compteurSousStation.puissanceActive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance active"
+    },
+    {
+      "id": "modbus-compteur-11-118",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR118:FLOAT32:BE",
+      "context_path": "compteurSousStation.puissanceReactive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance réactive"
+    },
+    {
+      "id": "modbus-compteur-11-120",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR120:FLOAT32:BE",
+      "context_path": "compteurSousStation.puissanceApparente",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Puissance apparente"
+    },
+    {
+      "id": "modbus-compteur-11-122",
+      "connection_id": "compteurModbusSousStation",
+      "address": "IR122:FLOAT64:BE",
+      "context_path": "compteurSousStation.energieActive",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Énergie active"
+    },
+    {
+      "id": "demo-bacnet-31",
+      "connection_id": "automateCVC",
+      "address": "analog-input:31/present-value",
+      "context_path": "temperatureAllerEauGlacee",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température aller eau glacée"
+    },
+    {
+      "id": "demo-bacnet-32",
+      "connection_id": "automateCVC",
+      "address": "analog-input:32/present-value",
+      "context_path": "temperatureRetourEauGlacee",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température retour eau glacée"
+    },
+    {
+      "id": "demo-bacnet-33",
+      "connection_id": "automateCVC",
+      "address": "binary-value:33/present-value",
+      "context_path": "circulateurEauGlacee",
+      "direction": "read",
+      "io_type": "bool",
+      "deadband": 0,
+      "description": "Marche circulateur eau glacée"
+    },
+    {
+      "id": "demo-bacnet-34",
+      "connection_id": "automateCVC",
+      "address": "analog-input:34/present-value",
+      "context_path": "vitesseCirculateurEauGlacee",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse circulateur eau glacée"
+    },
+    {
+      "id": "demo-bacnet-35",
+      "connection_id": "automateCVC",
+      "address": "multi-state-value:35/present-value",
+      "context_path": "alarmesProductionFroid.etatGroupeFroid1",
+      "direction": "read",
+      "io_type": "int",
+      "deadband": 0,
+      "description": "État groupe froid 1"
+    },
+    {
+      "id": "demo-bacnet-36",
+      "connection_id": "automateCVC",
+      "address": "analog-input:36/present-value",
+      "context_path": "vitesseVentilateursGroupeFroid1",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse ventilateurs groupe froid 1"
+    },
+    {
+      "id": "demo-bacnet-37",
+      "connection_id": "automateCVC",
+      "address": "multi-state-value:37/present-value",
+      "context_path": "alarmesProductionFroid.etatGroupeFroid2",
+      "direction": "read",
+      "io_type": "int",
+      "deadband": 0,
+      "description": "État groupe froid 2"
+    },
+    {
+      "id": "demo-bacnet-38",
+      "connection_id": "automateCVC",
+      "address": "analog-input:38/present-value",
+      "context_path": "vitesseVentilateursGroupeFroid2",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Vitesse ventilateurs groupe froid 2"
     }
   ],
   "legacy_bacnet_links_imported": false

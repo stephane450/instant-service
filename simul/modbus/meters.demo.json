@@ -1,0 +1,130 @@
+{
+  "points": [
+    {
+      "table": "IR",
+      "address": 100,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "voltage_l1"
+    },
+    {
+      "table": "IR",
+      "address": 102,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "voltage_l2"
+    },
+    {
+      "table": "IR",
+      "address": 104,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "voltage_l3"
+    },
+    {
+      "table": "IR",
+      "address": 106,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "current_l1"
+    },
+    {
+      "table": "IR",
+      "address": 108,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "current_l2"
+    },
+    {
+      "table": "IR",
+      "address": 110,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "current_l3"
+    },
+    {
+      "table": "IR",
+      "address": 112,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "frequency"
+    },
+    {
+      "table": "IR",
+      "address": 114,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "power_factor"
+    },
+    {
+      "table": "IR",
+      "address": 116,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "active_power"
+    },
+    {
+      "table": "IR",
+      "address": 118,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "reactive_power"
+    },
+    {
+      "table": "IR",
+      "address": 120,
+      "format": "FLOAT32",
+      "order": "BE",
+      "metric": "apparent_power"
+    },
+    {
+      "table": "IR",
+      "address": 122,
+      "format": "FLOAT64",
+      "order": "BE",
+      "metric": "active_energy"
+    }
+  ],
+  "devices": [
+    {
+      "unit_id": 10,
+      "name": "Centrale CTA",
+      "rated_kw": 24,
+      "nominal_voltage": 231,
+      "nominal_frequency": 50,
+      "power_factor": [
+        0.86,
+        0.98
+      ],
+      "initial_kwh": 1842,
+      "load": {
+        "mode": "sine",
+        "range": [
+          0.24,
+          0.9
+        ],
+        "period_seconds": 45
+      }
+    },
+    {
+      "unit_id": 11,
+      "name": "Centrale Sous-station",
+      "rated_kw": 38,
+      "nominal_voltage": 229,
+      "nominal_frequency": 50,
+      "power_factor": [
+        0.87,
+        0.97
+      ],
+      "initial_kwh": 2935,
+      "load": {
+        "mode": "triangle",
+        "range": [
+          0.34,
+          0.84
+        ],
+        "period_seconds": 67
+      }
+    }
+  ]
+}

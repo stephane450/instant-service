@@ -6,6 +6,12 @@
     "title": "Configurer un StateScheduler"
   },
   {
+    "id": "acquisition.overview",
+    "source": "docs/acquisition/WEB_GUIDE.md",
+    "page": "acquisition/index.html",
+    "title": "Configurer l’acquisition terrain"
+  },
+  {
     "id": "designer.expressions",
     "source": "docs/designer/EXPRESSIONS.md",
     "page": "designer/expressions.html",

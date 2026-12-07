@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Configurer l’acquisition terrain</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="/common/help-document.css" />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#configurer-lacquisition-terrain"
+id="toc-configurer-lacquisition-terrain">Configurer l’acquisition
+terrain</a>
+<ul>
+<li><a href="#connexions" id="toc-connexions">Connexions</a></li>
+<li><a href="#identifiants" id="toc-identifiants">Identifiants</a></li>
+<li><a href="#mappings" id="toc-mappings">Mappings</a></li>
+<li><a href="#vérifier-un-relevé" id="toc-vérifier-un-relevé">Vérifier
+un relevé</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="configurer-lacquisition-terrain">Configurer l’acquisition
+terrain</h1>
+<p>Une <strong>connexion</strong> décrit comment joindre un équipement.
+Un <strong>mapping</strong> associe une adresse de cet équipement à un
+point du contexte du projet.</p>
+<h2 id="connexions">Connexions</h2>
+<ol type="1">
+<li>Dans <strong>Connexions</strong>, cliquez sur <strong>Nouvelle
+connexion</strong>.</li>
+<li>Saisissez un identifiant conforme à la <a href="#identifiants">règle
+d’identification</a> et un nom qui vous aide à reconnaître
+l’équipement.</li>
+<li>Choisissez le protocole et renseignez ses paramètres. En Modbus TCP,
+indiquez l’hôte, le port, l’Unit ID et les trames de lecture
+nécessaires. En BACnet/IP, indiquez l’adresse et le port de
+l’équipement.</li>
+<li>Cochez <strong>Activée</strong>, puis enregistrez.</li>
+</ol>
+<p>La colonne <strong>Diagnostic connexion</strong> indique l’état de la
+liaison. Si une valeur manque alors que la connexion est établie,
+consultez le diagnostic du mapping correspondant.</p>
+<h2 id="identifiants">Identifiants</h2>
+<p>L’<strong>identifiant</strong> est la clé utilisée par les mappings
+et les expressions. Il se compose de lettres ASCII, de chiffres et du
+caractère <code>_</code>. Il commence par une lettre ou par
+<code>_</code>. Les mots réservés du langage IS et le préfixe
+<code>_connection_</code> sont interdits.</p>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>automateCVC</code> ou <code>compteur_1</code></td>
+<td>Identifiant accepté</td>
+</tr>
+<tr>
+<td><code>automate-cvc</code>, <code>1compteur</code> ou
+<code>café</code></td>
+<td>Identifiant refusé</td>
+</tr>
+<tr>
+<td><code>if</code> ou <code>_connection_123</code></td>
+<td>Identifiant réservé</td>
+</tr>
+<tr>
+<td><strong>Centrale Énergie – Nord</strong></td>
+<td>Nom affiché accepté</td>
+</tr>
+</tbody>
+</table>
+<p>Le <strong>nom affiché</strong> reste libre et peut contenir des
+espaces, des accents et de la ponctuation. Le changer conserve les
+liaisons existantes. Par exemple, une connexion identifiée par
+<code>automateCVC</code> expose
+<code>communications.automateCVC.state</code> dans les bindings.</p>
+<p>Une connexion enregistrée avec un identifiant invalide reste arrêtée.
+Pour la corriger dans la configuration du projet, remplacez
+l’identifiant dans <code>acquisition_connections.json</code>, ses
+références dans <code>acquisition_mappings.json</code> et dans les
+bindings des vues concernées.</p>
+<h2 id="mappings">Mappings</h2>
+<ol type="1">
+<li>Dans <strong>Mappings</strong>, choisissez <strong>Nouveau
+mapping</strong> ou <strong>Assistant de création</strong> pour
+parcourir les points d’une connexion.</li>
+<li>Renseignez la connexion, l’adresse terrain, le chemin du contexte et
+le type de mesure. Pour alimenter un affichage, choisissez
+<strong>Lecture</strong>.</li>
+<li>Enregistrez le mapping dans le brouillon, puis cliquez sur
+<strong>Valider et appliquer</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Exemple d’adresse</th>
+<th>Utilisation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IR116:FLOAT32:BE</code></td>
+<td>Lire une puissance sur un registre d’entrée Modbus</td>
+</tr>
+<tr>
+<td><code>analog-input:10/present-value</code></td>
+<td>Lire la valeur courante d’une sonde BACnet</td>
+</tr>
+<tr>
+<td><code>schedule:4</code></td>
+<td>Lier un planning BACnet entier à un StateScheduler</td>
+</tr>
+</tbody>
+</table>
+<p>Pour une mesure mappée sur <code>compteurCTA.puissanceActive</code>,
+une vue peut afficher <code>compteurCTA.puissanceActive.data</code>. La
+propriété <code>compteurCTA.puissanceActive.quality</code> indique la
+qualité de la mesure. La mise à l’échelle convertit la valeur brute en
+unité d’ingénierie. Le <strong>deadband</strong> filtre les petites
+variations.</p>
+<h2 id="vérifier-un-relevé">Vérifier un relevé</h2>
+<ul>
+<li>Vérifiez que la connexion est activée et consultez son
+diagnostic.</li>
+<li>Contrôlez l’adresse, la trame de lecture éventuelle, le type et le
+sens du mapping. Utilisez <strong>Vérifier l’adresse</strong> lorsque
+cette commande est disponible pour le protocole.</li>
+<li>Si le mapping est en brouillon, validez et appliquez les
+modifications. Vérifiez ensuite sa dernière lecture et les erreurs
+signalées.</li>
+</ul>
+</body>
+</html>

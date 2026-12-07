@@ -259,6 +259,8 @@ class DesignerPropertiesPanel {
         }
         html += `</div>`;
 
+        html += this.rotationAnimationControls(shape);
+
         if (shape.componentType === 'alarmBanner') {
             html += `<div class="property-group"><h4>Filtres des alarmes</h4>`;
             const state = ['closed', 'normal'].includes(shape.alarmState) ? 'closed'
@@ -843,13 +845,17 @@ class DesignerPropertiesPanel {
     updateBindingsTab(panel) {
         const designer = this.designer;
         const shape = designer.selectedShape;
-        let html = '';
+        let html = this.rotationAnimationControls(shape, 'binding-');
         
         html += `<div class="property-group"><h4>Bindings de données</h4>`;
         html += `<p style="font-size: 11px; color: #7f8c8d; margin-bottom: 10px;">Lier les propriétés à des variables du contexte</p>`;
         
         // Liste des bindings existants
         const bindings = shape.bindings || {};
+        const propertyLabel = prop => {
+            if (prop === 'rotationRpm') return 'Vitesse de rotation (tr/min)';
+            return prop === 'tabId' ? 'state' : prop;
+        };
         const bindableProps = designer.getBindableProperties(shape);
         const faceplateEditor = designer.activeFaceplate ? designer.getFaceplateEditor() : null;
         const faceplateMode = Boolean(faceplateEditor?.definition);
@@ -861,7 +867,7 @@ class DesignerPropertiesPanel {
             html += `<div style="margin-bottom: 12px;">`;
             Object.entries(bindings).forEach(([prop, binding]) => {
                 html += `<div style="background: #f8f9fa; padding: 8px; margin-bottom: 6px; border-radius: 4px; display: flex; align-items: center; gap: 8px;">`;
-                html += `<span style="flex: 1; font-size: 12px;"><strong>${prop === 'tabId' ? 'state' : prop}</strong> ← ${binding.variable || binding.expression}${binding.type === 'colorSteps' ? ` (${(binding.steps?.length || 0) + 1} paliers)` : ''}</span>`;
+                html += `<span style="flex: 1; font-size: 12px;"><strong>${propertyLabel(prop)}</strong> ← ${this.escapeBindingSource(String(binding.variable || binding.expression || ''))}${binding.type === 'colorSteps' ? ` (${(binding.steps?.length || 0) + 1} paliers)` : ''}</span>`;
                 html += `<button class="btn-edit-binding" data-prop="${prop}"${mappedProperties.has(prop) ? ' disabled title="Mapping IS prioritaire"' : ''} style="background: #f39c12; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px;">✎ Modifier</button>`;
                 html += `<button class="btn-remove-binding" data-prop="${prop}" style="background: #e74c3c; color: white; border: none; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px;">×</button>`;
                 html += `</div>`;
@@ -876,7 +882,7 @@ class DesignerPropertiesPanel {
         html += `<select id="binding-property" class="flex-1">`;
         html += `<option value="">Sélectionner...</option>`;
         bindableProps.forEach(prop => {
-            html += `<option value="${prop}"${mappedProperties.has(prop) ? ' disabled' : ''}>${prop === 'tabId' ? 'state' : prop}${mappedProperties.has(prop) ? ' (mapping IS)' : ''}</option>`;
+            html += `<option value="${prop}"${mappedProperties.has(prop) ? ' disabled' : ''}>${propertyLabel(prop)}${mappedProperties.has(prop) ? ' (mapping IS)' : ''}</option>`;
         });
         html += `</select>`;
         html += `</div>`;
@@ -975,10 +981,107 @@ class DesignerPropertiesPanel {
         
         // Configurer les écouteurs pour les bindings
         designer.setupBindingsListeners();
+        this.setupRotationAnimationListeners(shape, 'binding-', panel);
+    }
+
+    rotationSpeedSource(shape) {
+        const binding = shape.bindings?.rotationRpm;
+        return String(binding?.expression ?? binding?.variable ?? shape.rotationRpm ?? 0);
+    }
+
+    escapeBindingSource(value) {
+        return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    }
+
+    rotationPivotIsCentered(shape) {
+        return shape.rotationPivotCentered ?? ((shape.rotationPivotX ?? 50) === 50
+            && (shape.rotationPivotY ?? 50) === 50);
+    }
+
+    rotationAnimationControls(shape, prefix = '') {
+        const centered = this.rotationPivotIsCentered(shape);
+        const speed = this.escapeBindingSource(this.rotationSpeedSource(shape));
+        return '<div class="property-group"><h4>Animation de rotation</h4>'
+            + this.propertyRow('Vitesse (tr/min)', prefix + 'rotationRpm', speed, 'text')
+            + this.propertyCheckboxRow('Pivot central', prefix + 'rotationPivotCentered', centered)
+            + '<div id="prop-' + prefix + 'rotationCustomPivot"' + (centered ? ' hidden' : '') + '>'
+            + this.propertyRow('Pivot horizontal (%)', prefix + 'rotationPivotX', shape.rotationPivotX ?? 50, 'number', 0, 100, 'any')
+            + this.propertyRow('Pivot vertical (%)', prefix + 'rotationPivotY', shape.rotationPivotY ?? 50, 'number', 0, 100, 'any')
+            + '</div></div>';
+    }
+
+    setupRotationAnimationListeners(shape, prefix = '', panel = null) {
+        const designer = this.designer;
+        const field = property => {
+            const id = 'prop-' + prefix + property;
+            return panel ? panel.querySelector('#' + id) : document.getElementById(id);
+        };
+        const other = property => document.getElementById('prop-' + (prefix ? '' : 'binding-') + property);
+        const save = () => {
+            designer.saveState();
+            designer.render();
+        };
+
+        const speed = field('rotationRpm');
+        const applySpeed = () => {
+            if (designer.selectedShape !== shape) return;
+            const source = speed.value.trim();
+            const rpm = Number(source);
+            if (Number.isFinite(rpm)) {
+                shape.rotationRpm = rpm;
+                if (shape.bindings) delete shape.bindings.rotationRpm;
+            } else {
+                // Une valeur non résolue laisse le rotor à l'arrêt jusqu'au premier relevé.
+                shape.rotationRpm = 0;
+                shape.bindings ??= {};
+                shape.bindings.rotationRpm = { type: 'expression', expression: source };
+            }
+            speed.value = this.rotationSpeedSource(shape);
+            const counterpart = other('rotationRpm');
+            if (counterpart) counterpart.value = speed.value;
+            save();
+            designer.updatePropertiesPanel();
+        };
+        speed?.addEventListener('change', applySpeed);
+        if (speed?.parentElement) {
+            speed.parentElement.appendChild(this.symbolProperties.browseButton(
+                speed, { name: 'la vitesse de rotation' }, applySpeed,
+                () => designer.selectedShape === shape && speed.isConnected,
+            ));
+        }
+
+        const centered = field('rotationPivotCentered');
+        centered?.addEventListener('change', () => {
+            if (designer.selectedShape !== shape) return;
+            shape.rotationPivotCentered = centered.checked;
+            const counterpart = other('rotationPivotCentered');
+            if (counterpart) counterpart.checked = centered.checked;
+            for (const section of [field('rotationCustomPivot'), other('rotationCustomPivot')]) {
+                if (section) section.hidden = centered.checked;
+            }
+            save();
+        });
+
+        for (const property of ['rotationPivotX', 'rotationPivotY']) {
+            const input = field(property);
+            input?.addEventListener('change', () => {
+                if (designer.selectedShape !== shape) return;
+                const value = input.valueAsNumber;
+                if (!Number.isFinite(value) || !input.validity.valid) {
+                    input.value = shape[property] ?? 50;
+                    return;
+                }
+                shape[property] = value;
+                const counterpart = other(property);
+                if (counterpart) counterpart.value = value;
+                save();
+            });
+        }
     }
 
     getBindableProperties(shape) {
-        const baseProps = ['x', 'y', 'opacity', 'visibility', 'fill', 'stroke'];
+        const baseProps = ['x', 'y', 'opacity', 'visibility', 'fill', 'stroke', 'rotationRpm'];
         
         switch (shape.type) {
             case 'symbol':
@@ -998,8 +1101,7 @@ class DesignerPropertiesPanel {
             case 'arc':
                 return [...baseProps, 'r', 'startAngle', 'endAngle'];
             case 'group':
-                // Les groupes peuvent avoir opacity et visibility
-                return ['opacity', 'visibility'];
+                return ['opacity', 'visibility', 'rotationRpm'];
             default:
                 return baseProps;
         }
@@ -1692,6 +1794,7 @@ class DesignerPropertiesPanel {
         }
         
         const shape = designer.selectedShape;
+        this.setupRotationAnimationListeners(shape);
         const visibility = document.getElementById('prop-visibility');
         visibility?.addEventListener('change', () => {
             if (designer.selectedShape !== shape) return;
@@ -1806,7 +1909,8 @@ class DesignerPropertiesPanel {
         }
         
         const props = [...new Set([...Object.keys(shape), 'locked', 'gradientColor1', 'gradientColor2', 'gradientAngle', 'strokeDasharray'])]
-            .filter(k => k !== 'id' && k !== 'type' && k !== 'points' && k !== 'visibility');
+            .filter(k => k !== 'id' && k !== 'type' && k !== 'points' && k !== 'visibility'
+                && !['rotationRpm', 'rotationPivotCentered', 'rotationPivotX', 'rotationPivotY'].includes(k));
         
         for (const prop of props) {
             const input = document.getElementById(`prop-${prop}`);

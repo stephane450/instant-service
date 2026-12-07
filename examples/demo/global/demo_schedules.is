@@ -1,5 +1,5 @@
 global demo_schedules {
-    cal: StateScheduler {};
+    horairesCTA: StateScheduler {};
     td3: StateScheduler {
         holidays: vacances
     };

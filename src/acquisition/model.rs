@@ -19,6 +19,21 @@
 use serde::{Deserialize, Serialize};
 use std::convert::TryFrom;
 
+/// Un identifiant de connexion doit pouvoir servir directement de clé sous communications.
+pub(crate) fn validate_connection_id(id: &str) -> Result<(), &'static str> {
+    use crate::lexer::{Lexer, Token};
+
+    let mut tokens = Lexer::new(id);
+    if !id.starts_with("_connection_")
+        && matches!(tokens.next(), Some(Ok((0, Token::Identifier(_), end))) if end == id.len())
+        && tokens.next().is_none()
+    {
+        Ok(())
+    } else {
+        Err("Identifiant de connexion invalide : utilisez des lettres sans accent, des chiffres ou des traits de soulignement, sans commencer par un chiffre. Les mots réservés et le préfixe _connection_ sont interdits. Exemple : automateCVC.")
+    }
+}
+
 /// Type de mesure obligatoire pour un mapping d'acquisition.
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]

@@ -25,7 +25,21 @@ tests/output/
 !/simul/bacnet/README.md
 !/simul/bacnet/requirements.txt
 !/simul/bacnet/scheduler.py
+!/simul/bacnet/points.py
+!/simul/bacnet/points.demo.json
 !/simul/bacnet/start.sh
+!/simul/bacnet/start.ps1
+!/simul/.gitignore
+!/simul/README.md
+!/simul/modbus/
+/simul/modbus/*
+!/simul/modbus/server.py
+!/simul/modbus/meters.py
+!/simul/modbus/meters.demo.json
+!/simul/modbus/requirements.txt
+!/simul/modbus/test_server.py
+!/simul/modbus/start.sh
+!/simul/modbus/start.ps1
 /vendor/opcua-0.12.0/pki_user_name_pass_token/
 /tests-archive/
 /data/ai/index.db
@@ -34,3 +48,4 @@ tests/output/
 /.idea/
 /.vscode/
 /.cargo/
+/refresh-demo-project.ps1

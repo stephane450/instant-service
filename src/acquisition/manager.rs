@@ -367,6 +367,11 @@ impl AcquisitionManager {
             .lock()
             .unwrap()
             .insert(connection.id.clone(), reporter.clone());
+        if let Err(error) = super::model::validate_connection_id(&connection.id) {
+            reporter.all("connection", Some(error.to_owned()));
+            eprintln!("[ERREUR] Acquisition : connexion '{}' refusée : {error}", connection.id);
+            return;
+        }
         crate::runtime::system_communications::upsert(&mut self.context.lock().unwrap(), &connection, &reporter);
         if !connection.enabled {
             return;

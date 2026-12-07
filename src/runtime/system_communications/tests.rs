@@ -202,27 +202,46 @@ fn system_communications_manager_creates_updates_and_removes_disabled_connection
     assert!(manager.connection_status().is_empty());
 }
 #[test]
-fn system_communications_path_keys_are_stable_valid_and_collision_free() {
-    let ids = [
-        "plc",
-        "plc-a",
-        "plc_a",
-        "if",
-        "1",
-        "",
-        "a.b",
-        "_connection_6966",
-    ];
-    let keys: std::collections::HashSet<_> = ids.iter().map(|id| path_key(id)).collect();
-    assert_eq!(keys.len(), ids.len());
-    assert_eq!(path_key("plc"), "plc");
-    for key in keys {
-        assert!(matches!(
-            crate::lexer::Lexer::new(&key).next(),
-            Some(Ok((0, crate::lexer::Token::Identifier(_), _)))
-        ));
+fn system_communications_reject_invalid_connection_keys_without_aliases() {
+    use crate::acquisition::model::validate_connection_id;
+
+    let mut ctx = Context::new();
+    for id in ["plc", "plcA", "plc_a", "_plc"] {
+        assert!(validate_connection_id(id).is_ok(), "{id}");
     }
+    for id in ["plc-a", "if", "true", "1plc", "", "a.b", "_connection_6966", " plc", "café"] {
+        assert!(validate_connection_id(id).is_err(), "{id}");
+        let mut connection = config();
+        connection.id = id.into();
+        let reporter = RuntimeReporter::for_connection(id, &[], true);
+        upsert(&mut ctx, &connection, &reporter);
+    }
+    let Value::Template(root) = ctx.get_value_by_path("communications").unwrap() else {
+        panic!("Instance communications attendue");
+    };
+    assert!(root.lock().unwrap().fields.is_empty());
 }
+
+#[test]
+fn system_communications_reject_invalid_enabled_connections_before_start() {
+    let context = Arc::new(Mutex::new(Context::new()));
+    let manager = AcquisitionManager::new(DriverRegistry::new(), context.clone());
+    let mut invalid = config();
+    invalid.id = "plc-a".into();
+    invalid.enabled = true;
+    manager.start_connection(invalid, vec![]);
+
+    let statuses = manager.connection_status();
+    assert_eq!(statuses.len(), 1);
+    assert_eq!(statuses[0].state, "error");
+    assert!(statuses[0].errors["connection"].contains("Identifiant de connexion invalide"));
+    let root = context.lock().unwrap().get_value_by_path("communications").unwrap();
+    let Value::Template(root) = root else {
+        panic!("Instance communications attendue");
+    };
+    assert!(root.lock().unwrap().fields.is_empty());
+}
+
 #[test]
 fn system_communications_monaco_metadata_matches_shared_contract() {
     let fixture: serde_json::Value = serde_json::from_str(include_str!(

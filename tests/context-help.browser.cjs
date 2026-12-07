@@ -13,7 +13,8 @@ const chrome = [process.env.ENERGY_TEST_CHROME,
 if (!chrome) throw Error('Définir ENERGY_TEST_CHROME vers Chromium.');
 const index = fs.readFileSync(path.join(root, 'web/energy/index.html'), 'utf8');
 const button = index.match(/<button id="readingsHelp"[^>]*>.*?<\/button>/)[0];
-const contexts = [index, fs.readFileSync(path.join(root, 'web/energy/public.html'), 'utf8')]
+const contexts = [index, ...['energy/public.html', 'acquisition/index.html'].map(page =>
+    fs.readFileSync(path.join(root, 'web', page), 'utf8'))]
     .flatMap(html => [...html.matchAll(/<button\b[^>]*data-help-guide="[^"]+"[^>]*>.*?<\/button>/g)].map(match => match[0]))
     .filter(html => !html.includes('id="readingsHelp"')).join('\n');
 let fail = false;

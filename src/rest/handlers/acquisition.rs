@@ -185,12 +185,8 @@ pub async fn create_connection_handler(
 ) -> Result<Json<ConnectionConfig>, (StatusCode, String)> {
     auth.require_builtin("acquisition.edit_connections")?;
     let _write = configuration_write()?;
-    if payload.id.trim().is_empty() {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            "L'identifiant de connexion est requis".to_string(),
-        ));
-    }
+    acquisition::model::validate_connection_id(&payload.id)
+        .map_err(|error| (StatusCode::BAD_REQUEST, error.to_owned()))?;
     let mut connections = load_connections();
     if connections.connections.iter().any(|c| c.id == payload.id) {
         return Err((
@@ -219,6 +215,8 @@ pub async fn update_connection_handler(
     auth.require_builtin("acquisition.edit_connections")?;
     let _write = configuration_write()?;
     payload.id = id.clone();
+    acquisition::model::validate_connection_id(&payload.id)
+        .map_err(|error| (StatusCode::BAD_REQUEST, error.to_owned()))?;
 
     let mut connections = load_connections();
     if connections.connections.iter().any(|connection| {

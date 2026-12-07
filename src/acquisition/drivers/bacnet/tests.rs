@@ -246,7 +246,7 @@ async fn acquisition_bacnet_interoperates_with_bacpypes3() {
         ("analog-input:1", "Temperature"),
         ("binary-value:2", "Ventilation"),
         ("multi-state-value:3", "Mode"),
-        ("schedule:4", "Horaires de confort"),
+        ("schedule:4", "Horaires CTA"),
     ] {
         let candidate = browse
             .candidates
@@ -389,11 +389,7 @@ async fn acquisition_bacnet_interoperates_with_bacpypes3() {
             .iter()
             .map(|entry| (entry.time.as_str(), entry.state))
             .collect::<Vec<_>>(),
-        [
-            ("00:00:00.00", Some(0)),
-            ("09:15:00.00", Some(1)),
-            ("17:30:00.00", Some(0))
-        ]
+        [("09:15:00.00", Some(1)), ("17:30:00.00", Some(0))]
     );
     assert_eq!(reread.default, schedule.default);
 
@@ -448,4 +444,60 @@ async fn acquisition_bacnet_interoperates_with_bacpypes3() {
         schedule::read(&client, target, 1).await.unwrap().weekly,
         schedule.weekly
     );
+}
+
+#[test]
+fn acquisition_bacnet_week_rejects_unspecified_hundredths() {
+    use rustbac_client::ClientDataValue as Value;
+    let week = |hundredths| {
+        let mut days = vec![Value::Constructed { tag_num: 0, values: vec![] }; 7];
+        let time = rustbac_core::types::Time {
+            hour: 8,
+            minute: 0,
+            second: 0,
+            hundredths,
+        };
+        days[0] = Value::Constructed {
+            tag_num: 0,
+            values: vec![Value::Time(time), Value::Signed(1)],
+        };
+        Value::Constructed { tag_num: 3, values: days }
+    };
+    assert!(schedule::transitions(&week(99)).is_ok());
+    assert!(schedule::transitions(&week(255)).is_err());
+}
+
+#[tokio::test]
+#[ignore = "nécessite le simulateur avec --exercise-week-readback"]
+async fn acquisition_bacnet_week_verifies_normalized_simulator_readback() {
+    use crate::statescheduler::statescheduler::TimeOfDay;
+
+    let endpoint =
+        std::env::var("BACNET_SIMULATOR_ENDPOINT").unwrap_or_else(|_| "127.0.0.1:47808".into());
+    let client = wire::Client::connect(endpoint.parse().unwrap()).await.unwrap();
+    let mut week: [schedule_link::Day; 7] = std::array::from_fn(|_| Vec::new());
+    week[0] = vec![
+        (TimeOfDay::MIDNIGHT, Some(0)),
+        (TimeOfDay::parse("08:00:15.25").unwrap(), Some(1)),
+        (TimeOfDay::parse("08:00:15.26").unwrap(), Some(1)),
+        (TimeOfDay::parse("08:00:15.27").unwrap(), Some(0)),
+    ];
+    let normalized = ObjectId::new(ObjectType::Schedule, 4);
+    let actual = schedule_link::write_and_verify(&client, normalized, &week)
+        .await
+        .unwrap();
+    assert_eq!(
+        actual[0]
+            .iter()
+            .map(|entry| entry.time.as_str())
+            .collect::<Vec<_>>(),
+        ["08:00:15.25", "08:00:15.27"],
+    );
+    assert_eq!(actual[0][1].state, None);
+
+    let shifted = ObjectId::new(ObjectType::Schedule, 5);
+    let error = schedule_link::write_and_verify(&client, shifted, &week)
+        .await
+        .unwrap_err();
+    assert!(error.contains("diffère du planning envoyé"), "{error}");
 }

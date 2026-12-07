@@ -21,7 +21,7 @@ mod schema;
 #[cfg(test)]
 mod tests;
 
-pub use connections::{load_configured, path_key, preserve, remove, upsert};
+pub use connections::{load_configured, preserve, remove, upsert};
 pub use schema::{
     install, is_managed_type, is_reserved_name, COMMUNICATION_TYPE, READ_ONLY, ROOT_TYPE,
 };
