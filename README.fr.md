@@ -8,7 +8,7 @@ Plateforme open source d’automatisation industrielle, de supervision Web (SCAD
 
 Développé principalement en **Rust**, InstantService réunit l’acquisition des données, la logique applicative, la représentation graphique et l’analyse énergétique autour d’un même modèle objet industriel.
 
-![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/github/v/release/stephane450/instant-service?label=Windows%20x64%20ZIP)](https://github.com/stephane450/instant-service/releases/latest/download/instant-service-windows-x64.zip)
+![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/badge/Windows%20x64-ZIP-blue)](https://github.com/stephane450/instant-service/releases/latest)
 
 [Modèle objet](#une-installation-un-modèle-partagé) · [Supervision](#supervision-web-et-faceplates) · [Énergie](#energy-manager) · [Démarrer](#démarrer) · [Documentation](#documentation)
 

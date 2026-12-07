@@ -8,7 +8,7 @@ An open-source industrial automation, web-based SCADA and energy management plat
 
 Built primarily with **Rust**, InstantService brings data acquisition, application logic, graphical visualization and energy analytics together around a shared industrial object model.
 
-![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/github/v/release/stephane450/instant-service?label=Windows%20x64%20ZIP)](https://github.com/stephane450/instant-service/releases/latest/download/instant-service-windows-x64.zip)
+![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/badge/Windows%20x64-ZIP-blue)](https://github.com/stephane450/instant-service/releases/latest)
 
 [Object model](#one-installation-one-shared-model) · [SCADA](#web-scada-and-faceplates) · [Energy](#energy-manager) · [Getting started](#getting-started) · [Documentation](#documentation)
 
