@@ -15,7 +15,8 @@
  */
 use chrono::{Datelike, NaiveDate, NaiveTime, Timelike};
 use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 use super::{
     exceptions::{self, EffectivePeriod, ScheduleException},
@@ -585,7 +586,10 @@ impl StateScheduler {
         // Déterminer si la date est un jour férié (défini par l'instance Holidays uniquement)
         let mut is_holiday = false;
         if let Some(holidays_arc) = &self.holidays_ref {
-            let holidays = holidays_arc.lock().unwrap();
+            // Un verrou empoisonné ne doit pas propager la panique au planning.
+            let holidays = holidays_arc
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             if holidays.contains(date) {
                 is_holiday = true;
             }

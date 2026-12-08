@@ -21,7 +21,7 @@ use chrono::{Local, NaiveTime};
 use rustbac_client::ClientDataValue as Value;
 use rustbac_core::types::PropertyId;
 use serde_json::{json, Value as Json};
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 pub(crate) async fn clock(_context: &Mutex<Context>, name: &str) -> Result<Json, String> {
     let (endpoint, _) = schedule_link::linked_target(name)?;

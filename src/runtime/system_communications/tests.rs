@@ -19,7 +19,8 @@ use crate::acquisition::{model::ConnectionConfig, runtime::RuntimeReporter};
 use crate::ast::Value;
 use crate::context::Context;
 use crate::rest::websocket::observer::ContextObserver;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 fn config() -> ConnectionConfig {
     ConnectionConfig {
         id: "plc".into(),

@@ -126,7 +126,9 @@ async fn run(store: AlarmStore, mut queue: mpsc::UnboundedReceiver<Command>) {
                     let _ = reply.send(());
                 }
                 Command::Save(_) => {}
-                Command::Publish(publish) => publish(),
+                Command::Publish(publish) => {
+                    crate::supervision::guarded("Publication des alarmes", publish);
+                }
             }
         }
     }

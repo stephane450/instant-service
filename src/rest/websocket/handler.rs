@@ -33,7 +33,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use futures::{sink::SinkExt, stream::StreamExt};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use uuid::Uuid;
 
 /// État partagé du WebSocket

@@ -17,7 +17,7 @@
 //! Le verrou asynchrone serialise les ecritures ; SQLite reste la source durable.
 
 use std::path::Path;
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 use super::engine::{AlertEngine, RuleRuntime};
 use super::model::{

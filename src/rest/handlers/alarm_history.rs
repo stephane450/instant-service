@@ -24,7 +24,8 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 pub(crate) async fn history(
     auth: AuthUser,

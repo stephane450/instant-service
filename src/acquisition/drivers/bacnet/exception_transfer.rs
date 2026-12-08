@@ -31,10 +31,8 @@ use crate::{
 use chrono::{NaiveTime, Timelike};
 use rustbac_client::ClientDataValue as Value;
 use rustbac_core::types::{ObjectId, ObjectType, PropertyId, Time};
-use std::{
-    collections::BTreeMap,
-    sync::{Arc, Mutex},
-};
+use std::{collections::BTreeMap, sync::Arc};
+use crate::lock::Mutex;
 
 fn calendar_id(value: &Value) -> Result<ObjectId, String> {
     let Value::ContextTagged { tag_num: 1, data } = value else {

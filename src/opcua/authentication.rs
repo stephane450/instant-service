@@ -26,7 +26,8 @@ use opcua::server::{
     config::{ServerUserToken, ANONYMOUS_USER_TOKEN_ID},
     prelude::{Server, ServerBuilder},
 };
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 const PLATFORM_USERS_TOKEN_ID: &str = "platform_users";
 const CONNECT_RIGHT: &str = "opcua.connect";
@@ -96,6 +97,12 @@ fn validate_credentials(
     })
 }
 
+/// Les validateurs s'exécutent dans le serveur OPC UA : ils n'attendent jamais
+/// le contexte plus de deux secondes et refusent au-delà.
+fn auth_deadline() -> std::time::Instant {
+    std::time::Instant::now() + std::time::Duration::from_secs(2)
+}
+
 pub(super) fn configure_authentication(
     server: &Server,
     context: &Arc<Mutex<Context>>,
@@ -107,7 +114,8 @@ pub(super) fn configure_authentication(
     let auth_context = context.clone();
     state.password_validator = Some(Arc::new(move |name, password| {
         let (user, rights) = {
-            let Ok(ctx) = auth_context.lock() else {
+            let Ok(ctx) = crate::lock::lock_until(&auth_context, auth_deadline()) else {
+                eprintln!("[OPC UA] Contexte verrouillé : authentification refusée");
                 return false;
             };
             (
@@ -124,7 +132,8 @@ pub(super) fn configure_authentication(
         if name.is_empty() {
             return anonymous_write;
         }
-        let Ok(ctx) = write_context.lock() else {
+        let Ok(ctx) = crate::lock::lock_until(&write_context, auth_deadline()) else {
+            eprintln!("[OPC UA] Contexte verrouillé : écriture refusée");
             return false;
         };
         ctx.users_config.user(name).is_some_and(|user| {

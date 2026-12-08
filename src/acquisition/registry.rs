@@ -52,7 +52,8 @@ mod tests {
         AddressError, AddressHelp, ConfigError, DriverError, FieldDriver,
     };
     use crate::context::Context;
-    use std::sync::{Arc, Mutex};
+    use std::sync::Arc;
+    use crate::lock::Mutex;
     use tokio::sync::watch;
 
     struct DummyDriver;

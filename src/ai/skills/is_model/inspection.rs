@@ -25,7 +25,8 @@ use crate::{
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 pub(super) const INSPECTION_INSTRUCTIONS: &str = "
 Inspection du projet autorisée pour ce tour. Consulte uniquement ce qui est nécessaire.

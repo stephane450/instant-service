@@ -18,7 +18,8 @@
 use serde::Serialize;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, RwLock};
+use std::sync::Arc;
+use crate::lock::RwLock;
 use std::time::SystemTime;
 
 /// Métriques globales des WebSockets

@@ -35,10 +35,8 @@ use crate::context::Context;
 use address::Address;
 use serde::Deserialize;
 use std::net::SocketAddrV4;
-use std::sync::{
-    atomic::{AtomicU64, Ordering},
-    Arc, Mutex,
-};
+use std::sync::{atomic::{AtomicU64, Ordering}, Arc};
+use crate::lock::Mutex;
 use tokio::{
     sync::watch,
     time::{self, Duration, MissedTickBehavior},

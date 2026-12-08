@@ -20,7 +20,8 @@ use super::{
     BrowseError, BrowseQuery, BrowseResponse, Node, MAX_SCAN,
 };
 use crate::{ast::Value, context::Context};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 const PAGE: usize = 100;
 

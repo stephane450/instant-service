@@ -25,7 +25,8 @@ use crate::editor::model::{deploy_hot_reload, referenced_removal_error};
 use axum::http::StatusCode;
 use axum::{extract::State, Json};
 use std::io::Read;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::Instant;
 
 type AppState = (Arc<Mutex<Context>>, Arc<AiState>);

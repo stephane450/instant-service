@@ -136,7 +136,8 @@ use crate::error::CompilerError;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::thread::JoinHandle;
 
 // Fonction helper pour convertir FieldType en string
@@ -184,6 +185,12 @@ pub struct Context {
     pub spawn_tasks: Arc<Mutex<HashMap<usize, SpawnTask>>>,
     pub next_task_id: Arc<Mutex<usize>>,
     pub current_byte_pos: usize, // Position courante pour le reporting d'erreur
+    /// Échéance de l'exécution en cours, fixée par l'appel de fonction le plus
+    /// externe : une exécution ne garde jamais le contexte indéfiniment.
+    pub execution_deadline: Option<std::time::Instant>,
+    /// Vrai dans une tâche `spawn` : elle tourne sans durée maximale, car elle ne
+    /// tient pas le verrou du contexte partagé.
+    pub unbounded_execution: bool,
     pub intervals: Arc<Mutex<Vec<(String, u64)>>>, // Intervalles enregistrés (nom_fonction, intervalle_ms)
     pub websocket_observer: Option<crate::rest::websocket::observer::ContextObserver>, // Observer WebSocket pour changements de variables
     /// Compteur de génération : incrémenté à chaque hot reload de structure.
@@ -630,7 +637,7 @@ impl Context {
         if let Some(template_def) = self.templates.get(&template_name) {
             // Verrou local à cette branche : ne doit surtout pas rester posé pendant l'appel
             // aux getters builtin ci-dessous, qui reverrouillent eux-mêmes `inst_arc`
-            // (std::sync::Mutex n'est pas réentrant -> interblocage sinon).
+            // (crate::lock::Mutex n'est pas réentrant -> interblocage sinon).
             let inst = inst_arc.lock().unwrap();
             for field in &template_def.fields {
                 let current = inst.fields.get(&field.name);
@@ -1109,25 +1116,35 @@ impl Context {
     }
 
     pub(crate) fn published_native_value(instance: &TemplateInstance, field: &str) -> Option<Value> {
-        match &instance.builtin_data {
+        Self::try_published_native_value(instance, field).ok().flatten()
+    }
+
+    /// Variante qui distingue un verrou occupé (`Err`) d'un champ absent (`Ok(None)`).
+    pub(crate) fn try_published_native_value(
+        instance: &TemplateInstance,
+        field: &str,
+    ) -> Result<Option<Value>, crate::lock::Busy> {
+        Ok(match &instance.builtin_data {
             Some(BuiltinData::StateScheduler(scheduler)) => {
-                let scheduler = scheduler.try_lock().ok()?;
+                if !matches!(field, "description" | "current_state" | "current_state_name") {
+                    return Ok(None);
+                }
+                let scheduler = crate::lock::try_lock(scheduler)?;
                 match field {
                     "description" => Some(Value::String(scheduler.get_description().unwrap_or("").into())),
                     "current_state" => Some(Value::Integer(scheduler.get_current_state().unwrap_or(-1).into())),
-                    "current_state_name" => {
+                    _ => {
                         let state = scheduler.get_current_state().unwrap_or(-1);
                         Some(Value::String(scheduler.get_state_def(state)
                             .map(|definition| definition.name.clone()).unwrap_or_default()))
                     }
-                    _ => None,
                 }
             }
             Some(BuiltinData::Holidays(holidays)) if field == "name" => {
-                Some(Value::String(holidays.try_lock().ok()?.name.clone()))
+                Some(Value::String(crate::lock::try_lock(holidays)?.name.clone()))
             }
             _ => None,
-        }
+        })
     }
 
     fn validate_writable_path(&self, path: &str) -> Result<(), String> {
@@ -1336,6 +1353,8 @@ impl Context {
             spawn_tasks: Arc::new(Mutex::new(HashMap::new())),
             next_task_id: Arc::new(Mutex::new(0)),
             current_byte_pos: 0,
+            execution_deadline: None,
+            unbounded_execution: false,
             intervals: Arc::new(Mutex::new(Vec::new())),
             websocket_observer: None,
             reload_generation: Arc::new(AtomicU64::new(0)),

@@ -16,13 +16,8 @@
 use super::lifecycle::{AlarmLifecycle, Occurrence};
 use crate::ast::{MapKey, TemplateInstance, Value};
 use serde::{Deserialize, Serialize};
-use std::{
-    collections::{BTreeMap, HashMap, HashSet},
-    sync::{
-        atomic::{AtomicU64, Ordering},
-        Arc, Mutex, Weak,
-    },
-};
+use std::{collections::{BTreeMap, HashMap, HashSet}, sync::{atomic::{AtomicU64, Ordering}, Arc, Weak}};
+use crate::lock::Mutex;
 
 pub type AlarmRows = BTreeMap<Vec<String>, AlarmRow>;
 type Roots = HashMap<String, Arc<Mutex<TemplateInstance>>>;

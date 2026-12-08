@@ -20,11 +20,8 @@ use crate::{
     context::Context,
 };
 use opcua::client::prelude::*;
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-    time::{Duration, Instant},
-};
+use std::{collections::HashMap, sync::Arc, time::{Duration, Instant}};
+use crate::lock::Mutex;
 use tokio::sync::watch;
 
 mod config;
@@ -198,9 +195,13 @@ impl FieldDriver for Driver {
         let config = self.config.clone();
         let reporter = self.reporter.clone();
         let connection_name = self.connection_name.clone();
-        tokio::task::spawn_blocking(move || worker(config, mappings, context, shutdown, reporter, connection_name))
-            .await
-            .map_err(|e| DriverError(e.to_string()))?
+        match tokio::task::spawn_blocking(move || worker(config, mappings, context, shutdown, reporter, connection_name)).await {
+            Ok(result) => result,
+            // Une panique du worker est propagée pour que le superviseur relance la
+            // connexion au lieu de l'arrêter en erreur.
+            Err(error) if error.is_panic() => std::panic::resume_unwind(error.into_panic()),
+            Err(error) => Err(DriverError(error.to_string())),
+        }
     }
 }
 fn worker(

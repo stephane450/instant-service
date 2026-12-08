@@ -21,7 +21,8 @@ use super::validation::validate;
 use super::{io_error, Configuration, ConfigurationKind, ConfigurationUpdate, Error};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{io::Write, path::Path as FilePath, sync::Mutex};
+use std::{io::Write, path::Path as FilePath};
+use crate::lock::Mutex;
 
 // Sérialise le contrôle de révision, la sauvegarde et le remplacement entre requêtes.
 static WRITE_LOCK: Mutex<()> = Mutex::new(());

@@ -20,7 +20,7 @@ use chrono::{NaiveDate, SecondsFormat, Utc};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 pub struct FileLogStorage {
     path: PathBuf,

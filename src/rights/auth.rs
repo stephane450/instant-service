@@ -21,7 +21,8 @@
 
 use chrono::{DateTime, Duration, Utc};
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use uuid::Uuid;
 
 use super::rate_limit::{LoginRateLimitConfig, LoginRateLimiter};
@@ -127,11 +128,11 @@ impl SessionStore {
         self.record(crate::journal::events::login_failed(username));
     }
 
-    fn sessions(&self) -> std::sync::MutexGuard<'_, HashMap<String, AuthSession>> {
+    fn sessions(&self) -> crate::lock::MutexGuard<'_, HashMap<String, AuthSession>> {
         self.sessions.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    fn challenges(&self) -> std::sync::MutexGuard<'_, HashMap<String, PendingMfaChallenge>> {
+    fn challenges(&self) -> crate::lock::MutexGuard<'_, HashMap<String, PendingMfaChallenge>> {
         self.challenges.lock().unwrap_or_else(|e| e.into_inner())
     }
 

@@ -27,7 +27,8 @@ pub(crate) use lifecycle::{AlarmLifecycle, Occurrence, ACKNOWLEDGE_RIGHT};
 pub(crate) use store::{HistoryPage, HistoryQuery};
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::ast::{

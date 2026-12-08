@@ -12,5 +12,6 @@
     "policy": "Basic256Sha256",
     "private_key_path": "private/private.pem"
   },
-  "server_name": "InstantService OPC UA Server"
+  "server_name": "InstantService OPC UA Server",
+  "uncertain_after_secs": 10
 }

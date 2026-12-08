@@ -19,10 +19,8 @@ use super::schema::{field, COMMUNICATION_TYPE, ROOT_TYPE};
 use crate::acquisition::{model::{validate_connection_id, ConnectionConfig}, runtime::RuntimeReporter};
 use crate::ast::{FieldType, TemplateInstance, Value};
 use crate::context::Context;
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::{collections::HashMap, sync::Arc};
+use crate::lock::Mutex;
 
 /// Ajoute une connexion ou actualise ses paramètres et son suivi d’état.
 /// Réutilise l’instance existante pour conserver les références utilisateur,

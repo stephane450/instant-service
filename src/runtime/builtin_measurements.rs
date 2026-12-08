@@ -16,7 +16,8 @@
 //! Templates builtin de mesures terrain, avec qualité et horodatages Unix en microsecondes.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 use crate::acquisition::model::{FieldValue, IoType};
 use crate::ast::{

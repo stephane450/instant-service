@@ -93,9 +93,9 @@ fn nested_io_is_exposed_as_typed_data() {
     };
     let sections = sections.lock().unwrap();
     let mut instance = sections["app_state.bt1"].lock().unwrap();
-    write_field_path(&mut instance, "temperature.data", &Variant::Double(23.5), &templates).unwrap();
+    write_field_path(&mut instance, "temperature.data", &Variant::Double(23.5), &templates, std::time::Instant::now()).unwrap();
     assert_eq!(
-        write_field_path(&mut instance, "temperature.quality", &Variant::Int32(1), &templates),
+        write_field_path(&mut instance, "temperature.quality", &Variant::Int32(1), &templates, std::time::Instant::now()),
         Err(StatusCode::BadNotWritable)
     );
     assert_eq!(
@@ -407,7 +407,7 @@ fn make_server(
         .write()
         .register_namespace("urn:instantservice:loopback")
         .unwrap();
-    initial_build(&address_space, ns, ctx);
+    initial_build(&address_space, ns, ctx, std::time::Duration::from_secs(10));
     (Arc::new(OpcuaRwLock::new(server)), ns)
 }
 async fn loopback(mode: &str) {
@@ -766,5 +766,114 @@ fn system_communications_opcua_rejects_writes() {
     let reporter = crate::acquisition::runtime::RuntimeReporter::for_connection("plc", &[], false);
     crate::runtime::system_communications::upsert(&mut context, &config, &reporter);
     let crate::ast::Value::Template(root) = context.vars["communications"].clone() else { panic!() };
-    assert_eq!(super::write_field_path(&mut root.lock().unwrap(), "plc.enabled", &opcua::types::Variant::Boolean(true), &context.templates), Err(opcua::types::StatusCode::BadNotWritable));
+    assert_eq!(super::write_field_path(&mut root.lock().unwrap(), "plc.enabled", &opcua::types::Variant::Boolean(true), &context.templates, std::time::Instant::now()), Err(opcua::types::StatusCode::BadNotWritable));
+}
+
+fn scheduler_server() -> (
+    Arc<Mutex<crate::statescheduler::statescheduler::StateScheduler>>,
+    Arc<Mutex<Context>>,
+) {
+    let code = "global observation { planningObserve: StateScheduler; }";
+    let mut context = Context::with_source(code.into());
+    let ast = crate::validation::parse_code(code).unwrap();
+    crate::validation::load_code_full(&mut context, &ast).unwrap();
+    let scheduler = context.statescheduler_registry.lock().unwrap()["planningObserve"].clone();
+    scheduler
+        .lock()
+        .unwrap()
+        .add_state(1, "Confort".into(), "#000000".into(), true)
+        .unwrap();
+    (scheduler, Arc::new(Mutex::new(context)))
+}
+
+#[test]
+fn locked_scheduler_serves_last_value_instead_of_empty() {
+    let (scheduler, ctx) = scheduler_server();
+    let pki = tempfile::tempdir().unwrap();
+    let (server, ns) = make_server(0, pki.path(), &ctx, "None");
+    let space = server.read().address_space();
+    let id = NodeId::new(ns, "observation_planningObserve_current_state_name");
+    let read = || space.read().get_variable_value(id.clone()).unwrap();
+    let confort = Some(Variant::String("Confort".into()));
+
+    let initial = read();
+    assert_eq!(initial.value, confort);
+    assert_eq!(initial.status, Some(StatusCode::Good));
+
+    // Scheduler verrouillé (enregistrement, transfert BACnet…) : jamais de valeur vide.
+    {
+        let _held = scheduler.lock().unwrap();
+        let busy = read();
+        assert_eq!(busy.value, confort);
+        assert_eq!(busy.status, Some(StatusCode::Good));
+    }
+
+    // Une panique sous verrou libère le planning, qui reste lisible et Good.
+    let panicking = scheduler.clone();
+    let _ = std::thread::spawn(move || {
+        let _guard = panicking.lock().unwrap();
+        panic!("panique sous le verrou du planning");
+    })
+    .join();
+    let after_panic = read();
+    assert_eq!(after_panic.value, confort);
+    assert_eq!(after_panic.status, Some(StatusCode::Good));
+}
+
+#[test]
+fn prolonged_lock_marks_last_value_uncertain_then_recovers() {
+    let threshold = std::time::Duration::from_secs(3);
+    let mut last = LastValue::new("test".into(), Variant::String("Confort".into()), threshold);
+    assert_eq!(last.busy().status, Some(StatusCode::Good));
+    last.busy_since = Some(std::time::Instant::now() - threshold / 2);
+    assert_eq!(last.busy().status, Some(StatusCode::Good), "seuil configuré non atteint");
+    last.busy_since = Some(std::time::Instant::now() - threshold);
+    let stale = last.busy();
+    assert_eq!(stale.value, Some(Variant::String("Confort".into())));
+    assert_eq!(stale.status, Some(StatusCode::UncertainLastUsableValue));
+    let fresh = last.fresh(Variant::String("Réduit".into()));
+    assert_eq!(fresh.status, Some(StatusCode::Good));
+    assert!(last.busy_since.is_none());
+}
+
+#[test]
+fn write_to_locked_instance_is_reported() {
+    let ctx = context();
+    let pki = tempfile::tempdir().unwrap();
+    let (server, ns) = make_server(0, pki.path(), &ctx, "None");
+    let instance = ctx.lock().unwrap().global_sections.lock().unwrap()["loopback.source"].clone();
+    let _held = instance.lock().unwrap();
+    let space = server.read().address_space();
+    let mut space = space.write();
+    let variable = space
+        .find_variable_mut(NodeId::new(ns, "loopback_source_data"))
+        .unwrap();
+    // Auparavant l'écriture était perdue en silence et acquittée Good.
+    assert_eq!(
+        variable.set_value(NumericRange::None, Variant::Double(1.0)),
+        Err(StatusCode::BadResourceUnavailable)
+    );
+}
+
+#[test]
+fn write_waits_briefly_for_a_momentary_lock() {
+    let ctx = context();
+    let pki = tempfile::tempdir().unwrap();
+    let (server, ns) = make_server(0, pki.path(), &ctx, "None");
+    let instance = ctx.lock().unwrap().global_sections.lock().unwrap()["loopback.source"].clone();
+    let (locked, wait_locked) = std::sync::mpsc::channel();
+    let holder = std::thread::spawn(move || {
+        let _held = instance.lock().unwrap();
+        locked.send(()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    });
+    wait_locked.recv().unwrap();
+    let space = server.read().address_space();
+    let mut space = space.write();
+    let variable = space
+        .find_variable_mut(NodeId::new(ns, "loopback_source_data"))
+        .unwrap();
+    // Un verrou momentané ne fait plus échouer l'écriture.
+    assert_eq!(variable.set_value(NumericRange::None, Variant::Double(1.0)), Ok(()));
+    holder.join().unwrap();
 }

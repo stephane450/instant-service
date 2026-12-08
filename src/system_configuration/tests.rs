@@ -154,11 +154,20 @@ fn validates_security_endpoint_and_cors_combinations() {
         ("endpoint", Value::from("http://localhost:4840")),
         ("endpoint", Value::from("opc.tcp://localhost:4840/path")),
         ("namespace_uri", Value::from("invalid")),
+        ("uncertain_after_secs", Value::from(0)),
+        ("uncertain_after_secs", Value::from(3601)),
     ] {
         let mut c = opcua();
         c[path] = value;
         assert!(validate(ConfigurationKind::Opcua, &c).is_err());
     }
+    let mut c = opcua();
+    c["uncertain_after_secs"] = 3.into();
+    assert!(validate(ConfigurationKind::Opcua, &c).is_ok());
+    // Un fichier antérieur sans ce champ garde le seuil par défaut.
+    c.as_object_mut().unwrap().remove("uncertain_after_secs");
+    let config: OpcuaServerConfig = serde_json::from_value(c).unwrap();
+    assert_eq!(config.uncertain_after_secs, 10);
     let mut c = opcua();
     c["security"]["policy"] = "Basic256Sha256".into();
     assert!(validate(ConfigurationKind::Opcua, &c).is_err());

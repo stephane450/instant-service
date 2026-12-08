@@ -19,10 +19,8 @@
 
 use super::model::{Dashboard, Definition};
 use serde::{Deserialize, Serialize};
-use std::{
-    path::{Path, PathBuf},
-    sync::Mutex,
-};
+use std::path::{Path, PathBuf};
+use crate::lock::Mutex;
 
 static WRITE_LOCK: Mutex<()> = Mutex::new(());
 

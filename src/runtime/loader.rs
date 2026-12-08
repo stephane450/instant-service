@@ -18,7 +18,7 @@ use crate::context::Context;
 use crate::error::{get_line_number, CompilerError, RuntimeError};
 use crate::runtime::evaluator::eval_expr;
 use std::sync::Arc;
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 /// Charge les définitions de templates et fonctions dans le contexte (sans initialiser les sections globales)
 /// Si `override_locked` est vrai, les définitions verrouillées peuvent être écrasées (ex: relancement complet)

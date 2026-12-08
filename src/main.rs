@@ -25,6 +25,7 @@ mod error;
 mod historian;
 mod journal;
 mod lexer;
+mod lock;
 mod opcua;
 mod rest;
 mod rights;
@@ -32,6 +33,7 @@ mod runtime;
 mod semantic;
 mod startup;
 mod statescheduler;
+mod supervision;
 mod system_configuration;
 mod tests;
 mod validation;
@@ -43,7 +45,8 @@ mod xref;
 mod service_windows;
 
 // Imports pour le serveur web
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 // Le parser généré par LALRPOP
 #[allow(clippy::all)]
@@ -120,7 +123,8 @@ async fn run_interval_function(
 mod interval_tests {
     use super::run_interval_function;
     use crate::{context::Context, validation};
-    use std::sync::{Arc, Mutex};
+    use std::sync::Arc;
+    use crate::lock::Mutex;
 
     #[tokio::test]
     async fn interval_callback_waits_for_the_context_and_executes() {

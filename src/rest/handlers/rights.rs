@@ -24,7 +24,8 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashSet};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 use crate::context::Context;
 use crate::rest::auth_guard::AuthUser;

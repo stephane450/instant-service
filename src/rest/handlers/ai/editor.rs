@@ -102,7 +102,7 @@ mod tests {
     use crate::context::Context;
     use serde_json::{json, Value};
     use std::sync::Arc;
-    use std::sync::Mutex;
+    use crate::lock::Mutex;
     #[tokio::test]
     async fn editor_proposal_shares_deployed_instance_with_designer_only_in_its_session() {
         use crate::ai::{skills::designer::context::instance_paths, AiConfig, AiState};

@@ -21,7 +21,8 @@
 
 use std::collections::HashMap;
 use std::convert::TryFrom;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use tokio::sync::watch;
@@ -431,14 +432,27 @@ impl AcquisitionManager {
         let mapping_count = mappings.len();
 
         tokio::spawn(async move {
-            if let Err(e) = driver.run(mappings, context, shutdown_rx).await {
-                reporter.all("driver", Some(e.to_string()));
-                eprintln!(
-                    "[ERREUR] Acquisition: connexion '{}' arrêtée en erreur: {}",
-                    connection_id, e
-                );
-            } else {
-                reporter.stop();
+            let name = format!("Acquisition '{connection_id}'");
+            loop {
+                let run = driver.run(mappings.clone(), context.clone(), shutdown_rx.clone());
+                match crate::supervision::guarded_async(&name, run).await {
+                    Some(Err(e)) => {
+                        reporter.all("driver", Some(e.to_string()));
+                        eprintln!(
+                            "[ERREUR] Acquisition: connexion '{}' arrêtée en erreur: {}",
+                            connection_id, e
+                        );
+                    }
+                    Some(Ok(())) => reporter.stop(),
+                    // Panique (ex. attente de verrou abandonnée) : relancer la connexion.
+                    None if !*shutdown_rx.borrow() => {
+                        reporter.all("driver", Some("relance après une interruption".into()));
+                        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                        continue;
+                    }
+                    None => reporter.stop(),
+                }
+                break;
             }
         });
 

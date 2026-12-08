@@ -28,7 +28,8 @@ use axum::{
     Router,
 };
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, Any, CorsLayer};
 use tower_http::services::ServeDir;
 
@@ -81,6 +82,16 @@ async fn serve_plain_http(addr: SocketAddr, app: Router, shutdown: ShutdownFutur
 /// "*" conserve le comportement historique (tout autoriser, sans credentials). Une liste
 /// explicite d'origines (séparées par des virgules) active `allow_credentials` afin que le
 /// cookie de session puisse être envoyé par un front hébergé sur une origine distincte.
+fn interrupted_request(panic: Box<dyn std::any::Any + Send>) -> axum::response::Response {
+    let message = crate::supervision::panic_message(panic.as_ref());
+    eprintln!("[SUPERVISION] Requête HTTP interrompue par une panique ({message})");
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Opération interrompue : ressource indisponible, réessayer.",
+    )
+        .into_response()
+}
+
 fn build_cors_layer(settings: &config::CorsSettings) -> CorsLayer {
     let mut layer = CorsLayer::new();
 
@@ -149,17 +160,22 @@ fn spawn_historian_bridge(
         sampling.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             tokio::select! {
+                // Un cycle abandonné (verrou anormalement long) ne doit pas arrêter le pont.
                 _ = sampling.tick() => {
-                    let context = context.lock().unwrap();
-                    synchronize(&context);
-                    manager.sample_periodic(&context);
+                    crate::supervision::guarded("Historian (échantillonnage)", || {
+                        let context = context.lock().unwrap();
+                        synchronize(&context);
+                        manager.sample_periodic(&context);
+                    });
                 }
                 event = rx.recv() => match event {
                     Ok(changes) => {
-                        synchronize(&context.lock().unwrap());
-                        for change in changes {
-                            manager.record_json_value(change.path, &change.value);
-                        }
+                        crate::supervision::guarded("Historian (changements)", || {
+                            synchronize(&context.lock().unwrap());
+                            for change in changes {
+                                manager.record_json_value(change.path, &change.value);
+                            }
+                        });
                     }
                     Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
@@ -1181,7 +1197,10 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
             persistent_state,
             persistent_login::renew,
         ))
-        .layer(cors);
+        .layer(cors)
+        // Une requête abandonnée (attente de verrou anormale) répond 500 au lieu de
+        // couper la connexion.
+        .layer(tower_http::catch_panic::CatchPanicLayer::custom(interrupted_request));
 
     // Envelopper l'app dans le middleware de blocage (s'exécute avant tout le reste)
     let app = if !disabled_paths.is_empty() {

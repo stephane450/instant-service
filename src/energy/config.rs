@@ -24,12 +24,12 @@ pub(crate) mod csv;
 pub(crate) mod service;
 pub(crate) mod validation;
 
-static CONFIG_WRITE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static CONFIG_WRITE_LOCK: crate::lock::Mutex<()> = crate::lock::Mutex::new(());
 
 /// Sérialise la lecture, la validation et la sauvegarde du référentiel.
 pub(crate) fn write_lock() -> Result<
-    std::sync::MutexGuard<'static, ()>,
-    std::sync::PoisonError<std::sync::MutexGuard<'static, ()>>,
+    crate::lock::MutexGuard<'static, ()>,
+    std::sync::PoisonError<crate::lock::MutexGuard<'static, ()>>,
 > {
     CONFIG_WRITE_LOCK.lock()
 }

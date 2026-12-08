@@ -383,7 +383,7 @@ fn map_keys(args: &[Value]) -> Result<Value, String> {
                     crate::ast::MapKey::Integer(i) => keys_list.push(Value::Integer(*i)),
                 }
             }
-            Ok(Value::List(std::sync::Arc::new(std::sync::Mutex::new(
+            Ok(Value::List(std::sync::Arc::new(crate::lock::Mutex::new(
                 keys_list,
             ))))
         }
@@ -401,7 +401,7 @@ fn map_values(args: &[Value]) -> Result<Value, String> {
         Value::Map(map_rc) => {
             let map = map_rc.lock().unwrap();
             let values_list: Vec<Value> = map.values().cloned().collect();
-            Ok(Value::List(std::sync::Arc::new(std::sync::Mutex::new(
+            Ok(Value::List(std::sync::Arc::new(crate::lock::Mutex::new(
                 values_list,
             ))))
         }

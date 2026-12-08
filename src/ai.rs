@@ -93,7 +93,8 @@ impl AiState {
             let mut interval = tokio::time::interval(std::time::Duration::from_secs(300));
             loop {
                 interval.tick().await;
-                sessions_clone.purge_inactive(30).await;
+                let purge = sessions_clone.purge_inactive(30);
+                crate::supervision::guarded_async("Purge des sessions IA", purge).await;
             }
         });
     }

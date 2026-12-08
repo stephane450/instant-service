@@ -155,6 +155,9 @@ fn validate_opcua(value: &Value) -> Result<(), Error> {
         return Err(bad("namespace_uri : URI absolue attendue"));
     }
     validate_opcua_endpoint(&config.endpoint)?;
+    if !(1..=3600).contains(&config.uncertain_after_secs) {
+        return Err(bad("uncertain_after_secs : entre 1 et 3600 secondes"));
+    }
     // Les comptes utilisateurs ne sont proposés que sur un transport chiffré.
     // Les autres modes restent possibles avec un accès anonyme explicite.
     let secure = matches!(config.security.mode.as_str(), "Sign" | "SignAndEncrypt")

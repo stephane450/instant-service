@@ -17,7 +17,8 @@
 //! Le parcours generique et le rendu des noeuds restent dans runtime.
 use super::BrowseError;
 use crate::ast::{BuiltinData, TemplateInstance, Value};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 /// Detecte les proprietes sans verrouiller les donnees natives.
 pub(super) fn has_fields(instance: &TemplateInstance) -> bool {

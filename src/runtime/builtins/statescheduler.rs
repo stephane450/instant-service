@@ -84,7 +84,8 @@ pub fn register_statescheduler_factory(registry: &mut BuiltinTypeRegistry) {
             use crate::ast::{BuiltinData, TemplateInstance};
             use crate::statescheduler::statescheduler::StateScheduler;
             use std::collections::HashMap;
-            use std::sync::{Arc, Mutex};
+            use std::sync::Arc;
+            use crate::lock::Mutex;
 
             let mut scheduler = StateScheduler::default();
 
@@ -553,7 +554,8 @@ pub fn register_statescheduler_fields(registry: &mut BuiltinTypeRegistry) {
                         if let Some(holidays_arc) = scheduler.get_holidays() {
                             use crate::ast::{BuiltinData, TemplateInstance};
                             use std::collections::HashMap;
-                            use std::sync::{Arc, Mutex};
+                            use std::sync::Arc;
+                            use crate::lock::Mutex;
 
                             let instance = TemplateInstance {
                                 template_name: "Holidays".to_string(),
@@ -623,7 +625,8 @@ fn statescheduler_get_holidays(args: &[Value], _ctx: &mut Context) -> Result<Val
         if let Some(holidays_arc) = scheduler.get_holidays() {
             use crate::ast::{BuiltinData, TemplateInstance};
             use std::collections::HashMap;
-            use std::sync::{Arc, Mutex};
+            use std::sync::Arc;
+            use crate::lock::Mutex;
 
             let instance = TemplateInstance {
                 template_name: "Holidays".to_string(),

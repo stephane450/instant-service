@@ -20,10 +20,8 @@ use crate::visitors::{runtime_visitor::RuntimeVisitor, visitor::StatementVisitor
 use crate::{ai::AiState, context::Context, rest::auth_guard::AuthUser};
 use axum::{extract::State, http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
-use std::{
-    collections::HashSet,
-    sync::{Arc, Mutex},
-};
+use std::{collections::HashSet, sync::Arc};
+use crate::lock::Mutex;
 
 type AppState = (Arc<Mutex<Context>>, Arc<AiState>);
 

@@ -21,7 +21,8 @@
 //! accueillir de notion propre à un protocole particulier.
 
 use crate::context::Context;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use tokio::sync::watch;
 
 use super::model::MappingEntry;

@@ -23,10 +23,8 @@ use crate::{
     context::Context,
     rights::auth::SessionStore,
 };
-use std::{
-    net::IpAddr,
-    sync::{Arc, Mutex},
-};
+use std::{net::IpAddr, sync::Arc};
+use crate::lock::Mutex;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum AccessError {

@@ -18,7 +18,8 @@
 
 use crate::{ai::AiState, context::Context};
 use axum::http::{header, StatusCode};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 pub(crate) mod acquisition;
 pub(crate) mod chatgpt;

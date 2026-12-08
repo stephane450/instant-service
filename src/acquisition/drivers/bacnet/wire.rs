@@ -39,7 +39,8 @@ use rustbac_core::{
     types::{DataValue, ObjectId, ObjectType, PropertyId},
 };
 use rustbac_datalink::{bip::transport::BacnetIpTransport, DataLink, DataLinkAddress};
-use std::{net::SocketAddrV4, sync::Mutex, time::Duration};
+use std::{net::SocketAddrV4, time::Duration};
+use crate::lock::Mutex;
 
 fn client_error_message(error: &ClientError) -> String {
     match error {

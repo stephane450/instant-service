@@ -102,7 +102,7 @@ impl ChatGptClient {
         drop(query);
 
         let (received, callback) = oneshot::channel();
-        let received = Arc::new(std::sync::Mutex::new(Some(received)));
+        let received = Arc::new(crate::lock::Mutex::new(Some(received)));
         let expected = state.clone();
         let route = get(move |Query(result): Query<Callback>| {
             let received = received.clone();

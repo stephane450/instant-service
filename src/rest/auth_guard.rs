@@ -22,7 +22,8 @@ use axum::extract::{FromRef, FromRequestParts};
 use axum::http::{request::Parts, StatusCode};
 use axum_extra::extract::cookie::CookieJar;
 use std::collections::BTreeSet;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 use crate::context::Context;
 use crate::rights::auth::SessionStore;

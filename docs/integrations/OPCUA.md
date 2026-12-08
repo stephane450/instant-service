@@ -56,7 +56,8 @@ autorisations décrites dans la section [Sécurité](#sécurité).
     "policy": "Basic256Sha256",
     "private_key_path": "private/private.pem"
   },
-  "server_name": "InstantService OPC UA Server"
+  "server_name": "InstantService OPC UA Server",
+  "uncertain_after_secs": 10
 }
 ```
 
@@ -74,6 +75,7 @@ anonymes. Vérifier le fichier effectivement chargé par le déploiement.
 | `server_name`          | `string` | `InstantService OPC UA Server` | Nom du serveur présenté aux clients.             |
 | `namespace_uri`        | `string` | `urn:instantservice:context`   | URI du namespace personnalisé.                   |
 | `expose_all_variables` | `bool`   | `true`                         | Expose les sections globales et leurs variables. |
+| `uncertain_after_secs` | `u64`    | `10`                           | Délai de verrou (1 à 3600 s) avant le passage en Uncertain. |
 
 ---
 
@@ -344,6 +346,27 @@ Objects/Production/PLC1/temperature
 3. Observer sa valeur.
 
 Les valeurs exposées correspondent au contexte InstantService.
+
+#### Qualité pendant un verrou
+
+Chaque lecture accède à la donnée sans jamais attendre. Si la donnée est
+momentanément verrouillée (évaluation en cours, enregistrement d'un planning,
+transfert BACnet), le serveur renvoie la dernière valeur lue, toujours en `Good`.
+Le client ne voit donc ni valeur vide ni fausse transition. Un changement
+survenu pendant le verrou est notifié au premier échantillonnage qui suit sa
+libération.
+
+Si le verrou dure plus de `uncertain_after_secs` secondes (10 par défaut), la
+dernière valeur est publiée en `UncertainLastUsableValue` et la console affiche :
+
+```text
+[OPC UA] section.instance.champ : verrou occupé depuis plus de 10 s, dernière valeur publiée en Uncertain
+```
+
+À la libération, la valeur repasse en `Good` et le retour est journalisé.
+Ce délai est mesuré par variable, au fil des échantillonnages des clients. Une
+écriture attend au plus 250 ms que la donnée se libère ; au-delà, elle est refusée
+avec `BadResourceUnavailable` au lieu d'être perdue en silence.
 
 ---
 

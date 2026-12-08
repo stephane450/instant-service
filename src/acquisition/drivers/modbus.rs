@@ -24,7 +24,8 @@ pub mod config;
 
 use std::collections::HashMap;
 use std::net::SocketAddr;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::Duration;
 
 use tokio::sync::watch;

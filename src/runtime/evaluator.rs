@@ -74,21 +74,19 @@ pub fn call_nested_method(
     }
 
     // 5. Exécuter le corps de la méthode
-    let result = match execute_function_body(&method.body, ctx)? {
-        Some(val) => val,
-        None => Value::Void,
-    };
+    let result = execute_function_body(&method.body, ctx);
 
-    // 6. Restaurer le scope
+    // 6. Restaurer le scope, y compris en cas d'erreur
     ctx.pop_scope();
 
-    Ok(result)
+    Ok(result?.unwrap_or(Value::Void))
 }
 use crate::ast::{Expr, FieldType, MapKey, Statement, TemplateInstance, Value};
 use crate::context::Context;
 use crate::error::CompilerError;
 use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Weak};
+use crate::lock::Mutex;
 
 // Helper pour obtenir le numéro de ligne depuis byte_pos
 fn get_line_number(source_code: &str, byte_pos: usize) -> usize {
@@ -1123,6 +1121,8 @@ fn evaluate_alarms(
             spawn_tasks: ctx.spawn_tasks.clone(),
             next_task_id: ctx.next_task_id.clone(),
             current_byte_pos: ctx.current_byte_pos,
+            execution_deadline: ctx.execution_deadline,
+            unbounded_execution: ctx.unbounded_execution,
             intervals: Arc::clone(&ctx.intervals),
             websocket_observer: ctx.websocket_observer.clone(),
             reload_generation: ctx.reload_generation.clone(),
@@ -1199,6 +1199,55 @@ fn find_method_in_hierarchy(
         }
     }
     None
+}
+
+/// Durée maximale d'une exécution (fonction d'intervalle, `main`, appel REST…).
+/// Une exécution garde le verrou du contexte : elle est interrompue avant que les
+/// autres traitements n'abandonnent leur attente (`crate::lock::ABANDON_AFTER`).
+pub(crate) const MAX_EXECUTION: std::time::Duration = std::time::Duration::from_secs(20);
+const _: () = assert!(MAX_EXECUTION.as_secs() < crate::lock::ABANDON_AFTER.as_secs());
+
+/// Interrompt l'exécution si son échéance est dépassée (boucle infinie…).
+fn check_deadline(ctx: &Context) -> Result<(), CompilerError> {
+    match ctx.execution_deadline {
+        Some(deadline) if std::time::Instant::now() >= deadline => Err(CompilerError::runtime(
+            format!(
+                "Exécution interrompue : durée maximale de {} s dépassée (boucle sans fin ?)",
+                MAX_EXECUTION.as_secs()
+            ),
+            0,
+        )),
+        _ => Ok(()),
+    }
+}
+
+fn call_user_function(
+    func_def: &crate::ast::FunctionDef,
+    args: &[Expr],
+    ctx: &mut Context,
+) -> Result<Value, CompilerError> {
+    // L'analyse sémantique a déjà vérifié le nombre d'arguments
+
+    // Évaluer les arguments
+    let mut arg_values = Vec::new();
+    for arg in args {
+        arg_values.push(eval_expr(arg, ctx)?);
+    }
+
+    // Créer un nouveau scope pour cet appel de fonction
+    ctx.push_scope();
+
+    // Lier les paramètres aux valeurs dans le nouveau scope
+    for (param, value) in func_def.params.iter().zip(arg_values.iter()) {
+        ctx.set_var(param.0.clone(), value.clone());
+    }
+
+    // Exécuter le corps de la fonction, puis restaurer le scope précédent même
+    // en cas d'erreur : sinon ses variables locales masqueraient les globales.
+    let result = execute_function_body(&func_def.body, ctx);
+    ctx.pop_scope();
+
+    Ok(result?.unwrap_or(Value::Void))
 }
 
 pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError> {
@@ -1612,32 +1661,30 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                 })?
                 .clone();
 
-            // L'analyse sémantique a déjà vérifié le nombre d'arguments
-
-            // Évaluer les arguments
-            let mut arg_values = Vec::new();
-            for arg in args {
-                arg_values.push(eval_expr(arg, ctx)?);
+            // L'appel le plus externe fixe l'échéance de toute l'exécution ; les
+            // appels imbriqués la vérifient. Elle est levée quel que soit le résultat.
+            if ctx.execution_deadline.is_some() || ctx.unbounded_execution {
+                check_deadline(ctx)?;
+                return call_user_function(&func_def, args, ctx);
             }
-
-            // Créer un nouveau scope pour cet appel de fonction
-            ctx.push_scope();
-
-            // Lier les paramètres aux valeurs dans le nouveau scope
-            for (param, value) in func_def.params.iter().zip(arg_values.iter()) {
-                ctx.set_var(param.0.clone(), value.clone());
+            // Le contexte partagé survit à une exécution abandonnée par panique
+            // (verrou attendu trop longtemps) : l'échéance et les scopes doivent
+            // être restaurés, sinon tous les appels suivants seraient refusés.
+            ctx.execution_deadline = Some(std::time::Instant::now() + MAX_EXECUTION);
+            let scope_depth = ctx.var_scopes.len();
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                call_user_function(&func_def, args, ctx)
+            }));
+            ctx.execution_deadline = None;
+            match result {
+                Ok(result) => result,
+                Err(panic) => {
+                    while ctx.var_scopes.len() > scope_depth {
+                        ctx.pop_scope();
+                    }
+                    std::panic::resume_unwind(panic)
+                }
             }
-
-            // Exécuter le corps de la fonction
-            let result = match execute_function_body(&func_def.body, ctx)? {
-                Some(value) => value,
-                None => Value::Void,
-            };
-
-            // Restaurer le scope précédent
-            ctx.pop_scope();
-
-            Ok(result)
         }
         Expr::Spawn(expr) => {
             // L'analyse sémantique a déjà vérifié que c'est un appel de fonction
@@ -1703,6 +1750,10 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                             spawn_tasks: Arc::new(Mutex::new(HashMap::new())),
                             next_task_id: Arc::new(Mutex::new(0)),
                             current_byte_pos: 0,
+                            // Une tâche spawn peut tourner indéfiniment : elle a son
+                            // propre contexte. C'est `join` qui borne l'attente.
+                            execution_deadline: None,
+                            unbounded_execution: true,
                             intervals: Arc::new(Mutex::new(Vec::new())),
                             websocket_observer,
                             reload_generation: Arc::new(std::sync::atomic::AtomicU64::new(0)),
@@ -1748,16 +1799,45 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
 
             match handle_value {
                 Value::SpawnHandle(task_id) => {
-                    // Récupérer et retirer le handle de la map
-                    let task = {
-                        let mut tasks = ctx.spawn_tasks.lock().unwrap();
-                        tasks.remove(&task_id).ok_or_else(|| {
-                            CompilerError::runtime(
-                                format!("Handle de tâche spawn {} introuvable", task_id),
+                    // Attendre la fin de la tâche sans dépasser l'échéance de
+                    // l'appelant : il tient le verrou du contexte partagé. La
+                    // tâche continue de tourner et pourra être rejointe plus tard.
+                    let deadline = ctx.execution_deadline.or_else(|| {
+                        (!ctx.unbounded_execution)
+                            .then(|| std::time::Instant::now() + MAX_EXECUTION)
+                    });
+                    loop {
+                        let finished = {
+                            let tasks = ctx.spawn_tasks.lock().unwrap();
+                            let task = tasks.get(&task_id).ok_or_else(|| {
+                                CompilerError::runtime(
+                                    format!("Handle de tâche spawn {} introuvable", task_id),
+                                    0,
+                                )
+                            })?;
+                            task.handle.is_finished()
+                        };
+                        if finished {
+                            break;
+                        }
+                        if deadline.is_some_and(|deadline| std::time::Instant::now() >= deadline) {
+                            return Err(CompilerError::runtime(
+                                format!(
+                                    "join interrompu : la tâche spawn {} n'est pas terminée après {} s ; elle continue en arrière-plan",
+                                    task_id,
+                                    MAX_EXECUTION.as_secs()
+                                ),
                                 0,
-                            )
-                        })?
-                    };
+                            ));
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(5));
+                    }
+                    let task = ctx
+                        .spawn_tasks
+                        .lock()
+                        .unwrap()
+                        .remove(&task_id)
+                        .expect("tâche spawn vérifiée ci-dessus");
 
                     // Attendre que le thread se termine et récupérer le résultat
                     match task.handle.join() {
@@ -1781,7 +1861,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             for elem in elements {
                 values.push(eval_expr(elem, ctx)?);
             }
-            Ok(Value::List(std::sync::Arc::new(std::sync::Mutex::new(
+            Ok(Value::List(std::sync::Arc::new(crate::lock::Mutex::new(
                 values,
             ))))
         }
@@ -1807,7 +1887,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
 
                 map.insert(map_key, value_val);
             }
-            Ok(Value::Map(std::sync::Arc::new(std::sync::Mutex::new(map))))
+            Ok(Value::Map(std::sync::Arc::new(crate::lock::Mutex::new(map))))
         }
         Expr::Index(obj_expr, index_expr) => {
             // L'analyse sémantique a déjà validé les types
@@ -1983,6 +2063,7 @@ pub fn execute_function_body(
             Statement::While(cond, body, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
                 loop {
+                    check_deadline(ctx)?;
                     match eval_expr(cond, ctx) {
                         Ok(Value::Boolean(b)) if !b => break,
                         Ok(Value::Integer(n)) if n == 0 => break,

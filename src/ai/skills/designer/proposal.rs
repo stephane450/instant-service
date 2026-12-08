@@ -31,7 +31,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 #[derive(Deserialize, Serialize)]
 pub(crate) struct ProposalRevision {

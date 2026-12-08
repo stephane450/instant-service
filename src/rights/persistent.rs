@@ -255,7 +255,7 @@ impl Store {
         &self,
         id: &str,
         username: &str,
-        ctx: &std::sync::Mutex<crate::context::Context>,
+        ctx: &crate::lock::Mutex<crate::context::Context>,
     ) -> Result<Option<Grant>, sqlx::Error> {
         self.validate(self.get(id).await?, Some(username), ctx)
             .await
@@ -266,7 +266,7 @@ impl Store {
     pub async fn validate_token(
         &self,
         raw: &str,
-        ctx: &std::sync::Mutex<crate::context::Context>,
+        ctx: &crate::lock::Mutex<crate::context::Context>,
     ) -> Result<Option<Grant>, sqlx::Error> {
         self.validate(self.resolve(raw).await?, None, ctx).await
     }
@@ -277,7 +277,7 @@ impl Store {
         &self,
         grant: Option<Grant>,
         username: Option<&str>,
-        ctx: &std::sync::Mutex<crate::context::Context>,
+        ctx: &crate::lock::Mutex<crate::context::Context>,
     ) -> Result<Option<Grant>, sqlx::Error> {
         let Some(grant) = grant else { return Ok(None) };
         if username.is_some_and(|name| name != grant.username) {

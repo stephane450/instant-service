@@ -17,7 +17,7 @@ use super::*;
 use chrono::{TimeZone, Utc};
 use model::{Level, LogEvent};
 use std::fs;
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 #[derive(Clone, Default)]
 pub(crate) struct RecordingStorage(pub Arc<Mutex<Vec<LogEvent>>>);

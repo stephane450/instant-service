@@ -36,10 +36,8 @@ use crate::{
 };
 use serde::Serialize;
 use serde_json::{json, Value};
-use std::{
-    ops::ControlFlow,
-    sync::{Arc, Mutex},
-};
+use std::{ops::ControlFlow, sync::Arc};
+use crate::lock::Mutex;
 
 #[derive(Default, Serialize)]
 pub struct EditorProposal {

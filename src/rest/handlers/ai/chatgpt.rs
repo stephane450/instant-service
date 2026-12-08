@@ -34,7 +34,8 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::{net::SocketAddr, sync::Mutex};
+use std::net::SocketAddr;
+use crate::lock::Mutex;
 
 /// Applique les mêmes droits aux opérations de connexion et aux propositions ChatGPT.
 /// Le contrôle local utilise l’adresse de la connexion TCP fournie par Axum.

@@ -39,6 +39,11 @@ pub struct OpcuaServerConfig {
     #[serde(default = "default_expose_all")]
     pub expose_all_variables: bool,
 
+    /// Durée (secondes) au-delà de laquelle une variable dont la donnée reste
+    /// verrouillée est publiée avec sa dernière valeur en `UncertainLastUsableValue`.
+    #[serde(default = "default_uncertain_after_secs")]
+    pub uncertain_after_secs: u64,
+
     /// Dossiers personnalisés pour organiser les variables
     #[serde(default)]
     pub custom_folders: Vec<CustomFolder>,
@@ -77,6 +82,10 @@ fn default_expose_all() -> bool {
     true
 }
 
+fn default_uncertain_after_secs() -> u64 {
+    10
+}
+
 impl Default for OpcuaServerConfig {
     fn default() -> Self {
         Self {
@@ -93,12 +102,19 @@ impl Default for OpcuaServerConfig {
                 private_key_path: None,
             },
             expose_all_variables: true,
+            uncertain_after_secs: default_uncertain_after_secs(),
             custom_folders: vec![],
         }
     }
 }
 
 impl OpcuaServerConfig {
+    /// Seuil de passage en Uncertain ; 0 est relevé à 1 s pour éviter qu'un
+    /// verrou de quelques microsecondes ne dégrade la qualité.
+    pub fn uncertain_after(&self) -> std::time::Duration {
+        std::time::Duration::from_secs(self.uncertain_after_secs.max(1))
+    }
+
     pub fn load(path: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let config_path = crate::config_paths::find_config_file(path);
         let content = std::fs::read_to_string(&config_path)?;

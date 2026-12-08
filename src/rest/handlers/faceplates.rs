@@ -354,7 +354,7 @@ mod tests {
             crate::ast::Value::Template(instance) => {
                 instance.lock().unwrap().fields.insert(
                     "motor".to_string(),
-                    crate::ast::Value::Map(std::sync::Arc::new(std::sync::Mutex::new(
+                    crate::ast::Value::Map(std::sync::Arc::new(crate::lock::Mutex::new(
                         std::collections::HashMap::new(),
                     ))),
                 );

@@ -31,8 +31,12 @@ pub(in crate::rest) async fn observe(state: WebSocketState) {
 
     loop {
         tick.tick().await;
-        let changes = sample(&state, &mut previous);
-        state.observer.notify_changes(changes);
+        // Un relevé abandonné (verrou anormalement long) est rejoué au tick suivant.
+        if let Some(changes) =
+            crate::supervision::guarded("Observation des plannings", || sample(&state, &mut previous))
+        {
+            state.observer.notify_changes(changes);
+        }
     }
 }
 
@@ -85,7 +89,8 @@ fn read_state(context: &Context, path: &str) -> Option<JsonValue> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Arc, Mutex};
+    use std::sync::Arc;
+    use crate::lock::Mutex;
 
     #[test]
     fn websocket_scheduler_states_publish_changes_for_each_subscribed_alias() {

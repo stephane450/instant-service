@@ -34,7 +34,8 @@ use axum::{
 use axum_extra::extract::cookie::{Cookie, SameSite};
 use reqwest::{Client, Response as HttpResponse, StatusCode};
 use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 #[derive(Clone)]
 struct TestState {

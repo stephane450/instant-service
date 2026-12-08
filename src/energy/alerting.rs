@@ -65,7 +65,12 @@ pub fn spawn_evaluator(config: HistorianConfig, manager: Arc<EnergyAlertManager>
         let mut status = EvaluationStatus::default();
         loop {
             interval.tick().await;
-            let result = evaluate_once(&config, &manager).await;
+            let evaluation = evaluate_once(&config, &manager);
+            let Some(result) =
+                crate::supervision::guarded_async("Alertes énergie", evaluation).await
+            else {
+                continue;
+            };
             manager.record_evaluation(&result);
             if let Some(message) = status.message(&result) {
                 eprintln!("{message}");

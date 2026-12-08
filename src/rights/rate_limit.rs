@@ -21,7 +21,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::IpAddr;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::{Duration, Instant};
 
 /// Paramètres (section `security.login_rate_limit` de `server_config.json`)

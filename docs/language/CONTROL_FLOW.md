@@ -115,3 +115,19 @@ Le langage ne possède pas :
 * d'opérateur ternaire `? :`.
 
 Pour les boucles comptées, utiliser `foreach` avec `range`.
+
+### Durée maximale d'exécution
+
+Une exécution (fonction d'intervalle, `main`, appel depuis l'interface ou l'API)
+garde l'accès exclusif au contexte jusqu'à sa fin. Pour que les autres
+traitements (OPC UA, acquisition, interface) ne restent jamais bloqués, elle est
+limitée à **20 secondes**. Au-delà, elle s'arrête avec l'erreur :
+
+```text
+Exécution interrompue : durée maximale de 20 s dépassée (boucle sans fin ?)
+```
+
+La limite est vérifiée à chaque tour de `while` et à chaque appel de fonction.
+Les tâches lancées par `spawn` ne sont pas limitées : elles ont leur propre
+contexte et peuvent tourner indéfiniment. Un `join` attend au plus jusqu'à
+l'échéance de l'exécution qui l'appelle (voir [ASYNC](ASYNC.md#join)).

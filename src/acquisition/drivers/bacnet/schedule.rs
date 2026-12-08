@@ -23,7 +23,7 @@ use crate::{
 };
 use rustbac_client::{schedule::decode_weekly_schedule, ClientDataValue};
 use rustbac_core::types::{ObjectId, PropertyId};
-use std::sync::Mutex;
+use crate::lock::Mutex;
 
 pub(super) async fn read(
     client: &Client,

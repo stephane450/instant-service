@@ -1,0 +1,7 @@
+# Nos verrous (src/lock.rs) ne doivent jamais être gardés pendant un `.await` :
+# clippy ne connaît que ceux de std et parking_lot, on les lui déclare.
+await-holding-invalid-types = [
+    { path = "instant_service::lock::MutexGuard", reason = "verrou gardé pendant un .await" },
+    { path = "instant_service::lock::RwLockReadGuard", reason = "verrou gardé pendant un .await" },
+    { path = "instant_service::lock::RwLockWriteGuard", reason = "verrou gardé pendant un .await" },
+]

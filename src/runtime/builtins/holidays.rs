@@ -48,7 +48,8 @@ pub fn register_holidays_factory(registry: &mut BuiltinTypeRegistry) {
             use crate::ast::{BuiltinData, TemplateInstance};
             use crate::statescheduler::holidays::Holidays;
             use std::collections::HashMap;
-            use std::sync::{Arc, Mutex};
+            use std::sync::Arc;
+            use crate::lock::Mutex;
 
             let mut holidays = Holidays::new(instance_name.to_string());
 

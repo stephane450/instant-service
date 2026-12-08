@@ -18,7 +18,8 @@
 
 use super::service::{ErrorKind, ServiceError};
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf, sync::Mutex};
+use std::{fs, path::PathBuf};
+use crate::lock::Mutex;
 
 pub(crate) static FACEPLATE_LIBRARY_LOCK: Mutex<()> = Mutex::new(());
 

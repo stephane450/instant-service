@@ -24,7 +24,8 @@ use deadpool_postgres::{
     Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime,
 };
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, OnceLock};
+use crate::lock::Mutex;
 use std::time::Duration;
 use tokio_postgres::{Error, NoTls};
 

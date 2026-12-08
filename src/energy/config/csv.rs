@@ -26,7 +26,7 @@ use crate::{
     },
     historian::HistorianManager,
 };
-use std::sync::MutexGuard;
+use crate::lock::MutexGuard;
 
 /// Réserve le référentiel pour une opération CSV et conserve son code d’erreur.
 pub(crate) fn lock() -> Result<MutexGuard<'static, ()>, StoreError> {

@@ -22,9 +22,9 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 // Verrou partagé avec les routes d’écriture directe et d’application d’un lot.
-static CONFIG_WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static CONFIG_WRITE: crate::lock::Mutex<()> = crate::lock::Mutex::new(());
 
-pub(crate) fn configuration_write() -> Result<std::sync::MutexGuard<'static, ()>, ServiceError> {
+pub(crate) fn configuration_write() -> Result<crate::lock::MutexGuard<'static, ()>, ServiceError> {
     CONFIG_WRITE
         .lock()
         .map_err(|_| (ErrorKind::Internal, "Configuration verrouillée".into()))
@@ -618,7 +618,7 @@ mod tests {
         registry.register(Box::new(OpcuaDriverFactory));
         let manager = AcquisitionManager::new(
             registry,
-            Arc::new(std::sync::Mutex::new(crate::context::Context::with_source(
+            Arc::new(crate::lock::Mutex::new(crate::context::Context::with_source(
                 String::new(),
             ))),
         );

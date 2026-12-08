@@ -19,10 +19,8 @@ use crate::ast::{
     FieldMetadata, FieldType, GlobalSection, TemplateDef, TemplateField, TemplateInstance, Value,
 };
 use crate::context::Context;
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::{collections::HashMap, sync::Arc};
+use crate::lock::Mutex;
 
 pub const ROOT_TYPE: &str = "SystemCommunications";
 pub const COMMUNICATION_TYPE: &str = "Communication";

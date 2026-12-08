@@ -29,7 +29,8 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 type AppState = (Arc<Mutex<Context>>, Arc<AiState>);
 

@@ -40,7 +40,7 @@ fn save_err(e: std::io::Error) -> Error {
 }
 
 /// Partage le verrou des imports CSV avec toutes les modifications des référentiels.
-fn lock_configuration() -> Result<std::sync::MutexGuard<'static, ()>, Error> {
+fn lock_configuration() -> Result<crate::lock::MutexGuard<'static, ()>, Error> {
     super::write_lock().map_err(|_| (ErrorKind::Internal, "Configuration verrouillée".to_string()))
 }
 

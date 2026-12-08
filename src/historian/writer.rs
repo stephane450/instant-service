@@ -19,7 +19,8 @@ use crate::historian::types::DataPoint;
 use std::collections::VecDeque;
 use std::io::Write;
 use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::thread;
 use std::time::Duration;
 
@@ -116,38 +117,40 @@ impl ILPWriter {
 
             loop {
                 thread::sleep(Duration::from_millis(settings.flush_interval_ms));
-
-                // Extraire un batch du buffer
-                let mut points = Vec::new();
-                {
-                    let mut buf = buffer.lock().unwrap();
-                    while let Some(point) = buf.pop_front() {
-                        points.push(point);
-                        if points.len() >= settings.batch_size {
-                            break;
-                        }
-                    }
-                }
-
-                // Écrire le batch si non vide
-                if !points.is_empty() {
-                    match Self::flush_batch_with_retry(
-                        &address,
-                        &points,
-                        &settings,
-                        &connection_status,
-                        &connection,
-                    ) {
-                        Ok(_) => {}
-                        Err(_) => {
-                            // Remettre les points dans le buffer en cas d'échec
-                            let mut buf = buffer.lock().unwrap();
-                            for point in points.iter().rev() {
-                                buf.push_front(point.clone());
+                // Un cycle abandonné (verrou anormalement long) est rejoué au suivant.
+                crate::supervision::guarded("Historian (écriture)", || {
+                    // Extraire un batch du buffer
+                    let mut points = Vec::new();
+                    {
+                        let mut buf = buffer.lock().unwrap();
+                        while let Some(point) = buf.pop_front() {
+                            points.push(point);
+                            if points.len() >= settings.batch_size {
+                                break;
                             }
                         }
                     }
-                }
+
+                    // Écrire le batch si non vide
+                    if !points.is_empty() {
+                        match Self::flush_batch_with_retry(
+                            &address,
+                            &points,
+                            &settings,
+                            &connection_status,
+                            &connection,
+                        ) {
+                            Ok(_) => {}
+                            Err(_) => {
+                                // Remettre les points dans le buffer en cas d'échec
+                                let mut buf = buffer.lock().unwrap();
+                                for point in points.iter().rev() {
+                                    buf.push_front(point.clone());
+                                }
+                            }
+                        }
+                    }
+                });
             }
         });
 

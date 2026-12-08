@@ -18,10 +18,8 @@
 //! ses résultats tardifs d’écraser l’état de la nouvelle exécution.
 use super::model::MappingEntry;
 use serde::Serialize;
-use std::{
-    collections::BTreeMap,
-    sync::{Arc, Mutex},
-};
+use std::{collections::BTreeMap, sync::Arc};
+use crate::lock::Mutex;
 
 /// Information native produite par un driver, sans données de configuration.
 #[derive(Clone, Debug, Serialize)]

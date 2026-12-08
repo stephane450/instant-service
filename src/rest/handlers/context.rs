@@ -29,7 +29,8 @@ use axum::{
     Json,
 };
 use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 type AppState = (Arc<Mutex<Context>>, Arc<AiState>);
 
@@ -190,7 +191,8 @@ mod unloaded_editor_tests {
 mod published_collection_tests {
     use crate::ast::{TemplateInstance, Value};
     use std::collections::HashMap;
-    use std::sync::{Arc, Mutex};
+    use std::sync::Arc;
+    use crate::lock::Mutex;
 
     #[test]
     fn serializes_list_of_template_values_as_json_objects() {

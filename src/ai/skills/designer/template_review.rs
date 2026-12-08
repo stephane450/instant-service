@@ -37,7 +37,8 @@ use crate::{
     },
 };
 use serde_json::{json, Value};
-use std::{ops::ControlFlow, sync::Mutex};
+use std::ops::ControlFlow;
+use crate::lock::Mutex;
 use uuid::Uuid;
 
 pub(crate) struct Pending {

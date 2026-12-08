@@ -82,6 +82,8 @@
         automaticPathHelp: ["Relatif à pki/. Laisser vide pour le comportement automatique du serveur.", "Relative to pki/. Leave empty for automatic server behavior."],
         exposeVariables: ["Exposer toutes les variables du contexte", "Expose all context variables"],
         exposeVariablesHelp: ["La création automatique et la réconciliation de l’espace d’adressage dépendent de cette option.", "Automatic address space creation and synchronization depend on this option."],
+        uncertainAfter: ["Qualité Uncertain après un verrou de (secondes)", "Uncertain quality after a lock of (seconds)"],
+        uncertainAfterHelp: ["Pendant qu’une donnée est verrouillée, sa dernière valeur reste publiée. Au-delà de ce délai, elle passe en UncertainLastUsableValue pour signaler aux clients qu’elle n’est plus rafraîchie. Pris en compte au prochain démarrage d’InstantService.", "While data is locked, its last value is still published. After this delay, it switches to UncertainLastUsableValue to tell clients it is no longer refreshed. Applied at the next InstantService startup."],
         networkError: ["Impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.", "Unable to reach the server. Check your connection and try again."],
         sessionError: ["Impossible de vérifier la session. Réessayez.", "Unable to verify your session. Please try again."],
         forbidden: ["Accès refusé. Le droit admin.manage_configuration et un mot de passe à jour sont requis.", "Access denied. The admin.manage_configuration permission and an up-to-date password are required."],

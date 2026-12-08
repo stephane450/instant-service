@@ -360,7 +360,13 @@ impl MonitoredItem {
                 // if the value is considered to have changed, otherwise it is a straight
                 // equality test.
                 match self.filter {
-                    FilterType::None => data_value.value != last_data_value.value,
+                    // Correctif local : sans filtre, le déclencheur par défaut de la
+                    // norme est StatusValue. Un changement de statut seul (Good ↔
+                    // Uncertain) doit donc être notifié, pas uniquement la valeur.
+                    FilterType::None => {
+                        data_value.value != last_data_value.value
+                            || data_value.status != last_data_value.status
+                    }
                     FilterType::DataChangeFilter(ref filter) => {
                         !filter.compare(&data_value, last_data_value, None)
                     }

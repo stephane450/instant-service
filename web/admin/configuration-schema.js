@@ -92,6 +92,9 @@
             ]],
             ['Variables', [
                 bool('expose_all_variables', 'Exposer toutes les variables du contexte', 'La création automatique et la réconciliation de l’espace d’adressage dépendent de cette option.'),
+                number('uncertain_after_secs', 'Qualité Uncertain après un verrou de (secondes)', 3600, {
+                    help: 'Pendant qu’une donnée est verrouillée, sa dernière valeur reste publiée. Au-delà de ce délai, elle passe en UncertainLastUsableValue pour signaler aux clients qu’elle n’est plus rafraîchie. Pris en compte au prochain démarrage d’InstantService.',
+                }),
             ]],
         ],
         ai: [

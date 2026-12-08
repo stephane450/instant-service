@@ -16,4 +16,6 @@
 
 pub mod interpreter;
 #[cfg(test)]
+mod execution_deadline;
+#[cfg(test)]
 mod persistent_login;

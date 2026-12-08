@@ -30,11 +30,8 @@ use crate::{
 };
 use rustbac_client::ClientDataValue;
 use rustbac_core::types::{DataValue, ObjectId, PropertyId, Time};
-use std::{
-    collections::HashSet,
-    net::SocketAddrV4,
-    sync::{Arc, Mutex},
-};
+use std::{collections::HashSet, net::SocketAddrV4, sync::Arc};
+use crate::lock::Mutex;
 
 pub(super) static TRANSFER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 

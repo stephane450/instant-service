@@ -19,10 +19,8 @@ use crate::{
     ast::{FieldType, TemplateInstance, Value},
     context::Context,
 };
-use std::{
-    collections::{BTreeMap, HashMap},
-    sync::{Arc, Mutex},
-};
+use std::{collections::{BTreeMap, HashMap}, sync::Arc};
+use crate::lock::Mutex;
 
 /// Ensemble cohérent des racines visibles et des alias nécessaires à la navigation.
 pub(super) struct RootSnapshot {

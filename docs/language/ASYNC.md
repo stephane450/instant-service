@@ -22,6 +22,12 @@ var result = join handle;
 
 `join` bloque jusqu'à la fin du thread et retourne son résultat.
 
+L'attente est bornée par la [durée maximale](CONTROL_FLOW.md#durée-maximale-dexécution)
+de l'exécution qui appelle `join`, car celle-ci garde l'accès au contexte. Si la
+tâche n'est pas terminée à temps, `join` échoue avec l'erreur
+`join interrompu : la tâche spawn N n'est pas terminée…` ; la tâche continue en
+arrière-plan.
+
 Un handle ne peut être joint qu'une seule fois.
 
 ### Fire-and-forget
@@ -77,6 +83,9 @@ function main() {
 `join` ne peut être appliqué qu'à un handle retourné par `spawn`.
 
 Les arguments d'un appel `spawn` sont évalués avant le lancement du thread.
+
+Un thread lancé par `spawn` n'a pas de durée maximale : il peut tourner
+indéfiniment (boucle de surveillance, traitement continu…).
 
 Chaque thread possède son propre contexte d'exécution.
 

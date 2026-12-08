@@ -34,7 +34,8 @@ use opcua::server::prelude::*;
 use opcua::sync::RwLock as OpcuaRwLock;
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 // ---------------------------------------------------------------------------
 // État interne de la tâche de réconciliation
@@ -50,7 +51,16 @@ struct TaskState {
     generation_arc: Arc<std::sync::atomic::AtomicU64>,
     /// Arc vers la map des sections du Context courant.
     global_sections: Arc<Mutex<std::collections::HashMap<String, Arc<Mutex<TemplateInstance>>>>>,
+    /// Une instance verrouillée trop longtemps a été omise : reconstruire au cycle suivant.
+    incomplete: bool,
+    /// Durée de verrou au-delà de laquelle la dernière valeur passe en Uncertain.
+    uncertain_after: std::time::Duration,
 }
+
+/// Temps maximal consacré à attendre les verrous d'instance lors d'une construction.
+const BUILD_LOCK_BUDGET: std::time::Duration = std::time::Duration::from_millis(500);
+/// Attente maximale d'une écriture cliente sur un verrou tenu (script en cours).
+const WRITE_LOCK_BUDGET: std::time::Duration = std::time::Duration::from_millis(250);
 
 // ---------------------------------------------------------------------------
 // Point d'entrée public
@@ -156,15 +166,28 @@ pub async fn start_opcua_server(
     if config.expose_all_variables {
         let ctx_arc = context.clone();
         let as_arc = address_space.clone();
+        let uncertain_after = config.uncertain_after();
+        println!("  Valeur Uncertain après {} s de verrou", uncertain_after.as_secs());
         tokio::spawn(async move {
-            let mut state = initial_build(&as_arc, ns_index, &ctx_arc);
+            const NAME: &str = "OPC UA (espace d'adressage)";
+            let pause = tokio::time::Duration::from_millis(500);
+            // Une construction abandonnée (verrou du contexte anormalement long) est rejouée.
+            let mut state = loop {
+                let build = || initial_build(&as_arc, ns_index, &ctx_arc, uncertain_after);
+                if let Some(state) = crate::supervision::guarded(NAME, build) {
+                    break state;
+                }
+                tokio::time::sleep(pause).await;
+            };
             println!(
                 "[OPC UA] {} nœud(s) créé(s) avec getter/setter",
                 state.node_ids.len()
             );
             loop {
-                tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
-                reconcile_structure(&as_arc, ns_index, &ctx_arc, &mut state);
+                tokio::time::sleep(pause).await;
+                crate::supervision::guarded(NAME, || {
+                    reconcile_structure(&as_arc, ns_index, &ctx_arc, &mut state)
+                });
             }
         });
     }
@@ -206,6 +229,7 @@ fn initial_build(
     address_space: &Arc<OpcuaRwLock<AddressSpace>>,
     ns: u16,
     context: &Arc<Mutex<Context>>,
+    uncertain_after: std::time::Duration,
 ) -> TaskState {
     let (global_sections, generation_arc, templates) = {
         let ctx = context.lock().unwrap();
@@ -219,6 +243,7 @@ fn initial_build(
         generation,
         generation_arc,
         &templates,
+        uncertain_after,
     )
 }
 
@@ -239,14 +264,18 @@ fn reconcile_structure(
 ) {
     // Chemin rapide : lecture atomique, aucun verrou
     let current_gen = state.generation_arc.load(Ordering::Acquire);
-    if current_gen == state.last_generation {
+    if current_gen == state.last_generation && !state.incomplete {
         return;
     }
 
-    println!(
-        "[OPC UA] Hot reload (gen {} → {}), reconstruction...",
-        state.last_generation, current_gen
-    );
+    if state.incomplete {
+        println!("[OPC UA] Construction incomplète, nouvelle tentative...");
+    } else {
+        println!(
+            "[OPC UA] Hot reload (gen {} → {}), reconstruction...",
+            state.last_generation, current_gen
+        );
+    }
 
     // Acquérir brièvement le verrou Context pour le nouvel Arc global_sections
     let (new_sections, new_gen_arc, templates) = match context.try_lock() {
@@ -265,7 +294,15 @@ fn reconcile_structure(
         }
     }
 
-    *state = build_with_callbacks(address_space, ns, &new_sections, new_gen, new_gen_arc, &templates);
+    *state = build_with_callbacks(
+        address_space,
+        ns,
+        &new_sections,
+        new_gen,
+        new_gen_arc,
+        &templates,
+        state.uncertain_after,
+    );
     println!(
         "[OPC UA] Reconstruction terminée ({} nœuds)",
         state.node_ids.len()
@@ -284,8 +321,8 @@ fn reconcile_structure(
 /// Phase 1 (collecte) : `global_sections.lock()` → itère → **libéré** avant Phase 2.
 /// Phase 2 (écriture) : `address_space.write()` — aucun verrou sections tenu.
 ///
-/// Le getter utilise `try_lock()` sur `global_sections` : si le verrou est pris
-/// (ex. évaluateur en cours), il retourne `Ok(None)` sans bloquer.
+/// Le getter ne bloque jamais : si un verrou est pris (ex. évaluateur en cours),
+/// il resert la dernière valeur lue, en Uncertain au-delà de `uncertain_after`.
 fn build_with_callbacks(
     address_space: &Arc<OpcuaRwLock<AddressSpace>>,
     ns: u16,
@@ -293,6 +330,7 @@ fn build_with_callbacks(
     generation: u64,
     generation_arc: Arc<std::sync::atomic::AtomicU64>,
     templates: &std::collections::HashMap<String, crate::ast::TemplateDef>,
+    uncertain_after: std::time::Duration,
 ) -> TaskState {
     // ---- Phase 1 : collecter les descripteurs de champs (verrou sections bref) ----
 
@@ -313,9 +351,10 @@ fn build_with_callbacks(
         templates: &std::collections::HashMap<String, crate::ast::TemplateDef>,
         read_only: bool,
         depth: usize,
-    ) {
+        deadline: std::time::Instant,
+    ) -> Result<(), crate::lock::Busy> {
         if depth > 32 {
-            return;
+            return Ok(());
         }
         let read_only = read_only
             || crate::runtime::system_communications::is_managed_type(&instance.template_name)
@@ -330,9 +369,8 @@ fn build_with_callbacks(
                 format!("{prefix}.{name}")
             };
             if let crate::ast::Value::Template(nested) = value {
-                if let Ok(nested) = nested.try_lock() {
-                    collect_fields(&nested, &path, fields, templates, read_only, depth + 1);
-                }
+                let nested = crate::lock::lock_until(nested, deadline)?;
+                collect_fields(&nested, &path, fields, templates, read_only, depth + 1, deadline)?;
             } else {
                 match value {
                     crate::ast::Value::Integer(_) | crate::ast::Value::Float(_)
@@ -355,10 +393,47 @@ fn build_with_callbacks(
                 }
             }
         }
+        Ok(())
     }
 
+    /// Valeur initiale d'un champ natif ; le getter relira la valeur réelle.
+    fn native_initial_value(
+        instance: &TemplateInstance,
+        name: &str,
+        deadline: std::time::Instant,
+    ) -> Result<crate::ast::Value, crate::lock::Busy> {
+        loop {
+            match Context::try_published_native_value(instance, name) {
+                Ok(value) => {
+                    return Ok(value.unwrap_or_else(|| {
+                        if name == "current_state" {
+                            crate::ast::Value::Integer(-1)
+                        } else {
+                            crate::ast::Value::String(String::new())
+                        }
+                    }))
+                }
+                Err(busy) if std::time::Instant::now() >= deadline => return Err(busy),
+                Err(_) => std::thread::sleep(std::time::Duration::from_millis(2)),
+            }
+        }
+    }
+
+    // Les attentes de verrou de toute la construction partagent la même échéance.
+    let deadline = std::time::Instant::now() + BUILD_LOCK_BUDGET;
+    let mut incomplete = false;
     let field_descs: Vec<FieldDesc> = {
-        let sections_map = global_sections.lock().unwrap();
+        let Ok(sections_map) = crate::lock::lock_until(global_sections, deadline) else {
+            eprintln!("[OPC UA] Sections globales verrouillées, construction reportée");
+            return TaskState {
+                node_ids: Vec::new(),
+                last_generation: generation,
+                generation_arc,
+                global_sections: global_sections.clone(),
+                incomplete: true,
+                uncertain_after,
+            };
+        };
         let mut descs = Vec::new();
         for (full_key, inst_arc) in sections_map.iter() {
             let parts: Vec<&str> = full_key.splitn(2, '.').collect();
@@ -366,9 +441,22 @@ fn build_with_callbacks(
                 continue;
             }
             let (sec, inst) = (parts[0].to_string(), parts[1].to_string());
-            if let Ok(inst_lock) = inst_arc.try_lock() {
+            let collected = crate::lock::lock_until(inst_arc, deadline).and_then(|inst_lock| {
                 let mut fields = Vec::new();
-                collect_fields(&inst_lock, "", &mut fields, templates, false, 0);
+                collect_fields(&inst_lock, "", &mut fields, templates, false, 0, deadline)?;
+                let mut natives = Vec::new();
+                for &name in Context::published_native_fields(&inst_lock) {
+                    natives.push((name, native_initial_value(&inst_lock, name, deadline)?));
+                }
+                Ok((fields, natives))
+            });
+            let Ok((fields, natives)) = collected else {
+                // Instance omise plutôt que bloquer : elle sera ajoutée au cycle suivant.
+                eprintln!("[OPC UA] Instance {full_key} verrouillée, ajout reporté");
+                incomplete = true;
+                continue;
+            };
+            {
                 for (field_name, initial_value, data_type, read_only) in fields {
                     descs.push(FieldDesc {
                         section_name: sec.clone(),
@@ -380,14 +468,7 @@ fn build_with_callbacks(
                         read_only,
                     });
                 }
-                for &name in Context::published_native_fields(&inst_lock) {
-                    let value = Context::published_native_value(&inst_lock, name).unwrap_or_else(|| {
-                        if name == "current_state" {
-                            crate::ast::Value::Integer(-1)
-                        } else {
-                            crate::ast::Value::String(String::new())
-                        }
-                    });
+                for (name, value) in natives {
                     descs.push(FieldDesc {
                         section_name: sec.clone(),
                         inst_name: inst.clone(),
@@ -451,32 +532,31 @@ fn build_with_callbacks(
         );
         node_ids.push(var_node_id.clone());
 
-        // Getter — accède à global_sections sans tenir le Mutex Context
+        // Getter — accède à global_sections sans tenir le Mutex Context.
+        // Un verrou occupé ne produit jamais de valeur vide : la dernière valeur
+        // lue est resservie, puis marquée Uncertain si l'attente se prolonge.
         let g_sections = global_sections.clone();
         let g_full_key = field.full_key.clone();
         let g_field_name = field.field_name.clone();
         let getter_templates = templates.clone();
         let getter_generation = generation_arc.clone();
+        let mut last = LastValue::new(
+            format!("{}.{}", field.full_key, field.field_name),
+            field.initial_value.clone(),
+            uncertain_after,
+        );
         let getter = AttrFnGetter::new_boxed(move |_nid, _ts, attr_id, _range, _enc, _age| {
-            if attr_id != AttributeId::Value || getter_generation.load(Ordering::Acquire) != generation {
+            if attr_id != AttributeId::Value {
                 return Ok(None);
             }
-            let sections = match g_sections.try_lock() {
-                Ok(s) => s,
-                Err(_) => return Ok(None), // occupé → valeur absente ce cycle
-            };
-            let inst_arc = match sections.get(&g_full_key) {
-                Some(a) => a.clone(),
-                None => return Ok(None),
-            };
-            drop(sections); // libérer la map avant de locker l'instance
-            let inst = match inst_arc.try_lock() {
-                Ok(i) => i,
-                Err(_) => return Ok(None),
-            };
-            let v = read_published_field_path(&inst, &g_field_name, &getter_templates)
-                .unwrap_or(Variant::Empty);
-            Ok(Some(DataValue::new_now(v)))
+            if getter_generation.load(Ordering::Acquire) != generation {
+                // Reconstruction en cours : ces nœuds seront remplacés sous peu.
+                return Ok(Some(last.value.clone()));
+            }
+            Ok(Some(match read_live_value(&g_sections, &g_full_key, &g_field_name, &getter_templates) {
+                Ok(variant) => last.fresh(variant),
+                Err(crate::lock::Busy) => last.busy(),
+            }))
         });
 
         // Setter — écrit dans global_sections sans tenir le Mutex Context
@@ -497,19 +577,20 @@ fn build_with_callbacks(
                 Some(v) => v,
                 None => return Ok(()),
             };
-            let sections = match s_sections.try_lock() {
-                Ok(s) => s,
-                Err(_) => return Err(StatusCode::BadResourceUnavailable),
-            };
+            // Une écriture attend brièvement un verrou tenu par un script plutôt
+            // que d'échouer sur une contention de quelques microsecondes.
+            let deadline = std::time::Instant::now() + WRITE_LOCK_BUDGET;
+            let busy = |_| StatusCode::BadResourceUnavailable;
+            let sections = crate::lock::lock_until(&s_sections, deadline).map_err(busy)?;
             let inst_arc = match sections.get(&s_full_key) {
                 Some(a) => a.clone(),
                 None => return Err(StatusCode::BadNodeIdUnknown),
             };
             drop(sections);
-            if let Ok(mut inst) = inst_arc.try_lock() {
-                write_field_path(&mut inst, &s_field_name, &variant, &setter_templates)?;
-            }
-            Ok(())
+            // Une écriture qui n'a pas pu être appliquée est signalée au client,
+            // au lieu d'être perdue en silence.
+            let mut inst = crate::lock::lock_until(&inst_arc, deadline).map_err(busy)?;
+            write_field_path(&mut inst, &s_field_name, &variant, &setter_templates, deadline)
         });
 
         let mut parent_id = inst_node_id.clone();
@@ -543,6 +624,8 @@ fn build_with_callbacks(
         last_generation: generation,
         generation_arc,
         global_sections: global_sections.clone(),
+        incomplete,
+        uncertain_after,
     }
 }
 
@@ -577,27 +660,94 @@ fn published_scalar_variant(
     value_to_variant(value)
 }
 
+/// Dernière valeur lue d'une variable, resservie quand un verrou est occupé.
+/// Au-delà de `uncertain_after` d'attente, elle est publiée en
+/// `UncertainLastUsableValue` : un client ne doit pas prendre pour fraîche une
+/// valeur qu'on ne peut plus relire.
+struct LastValue {
+    label: String,
+    value: DataValue,
+    busy_since: Option<std::time::Instant>,
+    uncertain_after: std::time::Duration,
+}
+
+impl LastValue {
+    fn new(label: String, initial: Variant, uncertain_after: std::time::Duration) -> Self {
+        Self {
+            label,
+            value: DataValue::new_now(initial),
+            busy_since: None,
+            uncertain_after,
+        }
+    }
+
+    fn fresh(&mut self, variant: Variant) -> DataValue {
+        if let Some(since) = self.busy_since.take() {
+            let waited = since.elapsed();
+            if waited >= self.uncertain_after {
+                println!(
+                    "[OPC UA] {} : verrou libéré après {:.1} s, valeur de nouveau Good",
+                    self.label,
+                    waited.as_secs_f64()
+                );
+            }
+        }
+        self.value = DataValue::new_now(variant);
+        self.value.clone()
+    }
+
+    fn busy(&mut self) -> DataValue {
+        let since = *self.busy_since.get_or_insert_with(std::time::Instant::now);
+        if since.elapsed() >= self.uncertain_after && self.value.status != Some(StatusCode::UncertainLastUsableValue) {
+            eprintln!(
+                "[OPC UA] {} : verrou occupé depuis plus de {} s, dernière valeur publiée en Uncertain",
+                self.label,
+                self.uncertain_after.as_secs()
+            );
+            self.value.status = Some(StatusCode::UncertainLastUsableValue);
+        }
+        self.value.clone()
+    }
+}
+
+/// Lit la valeur courante d'un champ publié sans jamais bloquer.
+/// `Err(Busy)` signale un verrou occupé ; un champ absent donne `Variant::Empty`.
+fn read_live_value(
+    sections: &Mutex<std::collections::HashMap<String, Arc<Mutex<TemplateInstance>>>>,
+    full_key: &str,
+    field: &str,
+    templates: &std::collections::HashMap<String, crate::ast::TemplateDef>,
+) -> Result<Variant, crate::lock::Busy> {
+    let inst_arc = {
+        let sections = crate::lock::try_lock(sections)?;
+        // Instance absente : rechargement en cours, la reconstruction suit.
+        sections.get(full_key).cloned().ok_or(crate::lock::Busy)?
+    }; // libérer la map avant de verrouiller l'instance
+    let inst = crate::lock::try_lock(&inst_arc)?;
+    Ok(read_published_field_path(&inst, field, templates)?.unwrap_or(Variant::Empty))
+}
+
 fn read_published_field_path(
     instance: &TemplateInstance,
     path: &str,
     templates: &std::collections::HashMap<String, crate::ast::TemplateDef>,
-) -> Option<Variant> {
+) -> Result<Option<Variant>, crate::lock::Busy> {
     use crate::ast::Value;
     let (field, child) = path.split_once('.').map_or((path, None), |(field, child)| (field, Some(child)));
     if !Context::is_published_field(templates, &instance.template_name, field) {
-        return None;
+        return Ok(None);
     }
     if let Some(rest) = child {
-        let Value::Template(nested) = instance.fields.get(field)? else { return None };
-        let nested = nested.try_lock().ok()?;
+        let Some(Value::Template(nested)) = instance.fields.get(field) else { return Ok(None) };
+        let nested = crate::lock::try_lock(nested)?;
         return read_published_field_path(&nested, rest, templates);
     }
-    match instance.fields.get(path) {
+    Ok(match instance.fields.get(path) {
         Some(value @ (Value::List(_) | Value::Map(_))) => published_collection_variant(templates, value),
         Some(value @ (Value::Integer(_) | Value::Float(_) | Value::Boolean(_) | Value::String(_))) => Some(published_scalar_variant(instance, path, value)),
         Some(_) => None,
-        None => Context::published_native_value(instance, path).as_ref().map(value_to_variant),
-    }
+        None => Context::try_published_native_value(instance, path)?.as_ref().map(value_to_variant),
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -622,6 +772,7 @@ fn write_field_path(
     path: &str,
     value: &Variant,
     templates: &std::collections::HashMap<String, crate::ast::TemplateDef>,
+    deadline: std::time::Instant,
 ) -> Result<(), StatusCode> {
     if crate::runtime::system_communications::is_managed_type(&instance.template_name)
         || instance.template_name == crate::runtime::alarm::TYPE
@@ -635,10 +786,9 @@ fn write_field_path(
     }
     if let Some(rest) = child {
         if let Some(crate::ast::Value::Template(nested)) = instance.fields.get(field) {
-            let mut nested = nested
-                .try_lock()
+            let mut nested = crate::lock::lock_until(nested, deadline)
                 .map_err(|_| StatusCode::BadResourceUnavailable)?;
-            return write_field_path(&mut nested, rest, value, templates);
+            return write_field_path(&mut nested, rest, value, templates, deadline);
         }
         return Err(StatusCode::BadNodeIdUnknown);
     }

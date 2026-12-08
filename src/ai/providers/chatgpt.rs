@@ -47,9 +47,9 @@ const PLAN_SCOPE: &str = "chatgpt.tokens.use.direct";
 #[derive(Clone)]
 pub(crate) struct ChatGptClient {
     http: Client,
-    host: Arc<std::sync::Mutex<Option<String>>>,
+    host: Arc<crate::lock::Mutex<Option<String>>>,
     #[cfg(windows)]
-    connections: Arc<std::sync::Mutex<std::collections::HashMap<String, Arc<ChatGptSession>>>>,
+    connections: Arc<crate::lock::Mutex<std::collections::HashMap<String, Arc<ChatGptSession>>>>,
 }
 
 impl ChatGptClient {

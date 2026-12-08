@@ -25,7 +25,7 @@ mod batch;
 pub use batch::{apply_mappings_handler, validate_mappings_handler};
 
 // Sérialise les lectures-modifications-écritures, y compris avec les anciennes routes.
-static CONFIG_WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static CONFIG_WRITE: crate::lock::Mutex<()> = crate::lock::Mutex::new(());
 
 use std::sync::Arc;
 
@@ -54,7 +54,7 @@ pub(crate) fn service_error(
     (status, message)
 }
 
-fn configuration_write() -> Result<std::sync::MutexGuard<'static, ()>, (StatusCode, String)> {
+fn configuration_write() -> Result<crate::lock::MutexGuard<'static, ()>, (StatusCode, String)> {
     acquisition::changes::configuration_write().map_err(service_error)
 }
 

@@ -20,7 +20,8 @@ use crate::historian::types::{
 };
 use crate::historian::writer::ILPWriter;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 use std::time::Duration;
 
 /// Gestionnaire principal de l'historian

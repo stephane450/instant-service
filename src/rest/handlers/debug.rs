@@ -28,7 +28,8 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 type ApiError = (StatusCode, String);
 

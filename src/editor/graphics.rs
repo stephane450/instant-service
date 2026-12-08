@@ -23,7 +23,8 @@ use super::{
 };
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
-use std::{fs, io::Write, path::PathBuf, sync::Mutex};
+use std::{fs, io::Write, path::PathBuf};
+use crate::lock::Mutex;
 use walkdir::WalkDir;
 
 pub(crate) static VIEW_LIBRARY_LOCK: Mutex<()> = Mutex::new(());

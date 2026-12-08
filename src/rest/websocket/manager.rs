@@ -18,7 +18,8 @@
 use super::protocol::{StoredEvent, VariableChangeEvent, VariableSnapshot};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::{Arc, RwLock};
+use std::sync::Arc;
+use crate::lock::RwLock;
 
 /// Gestionnaire des subscriptions clients
 #[derive(Debug, Clone)]

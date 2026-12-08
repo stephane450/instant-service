@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use crate::lock::Mutex;
 
 /// Données natives pour templates builtins
 #[derive(Debug, Clone)]
