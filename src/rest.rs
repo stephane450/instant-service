@@ -317,7 +317,7 @@ pub type ShutdownFuture = std::pin::Pin<Box<dyn std::future::Future<Output = ()>
 /// Signal d'arrêt propre multiplateforme : Ctrl+C partout, et SIGTERM en plus sous
 /// Unix (c'est le signal envoyé par systemd/launchd pour arrêter le service).
 /// Sous Windows en mode service, c'est le Service Control Manager qui pilote l'arrêt
-/// via `start_web_server_with_shutdown` (voir `service_windows.rs`), pas cette fonction.
+/// en fournissant son propre signal d'arrêt à `async_main` (voir `service_windows.rs`).
 pub async fn default_shutdown_signal() {
     let ctrl_c = async {
         tokio::signal::ctrl_c()
@@ -341,21 +341,25 @@ pub async fn default_shutdown_signal() {
     }
 }
 
-/// Démarre le serveur web REST avec l'arrêt propre par défaut (Ctrl+C / SIGTERM)
-pub async fn start_web_server(ctx: Arc<Mutex<Context>>) {
-    start_web_server_with_shutdown(ctx, Box::pin(default_shutdown_signal())).await;
-}
-
-/// Démarre le serveur web REST avec un signal d'arrêt fourni par l'appelant (utilisé par
-/// le mode service Windows pour brancher l'arrêt sur le Service Control Manager)
-pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: ShutdownFuture) {
-    let config = ServerConfig::load_or_create("server_config.json").unwrap_or_else(|error| {
+pub(crate) fn load_server_config() -> ServerConfig {
+    ServerConfig::load_or_create("server_config.json").unwrap_or_else(|error| {
         crate::journal::record(crate::journal::events::server_failed(
             "configuration",
             &error,
         ));
         panic!("Impossible de démarrer le serveur web : {error}")
-    });
+    })
+}
+
+pub(crate) async fn start_web_server_with_runtime<F, Fut>(
+    config: ServerConfig,
+    ctx: Arc<Mutex<Context>>,
+    shutdown: ShutdownFuture,
+    start_runtime: F,
+) where
+    F: FnOnce() -> Fut + Send + 'static,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
     let tls_config = load_web_tls_config(&config.security, &config.server.host).await;
 
     let endpoints = EndpointConfig::default();
@@ -474,11 +478,24 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
     );
     println!("  - Buffer d'événements: 1000");
 
-    {
+    // Lire la configuration avant de lancer les tâches qui utilisent le contexte.
+    let (session_duration_hours, session_max_duration_hours, persistent_users) = {
         let mut context = ctx.lock().unwrap();
         context.set_websocket_observer((*ws_state.observer).clone());
         println!("  - Observer WebSocket connecté au runtime");
-    }
+        let persistent_users = context
+            .users_config
+            .users
+            .iter()
+            .filter(|user| crate::rights::persistent::allowed(user, &context.rights_config))
+            .map(|user| user.username.clone())
+            .collect::<Vec<_>>();
+        (
+            context.rights_config.session_duration_hours,
+            context.rights_config.session_max_duration_hours,
+            persistent_users,
+        )
+    };
 
     // Historian (QuestDB) : un abonné de plus au même canal de broadcast que le WebSocket,
     // le runtime/Context n'a besoin de rien connaître d'Historian au-delà de ça.
@@ -583,13 +600,6 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
 
     // Sessions d'authentification : store en mémoire, séparé du Context (qui est recréé à
     // chaque hot reload de projet), durée paramétrée par projet (rights_config.json)
-    let (session_duration_hours, session_max_duration_hours) = {
-        let ctx = ctx.lock().unwrap();
-        (
-            ctx.rights_config.session_duration_hours,
-            ctx.rights_config.session_max_duration_hours,
-        )
-    };
     let auth_state =
         crate::rights::auth::SessionStore::new(session_duration_hours, session_max_duration_hours)
             .with_login_rate_limit(config.security.login_rate_limit.clone());
@@ -606,16 +616,6 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
         );
         panic!("Impossible de demarrer le stockage des connexions persistantes");
     });
-    let persistent_users = {
-        let context = ctx.lock().unwrap();
-        context
-            .users_config
-            .users
-            .iter()
-            .filter(|user| crate::rights::persistent::allowed(user, &context.rights_config))
-            .map(|user| user.username.clone())
-            .collect::<Vec<_>>()
-    };
     persistent_store
         .retain_users(&persistent_users)
         .await
@@ -1243,6 +1243,7 @@ pub async fn start_web_server_with_shutdown(ctx: Arc<Mutex<Context>>, shutdown: 
         // Une erreur de démarrage ne doit pas produire un faux événement « en écoute ».
         if let Some(address) = listening_handle.listening().await {
             crate::journal::record(crate::journal::events::server_listening(address));
+            start_runtime().await;
         }
     });
     let shutdown_handle = handle.clone();

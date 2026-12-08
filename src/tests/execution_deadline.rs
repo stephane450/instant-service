@@ -37,6 +37,16 @@ fn endless_loop_is_interrupted_at_the_deadline() {
 }
 
 #[test]
+fn configured_timeout_sets_the_outermost_deadline() {
+    let mut context = context("function spin() { while (true) {} }");
+    context.execution_timeout = Duration::from_secs(1);
+    let started = Instant::now();
+    let error = context.run_function("spin").unwrap_err();
+    assert!(error.message().contains("durée maximale de 1 s"));
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
 fn nested_call_checks_the_inherited_deadline() {
     let mut context = context(
         "function ping(n: int) : int { if (n > 1000) { return ping(0); } return ping(n + 1); }",
@@ -75,14 +85,32 @@ fn abandoned_execution_leaves_the_shared_context_usable() {
          function quick() : int { return 1; }",
     );
     with_panicking_abs(&mut context);
-    let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        context.run_function("outer")
-    }));
-    assert!(panicked.is_err());
+    let error = context.run_function("outer").unwrap_err().to_string();
+    assert!(error.contains(crate::lock::ABANDON_MESSAGE), "{error}");
     assert!(context.execution_deadline.is_none(), "échéance figée après un abandon");
     assert!(context.var_scopes.is_empty(), "scopes non restaurés après un abandon");
     assert!(context.local_vars.is_empty());
     assert!(matches!(context.run_function("quick"), Ok(crate::ast::Value::Integer(1))));
+}
+
+#[test]
+fn project_main_turns_a_panic_into_a_startup_error() {
+    let mut context = context("function main() : float { return abs(-1.0); }");
+    with_panicking_abs(&mut context);
+    let error = crate::startup::run_main_if_present(&mut context).unwrap_err();
+    assert!(error.message().contains(crate::lock::ABANDON_MESSAGE));
+}
+
+#[test]
+fn recursive_is_function_can_make_more_than_32_nested_calls() {
+    let mut context = context(
+        "function recurse(n: int) : int {
+             if (n == 0) { return 42; }
+             return recurse(n - 1);
+         }",
+    );
+    let result = context.call_function("recurse", vec![crate::ast::Value::Integer(48)]);
+    assert!(matches!(result, Ok(crate::ast::Value::Integer(42))), "{result:?}");
 }
 
 #[test]
@@ -110,6 +138,24 @@ fn spawned_task_runs_past_the_deadline_and_join_is_bounded() {
     let task = context.spawn_tasks.lock().unwrap().drain().next().unwrap().1;
     let result = task.handle.join().unwrap();
     assert!(matches!(result, Ok(crate::ast::Value::Integer(300000))), "{result:?}");
+}
+
+#[test]
+fn spawned_panic_is_returned_as_an_is_error() {
+    let mut context = context(
+        "function work() : float { return abs(-1.0); }
+         function start() : float { var h = spawn work(); return join h; }",
+    );
+    with_panicking_abs(&mut context);
+    let error = context.run_function("start").unwrap_err();
+    assert!(error.message().contains(crate::lock::ABANDON_MESSAGE));
+}
+
+#[test]
+fn detached_spawn_does_not_keep_an_unused_handle() {
+    let mut context = context("function work() {} function start() { spawn work(); }");
+    context.run_function("start").unwrap();
+    assert!(context.spawn_tasks.lock().unwrap().is_empty());
 }
 
 #[test]

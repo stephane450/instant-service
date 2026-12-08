@@ -33,6 +33,11 @@
                 text('server.host', 'Adresse d’écoute', 'Adresse IP, par exemple 127.0.0.1 ou 0.0.0.0.'),
                 number('server.port', 'Port HTTPS', 65535),
             ]],
+            ['Langage IS', [
+                number('server.execution_timeout_secs', 'Durée maximale d’exécution IS (secondes)', 4294967295, {
+                    help: '20 secondes par défaut. Appliqué après redémarrage du service.',
+                }),
+            ]],
             ['Interface', [
                 select('ui.default_language', 'Langue par défaut', ['fr', 'en']),
                 bool('ui.allow_language_selection', 'Autoriser le choix de la langue'),

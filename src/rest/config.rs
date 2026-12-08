@@ -16,6 +16,7 @@
 //! Configuration du serveur REST
 
 use serde::{Deserialize, Serialize};
+use std::num::NonZeroU32;
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct ServerConfig {
@@ -58,6 +59,12 @@ impl Default for UiConfig {
 pub struct ServerSettings {
     pub host: String,
     pub port: u16,
+    #[serde(default = "default_execution_timeout_secs")]
+    pub execution_timeout_secs: NonZeroU32,
+}
+
+pub(crate) const fn default_execution_timeout_secs() -> NonZeroU32 {
+    NonZeroU32::new(20).unwrap()
 }
 
 /// Certificat/clé TLS du serveur web, chemins relatifs à `pki/` (même convention que
@@ -231,6 +238,7 @@ impl Default for ServerConfig {
             server: ServerSettings {
                 host: "127.0.0.1".to_string(),
                 port: 3000,
+                execution_timeout_secs: default_execution_timeout_secs(),
             },
             cors: CorsSettings {
                 allow_origin: "*".to_string(),
@@ -293,6 +301,19 @@ mod ui_config_tests {
             .err()
             .expect("an unreadable path must fail");
         assert_ne!(error.kind(), std::io::ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn execution_timeout_defaults_to_20_and_accepts_a_positive_override() {
+        let mut json = serde_json::to_value(ServerConfig::default()).unwrap();
+        json["server"].as_object_mut().unwrap().remove("execution_timeout_secs");
+        let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(config.server.execution_timeout_secs.get(), 20);
+        json["server"]["execution_timeout_secs"] = 60.into();
+        let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(config.server.execution_timeout_secs.get(), 60);
+        json["server"]["execution_timeout_secs"] = 0.into();
+        assert!(serde_json::from_value::<ServerConfig>(json).is_err());
     }
 
     #[test]

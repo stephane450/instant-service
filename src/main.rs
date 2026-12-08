@@ -144,6 +144,9 @@ mod interval_tests {
 /// Linux, macOS, ou Windows sans `--service`) on lance un runtime tokio classique avec
 /// un arrêt propre sur Ctrl+C/SIGTERM.
 fn main() {
+    std::panic::set_hook(Box::new(|_| {
+        eprintln!("[SERVICE] Une opération a été interrompue par une erreur interne.");
+    }));
     let args: Vec<String> = env::args().collect();
     let is_service = args.iter().any(|a| a == "--service");
 
@@ -179,11 +182,22 @@ fn main() {
 async fn open_alarm_store(ctx: &Context, reconcile: bool) {
     let path = config_paths::adapt_relative_path("project/data/alarms/occurrences.sqlite");
     let lifecycle = runtime::alarm::AlarmLifecycle::open(&path).await;
-    ctx.alarm_catalog.lock().unwrap().install_lifecycle(lifecycle, reconcile);
+    crate::supervision::guarded("Initialisation du stockage des alarmes", || {
+        ctx.alarm_catalog.lock().unwrap().install_lifecycle(lifecycle, reconcile);
+    });
 }
 
 async fn flush_alarm_store(context: &Arc<Mutex<Context>>) {
-    let writer = context.lock().unwrap().alarm_catalog.lock().unwrap().writer();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let writer = (|| {
+        let context = crate::lock::lock_until(context, deadline)?;
+        let catalog = crate::lock::lock_until(&context.alarm_catalog, deadline)?;
+        Ok::<_, crate::lock::Busy>(catalog.writer())
+    })();
+    let Ok(writer) = writer else {
+        eprintln!("Arrêt du runtime : verrou indisponible pour vider les écritures des alarmes");
+        return;
+    };
     if let Ok(Some(writer)) = writer {
         if tokio::time::timeout(std::time::Duration::from_secs(5), writer.flush()).await.is_err() {
             eprintln!("Arrêt du runtime avant la fin des écritures SQLite des alarmes");
@@ -197,6 +211,9 @@ async fn async_main(shutdown: rest::ShutdownFuture) {
         std::process::exit(1);
     }
     journal::record(journal::events::server_starting());
+    let server_config = rest::load_server_config();
+    let execution_timeout =
+        std::time::Duration::from_secs(server_config.server.execution_timeout_secs.get().into());
     // Récupérer le fichier depuis les arguments
     let args: Vec<String> = env::args().collect();
 
@@ -210,10 +227,12 @@ async fn async_main(shutdown: rest::ShutdownFuture) {
     if server_only {
         eprintln!("{}", "=".repeat(50));
         println!("Démarrage du serveur web...\n");
-        let ctx = Context::with_source(String::new());
+        let mut ctx = Context::with_source(String::new());
+        ctx.execution_timeout = execution_timeout;
         open_alarm_store(&ctx, false).await;
         let ctx_arc = Arc::new(Mutex::new(ctx));
-        rest::start_web_server_with_shutdown(ctx_arc.clone(), shutdown).await;
+        rest::start_web_server_with_runtime(server_config, ctx_arc.clone(), shutdown, || async {})
+            .await;
         flush_alarm_store(&ctx_arc).await;
         return;
     }
@@ -235,13 +254,17 @@ async fn async_main(shutdown: rest::ShutdownFuture) {
     println!("Exécution:\n");
 
     let mut ctx = Context::new();
+    ctx.execution_timeout = execution_timeout;
     let mut has_errors = false;
 
     // Charger l'ensemble des fichiers du projet (project/code/, filename, project/global/*.is)
     // L'AST complet est assemblé avant d'être validé sémantiquement et chargé
-    let combined_ast = match startup::load_project_context(&mut ctx, &filename) {
-        Ok(ast) => ast,
-        Err(errs) => {
+    let load_result = crate::supervision::guarded("Chargement du projet IS", || {
+        startup::load_project_context(&mut ctx, &filename)
+    });
+    let combined_ast = match load_result {
+        Some(Ok(ast)) => ast,
+        Some(Err(errs)) => {
             has_errors = true;
             eprintln!("{}", "=".repeat(50));
             eprintln!("ERREURS LORS DU CHARGEMENT DU PROJET:");
@@ -249,6 +272,13 @@ async fn async_main(shutdown: rest::ShutdownFuture) {
             for e in &errs {
                 eprintln!("  {}", e);
             }
+            Vec::new()
+        }
+        None => {
+            has_errors = true;
+            ctx = Context::new();
+            ctx.execution_timeout = execution_timeout;
+            ctx.project_errors.push("Chargement du projet IS interrompu".into());
             Vec::new()
         }
     };
@@ -286,53 +316,41 @@ async fn async_main(shutdown: rest::ShutdownFuture) {
 
     let ctx_arc = Arc::new(Mutex::new(ctx));
 
-    // Démarrer les intervalles enregistrés
-    {
-        let ctx_lock = ctx_arc.lock().unwrap();
-        let intervals = ctx_lock.intervals.lock().unwrap().clone();
-        drop(ctx_lock); // Libérer le lock principal
-
-        for (function_name, interval_ms) in intervals {
-            let ctx_clone = ctx_arc.clone();
-            let func_name_clone = function_name.clone();
-
-            tokio::spawn(async move {
-                let mut interval =
-                    tokio::time::interval(tokio::time::Duration::from_millis(interval_ms));
-                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-                interval.tick().await; // Premier tick immédiat (skip)
-
-                loop {
-                    interval.tick().await;
-                    if let Err(error) =
-                        run_interval_function(ctx_clone.clone(), &func_name_clone).await
-                    {
-                        eprintln!("Erreur dans l'intervalle '{}': {}", func_name_clone, error);
-                    }
-                }
-            });
-
-            println!(
-                "[OK] Intervalle démarré: {} toutes les {} ms",
-                function_name, interval_ms
-            );
-        }
-    }
-
-    // === DÉMARRAGE DU SERVEUR OPC UA ===
-    let opcua_config_path = config_paths::find_config_file_str("opcua_server_config.json");
-    let opcua_config = opcua::OpcuaServerConfig::load_or_default(&opcua_config_path);
-    if opcua_config.enabled {
-        let ctx_opcua = ctx_arc.clone();
-        match opcua::server::start_opcua_server(opcua_config, ctx_opcua).await {
-            Ok(_) => println!("[OK] Serveur OPC UA démarré"),
-            Err(e) => eprintln!("[ERREUR] Erreur serveur OPC UA: {}", e),
-        }
-    }
-
-    // L'acquisition terrain (drivers Modbus/BACnet/...) démarre dans
-    // rest::start_web_server_with_shutdown : l'Acquisition Manager doit être accessible
-    // depuis les handlers REST (CRUD connexions/mappings, redémarrage à chaud).
-    rest::start_web_server_with_shutdown(ctx_arc.clone(), shutdown).await;
+    // Préparer les intervalles avant de publier le contexte aux tâches de fond.
+    let intervals = ctx_arc.lock().unwrap().intervals.lock().unwrap().clone();
+    let runtime_context = ctx_arc.clone();
+    rest::start_web_server_with_runtime(server_config, ctx_arc.clone(), shutdown, move || async move {
+        start_project_runtime(runtime_context, intervals).await;
+    })
+    .await;
     flush_alarm_store(&ctx_arc).await;
+}
+
+async fn start_project_runtime(ctx: Arc<Mutex<Context>>, intervals: Vec<(String, u64)>) {
+    for (function_name, interval_ms) in intervals {
+        let context = ctx.clone();
+        let name = function_name.clone();
+        tokio::spawn(async move {
+            let mut interval =
+                tokio::time::interval(tokio::time::Duration::from_millis(interval_ms));
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            interval.tick().await;
+            loop {
+                interval.tick().await;
+                if let Err(error) = run_interval_function(context.clone(), &name).await {
+                    eprintln!("Erreur dans l’intervalle '{name}': {error}");
+                }
+            }
+        });
+        println!("[OK] Intervalle démarré: {function_name} toutes les {interval_ms} ms");
+    }
+
+    let config_path = config_paths::find_config_file_str("opcua_server_config.json");
+    let config = opcua::OpcuaServerConfig::load_or_default(&config_path);
+    if config.enabled {
+        match opcua::server::start_opcua_server(config, ctx).await {
+            Ok(_) => println!("[OK] Serveur OPC UA démarré"),
+            Err(error) => eprintln!("[ERREUR] Erreur serveur OPC UA: {error}"),
+        }
+    }
 }

@@ -349,7 +349,10 @@ impl AcquisitionManager {
                 .filter(|m| m.connection_id == connection.id)
                 .cloned()
                 .collect();
-            self.start_connection(connection, mappings_for_connection);
+            let name = format!("Démarrage acquisition '{}'", connection.id);
+            crate::supervision::guarded(&name, || {
+                self.start_connection(connection, mappings_for_connection);
+            });
         }
     }
 

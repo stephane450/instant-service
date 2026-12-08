@@ -188,6 +188,8 @@ pub struct Context {
     /// Échéance de l'exécution en cours, fixée par l'appel de fonction le plus
     /// externe : une exécution ne garde jamais le contexte indéfiniment.
     pub execution_deadline: Option<std::time::Instant>,
+    /// Délai configuré pour une exécution IS sur le contexte partagé.
+    pub execution_timeout: std::time::Duration,
     /// Vrai dans une tâche `spawn` : elle tourne sans durée maximale, car elle ne
     /// tient pas le verrou du contexte partagé.
     pub unbounded_execution: bool,
@@ -1354,6 +1356,9 @@ impl Context {
             next_task_id: Arc::new(Mutex::new(0)),
             current_byte_pos: 0,
             execution_deadline: None,
+            execution_timeout: std::time::Duration::from_secs(
+                crate::rest::config::default_execution_timeout_secs().get().into(),
+            ),
             unbounded_execution: false,
             intervals: Arc::new(Mutex::new(Vec::new())),
             websocket_observer: None,

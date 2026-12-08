@@ -819,6 +819,7 @@ pub async fn restart_context_handler(
                 "Impossible de verrouiller le contexte".to_string(),
             )
         })?;
+        new_ctx.execution_timeout = source.execution_timeout;
         attach_existing_websocket_observer(&source, &mut new_ctx);
     }
 

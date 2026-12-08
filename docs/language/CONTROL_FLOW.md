@@ -118,16 +118,16 @@ Pour les boucles comptées, utiliser `foreach` avec `range`.
 
 ### Durée maximale d'exécution
 
-Une exécution (fonction d'intervalle, `main`, appel depuis l'interface ou l'API)
-garde l'accès exclusif au contexte jusqu'à sa fin. Pour que les autres
-traitements (OPC UA, acquisition, interface) ne restent jamais bloqués, elle est
-limitée à **20 secondes**. Au-delà, elle s'arrête avec l'erreur :
+Une exécution IS (fonction d’intervalle, `main`, appel depuis l’interface ou
+l’API) a une échéance commune à ses appels imbriqués. Le réglage
+`server.execution_timeout_secs` dans `config/server_config.json` vaut
+**20 secondes par défaut**. Il prend effet au redémarrage du service. Voir la
+[configuration du serveur](../server/CONFIGURATION.md#délai-dexécution-is).
 
-```text
-Exécution interrompue : durée maximale de 20 s dépassée (boucle sans fin ?)
-```
-
-La limite est vérifiée à chaque tour de `while` et à chaque appel de fonction.
+L’interpréteur vérifie l’échéance pendant l’exécution des instructions et des
+boucles. À l’échéance, il retourne une erreur d’exécution IS. Le délai
+d’attente d’un verrou reste de 30 secondes. Si une exécution garde le
+contexte plus longtemps, les opérations en attente de son verrou peuvent échouer.
 Les tâches lancées par `spawn` ne sont pas limitées : elles ont leur propre
 contexte et peuvent tourner indéfiniment. Un `join` attend au plus jusqu'à
 l'échéance de l'exécution qui l'appelle (voir [ASYNC](ASYNC.md#join)).

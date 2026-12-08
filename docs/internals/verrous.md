@@ -12,8 +12,8 @@ ceux de `std::sync`. Ils ont la même interface et ajoutent trois garanties :
 | Garantie | Effet |
 | --- | --- |
 | Jamais empoisonnés | Une panique sous verrou libère la donnée, qui reste accessible. |
-| Détenteur connu | Chaque prise mémorise son emplacement dans le code et son heure. |
-| Attente bornée | 5 s : l'attente est journalisée avec le détenteur. 30 s : l'opération qui attend est abandonnée. |
+| Durée de détention | Chaque prise exclusive mémorise son heure. |
+| Attente bornée | 5 s : l'attente est journalisée avec la durée de détention si elle est connue. 30 s : l'opération qui attend est abandonnée. |
 
 L'abandon est une panique : le déroulement de la pile libère les verrous tenus par
 l'opération abandonnée, ce qui rompt un éventuel interblocage. Une exécution de
@@ -21,8 +21,8 @@ script abandonnée remet le contexte en état (échéance levée, portées de va
 dépilées) : les exécutions suivantes ne sont pas affectées.
 
 ```text
-[VERROU] src\rest\handlers\context.rs:120:17 attend depuis 5.0 s un verrou tenu par src\main.rs:110:14 depuis 6.2 s
-[VERROU] Opération abandonnée : … attend depuis 30.0 s un verrou tenu par …
+[VERROU] Attente depuis 5.0 s pour un verrou tenu par une opération depuis 6.2 s
+[VERROU] Opération abandonnée : attente depuis 30.0 s pour un verrou tenu par une opération depuis 31.2 s
 ```
 
 ### Survie des tâches de fond (`src/supervision.rs`)
@@ -54,8 +54,9 @@ règles l'empêchent :
   dans `clippy.toml` : `cargo clippy -- -W clippy::await_holding_invalid_type` les
   signale.
 * **Exécutions limitées.** Une exécution du langage garde le verrou du contexte ;
-  elle est interrompue après 20 s (`MAX_EXECUTION`, toujours inférieure au seuil
-  d'abandon). Voir [Durée maximale d'exécution](../language/CONTROL_FLOW.md#durée-maximale-dexécution).
+  son échéance est réglée par `server.execution_timeout_secs` (20 s par défaut).
+  Au-delà de 30 s, une opération qui attend le verrou peut être abandonnée avant
+  la fin de l’exécution IS. Voir [Durée maximale d'exécution](../language/CONTROL_FLOW.md#durée-maximale-dexécution).
 
 Les lectures OPC UA ne prennent jamais de verrou en attente : voir
 [Qualité pendant un verrou](../integrations/OPCUA.md#qualité-pendant-un-verrou).

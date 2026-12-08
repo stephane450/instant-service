@@ -1,7 +1,8 @@
 {
   "server": {
     "host": "127.0.0.1",
-    "port": 3030
+    "port": 3030,
+    "execution_timeout_secs": 20
   },
   "ui": {
     "default_language": "fr",

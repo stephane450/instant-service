@@ -82,7 +82,8 @@ Exemple :
 {
   "server": {
     "host": "127.0.0.1",
-    "port": 3000
+    "port": 3000,
+    "execution_timeout_secs": 20
   },
   "cors": {
     "allow_origin": "*",
@@ -139,6 +140,19 @@ Défaut :
 ```text
 3000
 ```
+
+#### Délai d'exécution IS
+
+Dans l’administration, ouvre **Serveur web → Langage IS**, ou renseigne
+`server.execution_timeout_secs` dans `config/server_config.json`. La valeur est
+un nombre entier de secondes strictement positif. Le réglage vaut **20** par
+défaut et prend effet après redémarrage du service.
+
+Par exemple, dans l’objet `server`, ajoute `"execution_timeout_secs": 60` pour
+donner une minute à chaque exécution IS. Une tâche lancée par `spawn` n’a pas
+d’échéance propre. L’attente d’un `join` partage l’échéance de l’appelant.
+Les opérations qui attendent le contexte gardent leur propre délai de verrou
+de 30 secondes.
 
 ### CORS
 

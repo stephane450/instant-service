@@ -176,6 +176,7 @@ fn recovery_project(
         statement.accept(&mut visitor);
     }
     let mut candidate = Context::with_source(visitor.get_output().to_string());
+    candidate.execution_timeout = context.execution_timeout;
     crate::runtime::system_communications::preserve(context, &mut candidate);
     candidate.rights_config = context.rights_config.clone();
     candidate.users_config = context.users_config.clone();

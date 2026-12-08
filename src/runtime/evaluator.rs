@@ -23,7 +23,7 @@ pub fn call_nested_method(
     use crate::ast::Value;
 
     // 1. Évaluer l'objet pour obtenir l'instance template
-    let value = eval_expr(obj_expr, ctx)?;
+    let value = eval_expression(obj_expr, ctx)?;
     // Supposons que l'analyse sémantique garantit déjà que l'objet est une instance de template
     let inst_arc = if let Value::Template(ref arc) = value {
         arc.clone()
@@ -62,7 +62,7 @@ pub fn call_nested_method(
     // 3. Évaluer les arguments
     let mut arg_values = Vec::new();
     for arg in args {
-        arg_values.push(eval_expr(arg, ctx)?);
+        arg_values.push(eval_expression(arg, ctx)?);
     }
 
     // 4. Créer un nouveau scope et injecter self
@@ -365,7 +365,7 @@ fn assign_nested_field(
     byte_pos: usize,
 ) -> Result<(), CompilerError> {
     if expression_access_path(obj_expr).is_some() {
-        if let Ok(Value::Template(instance)) = eval_expr(obj_expr, ctx) {
+        if let Ok(Value::Template(instance)) = eval_expression(obj_expr, ctx) {
             let managed = crate::runtime::system_communications::is_managed_type(
                 &instance.lock().unwrap().template_name,
             );
@@ -379,8 +379,8 @@ fn assign_nested_field(
         }
     }
     if let Expr::Index(collection_expr, index_expr) = obj_expr {
-        let collection = eval_expr(collection_expr, ctx)?;
-        let index = eval_expr(index_expr, ctx)?;
+        let collection = eval_expression(collection_expr, ctx)?;
+        let index = eval_expression(index_expr, ctx)?;
         let indexed_value = match (&collection, &index) {
             (Value::List(values), Value::Integer(index)) => {
                 let values = values.lock().unwrap();
@@ -831,7 +831,7 @@ pub fn collect_inherited_fields(
     // Ajouter les champs du template actuel
     for field_def in &template_def.fields {
         if let Some(default_expr) = crate::runtime::builtin_measurements::field_default_expr(field_def) {
-            let value = eval_expr(&default_expr, ctx)?;
+            let value = eval_expression(&default_expr, ctx)?;
             fields.insert(field_def.name.clone(), value);
         }
     }
@@ -1122,6 +1122,7 @@ fn evaluate_alarms(
             next_task_id: ctx.next_task_id.clone(),
             current_byte_pos: ctx.current_byte_pos,
             execution_deadline: ctx.execution_deadline,
+            execution_timeout: ctx.execution_timeout,
             unbounded_execution: ctx.unbounded_execution,
             intervals: Arc::clone(&ctx.intervals),
             websocket_observer: ctx.websocket_observer.clone(),
@@ -1201,19 +1202,13 @@ fn find_method_in_hierarchy(
     None
 }
 
-/// Durée maximale d'une exécution (fonction d'intervalle, `main`, appel REST…).
-/// Une exécution garde le verrou du contexte : elle est interrompue avant que les
-/// autres traitements n'abandonnent leur attente (`crate::lock::ABANDON_AFTER`).
-pub(crate) const MAX_EXECUTION: std::time::Duration = std::time::Duration::from_secs(20);
-const _: () = assert!(MAX_EXECUTION.as_secs() < crate::lock::ABANDON_AFTER.as_secs());
-
 /// Interrompt l'exécution si son échéance est dépassée (boucle infinie…).
 fn check_deadline(ctx: &Context) -> Result<(), CompilerError> {
     match ctx.execution_deadline {
         Some(deadline) if std::time::Instant::now() >= deadline => Err(CompilerError::runtime(
             format!(
                 "Exécution interrompue : durée maximale de {} s dépassée (boucle sans fin ?)",
-                MAX_EXECUTION.as_secs()
+                ctx.execution_timeout.as_secs()
             ),
             0,
         )),
@@ -1231,7 +1226,7 @@ fn call_user_function(
     // Évaluer les arguments
     let mut arg_values = Vec::new();
     for arg in args {
-        arg_values.push(eval_expr(arg, ctx)?);
+        arg_values.push(eval_expression(arg, ctx)?);
     }
 
     // Créer un nouveau scope pour cet appel de fonction
@@ -1250,7 +1245,43 @@ fn call_user_function(
     Ok(result?.unwrap_or(Value::Void))
 }
 
+const MAX_PENDING_SPAWN_HANDLES: usize = 1024;
+static IS_SPAWN_SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(64);
+
+fn execute_is<T>(
+    ctx: &mut Context,
+    execute: impl FnOnce(&mut Context) -> Result<T, CompilerError>,
+) -> Result<T, CompilerError> {
+    let previous_deadline = ctx.execution_deadline;
+    let scope_depth = ctx.var_scopes.len();
+    if previous_deadline.is_none() && !ctx.unbounded_execution {
+        ctx.execution_deadline = Some(std::time::Instant::now() + ctx.execution_timeout);
+    }
+
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        check_deadline(ctx)?;
+        execute(ctx)
+    }));
+    ctx.execution_deadline = previous_deadline;
+    while ctx.var_scopes.len() > scope_depth {
+        ctx.pop_scope();
+    }
+
+    result.unwrap_or_else(|panic| {
+        let message = crate::supervision::panic_message(panic.as_ref());
+        Err(CompilerError::runtime(
+            format!("Exécution IS interrompue : {message}"),
+            0,
+        ))
+    })
+}
+
+/// Point d’entrée pour les appels externes et les expressions d’initialisation.
 pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError> {
+    execute_is(ctx, |ctx| eval_expression(expr, ctx))
+}
+
+fn eval_expression(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError> {
     match expr {
         Expr::Integer(n) => Ok(Value::Integer(*n)),
         Expr::Float(f) => Ok(Value::Float(*f)),
@@ -1275,8 +1306,8 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             ));
         }
         Expr::Add(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
 
             // Gestion de la concaténation de strings
             match (&lv, &rv) {
@@ -1301,43 +1332,43 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             }
         }
         Expr::Sub(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             sub_numbers(&lv, &rv, ctx)
         }
         Expr::Mul(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             mul_numbers(&lv, &rv, ctx)
         }
         Expr::Div(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             div_numbers(&lv, &rv, ctx)
         }
         Expr::Less(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             compare_numbers(&lv, &rv, |a, b| a < b, ctx)
         }
         Expr::Greater(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             compare_numbers(&lv, &rv, |a, b| a > b, ctx)
         }
         Expr::LessEqual(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             compare_numbers(&lv, &rv, |a, b| a <= b, ctx)
         }
         Expr::GreaterEqual(l, r) => {
-            let lv = eval_expr(l, ctx)?;
-            let rv = eval_expr(r, ctx)?;
+            let lv = eval_expression(l, ctx)?;
+            let rv = eval_expression(r, ctx)?;
             compare_numbers(&lv, &rv, |a, b| a >= b, ctx)
         }
         Expr::Equal(l, r) => {
             // L'analyse sémantique a déjà validé les types compatibles
-            match (eval_expr(l, ctx)?, eval_expr(r, ctx)?) {
+            match (eval_expression(l, ctx)?, eval_expression(r, ctx)?) {
                 (Value::Integer(lv), Value::Integer(rv)) => Ok(Value::Boolean(lv == rv)),
                 (Value::Float(lv), Value::Float(rv)) => Ok(Value::Boolean(lv == rv)),
                 (Value::Integer(lv), Value::Float(rv)) => Ok(Value::Boolean(lv as f64 == rv)),
@@ -1356,7 +1387,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::NotEqual(l, r) => {
             // L'analyse sémantique a déjà validé les types compatibles
-            match (eval_expr(l, ctx)?, eval_expr(r, ctx)?) {
+            match (eval_expression(l, ctx)?, eval_expression(r, ctx)?) {
                 (Value::Integer(lv), Value::Integer(rv)) => Ok(Value::Boolean(lv != rv)),
                 (Value::Float(lv), Value::Float(rv)) => Ok(Value::Boolean(lv != rv)),
                 (Value::Integer(lv), Value::Float(rv)) => Ok(Value::Boolean(lv as f64 != rv)),
@@ -1375,7 +1406,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::Not(e) => {
             // L'analyse sémantique a déjà validé que l'opérande est booléenne
-            let v = eval_expr(e, ctx)?;
+            let v = eval_expression(e, ctx)?;
             match v {
                 Value::Boolean(b) => Ok(Value::Boolean(!b)),
                 _ => Err(crate::error::CompilerError::runtime(
@@ -1386,11 +1417,11 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::And(l, r) => {
             // L'analyse sémantique a déjà validé que les opérandes sont booléennes
-            let lv = eval_expr(l, ctx)?;
+            let lv = eval_expression(l, ctx)?;
             match lv {
                 Value::Boolean(false) => Ok(Value::Boolean(false)),
                 Value::Boolean(true) => {
-                    let rv = eval_expr(r, ctx)?;
+                    let rv = eval_expression(r, ctx)?;
                     match rv {
                         Value::Boolean(b) => Ok(Value::Boolean(b)),
                         _ => unreachable!(
@@ -1406,11 +1437,11 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::Or(l, r) => {
             // L'analyse sémantique a déjà validé que les opérandes sont booléennes
-            let lv = eval_expr(l, ctx)?;
+            let lv = eval_expression(l, ctx)?;
             match lv {
                 Value::Boolean(true) => Ok(Value::Boolean(true)),
                 Value::Boolean(false) => {
-                    let rv = eval_expr(r, ctx)?;
+                    let rv = eval_expression(r, ctx)?;
                     match rv {
                         Value::Boolean(b) => Ok(Value::Boolean(b)),
                         _ => unreachable!(
@@ -1448,7 +1479,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
 
                 // Appliquer les valeurs fournies pour les champs builtin
                 for (field_name, field_expr) in field_inits {
-                    let value = eval_expr(field_expr, ctx)?;
+                    let value = eval_expression(field_expr, ctx)?;
 
                     // Utiliser le setter du champ builtin
                     if let Some(field_def) =
@@ -1483,7 +1514,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             // Initialiser avec les valeurs par défaut du template actuel
             for field_def in &template_def.fields {
                 if let Some(default_expr) = crate::runtime::builtin_measurements::field_default_expr(field_def) {
-                    let value = eval_expr(&default_expr, ctx)?;
+                    let value = eval_expression(&default_expr, ctx)?;
                     // Les types ont déjà été vérifiés par l'analyseur sémantique
                     fields.insert(field_def.name.clone(), value);
                 }
@@ -1491,7 +1522,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
 
             // Appliquer les valeurs fournies
             for (field_name, field_expr) in field_inits {
-                let value = eval_expr(field_expr, ctx)?;
+                let value = eval_expression(field_expr, ctx)?;
                 // L'analyse sémantique a déjà vérifié que le champ existe et que les types sont corrects
                 fields.insert(field_name.clone(), value);
             }
@@ -1531,7 +1562,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             }
 
             // Cas normal : accès à un champ d'une instance
-            match eval_expr(obj_expr, ctx)? {
+            match eval_expression(obj_expr, ctx)? {
                 Value::Template(inst_arc) => {
                     let template_name = {
                         let inst = inst_arc.lock().unwrap();
@@ -1604,7 +1635,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::MethodCall(obj_expr, method_name, args) => {
             // Évaluer l'objet pour déterminer son type
-            let obj_value = eval_expr(obj_expr, ctx)?;
+            let obj_value = eval_expression(obj_expr, ctx)?;
 
             // Dispatcher selon le type
             match &obj_value {
@@ -1638,7 +1669,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                 // Évaluer les arguments
                 let mut arg_values = Vec::new();
                 for arg in args {
-                    arg_values.push(eval_expr(arg, ctx)?);
+                    arg_values.push(eval_expression(arg, ctx)?);
                 }
 
                 // Appeler la fonction selon son type
@@ -1661,35 +1692,23 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                 })?
                 .clone();
 
-            // L'appel le plus externe fixe l'échéance de toute l'exécution ; les
-            // appels imbriqués la vérifient. Elle est levée quel que soit le résultat.
-            if ctx.execution_deadline.is_some() || ctx.unbounded_execution {
-                check_deadline(ctx)?;
-                return call_user_function(&func_def, args, ctx);
-            }
-            // Le contexte partagé survit à une exécution abandonnée par panique
-            // (verrou attendu trop longtemps) : l'échéance et les scopes doivent
-            // être restaurés, sinon tous les appels suivants seraient refusés.
-            ctx.execution_deadline = Some(std::time::Instant::now() + MAX_EXECUTION);
-            let scope_depth = ctx.var_scopes.len();
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                call_user_function(&func_def, args, ctx)
-            }));
-            ctx.execution_deadline = None;
-            match result {
-                Ok(result) => result,
-                Err(panic) => {
-                    while ctx.var_scopes.len() > scope_depth {
-                        ctx.pop_scope();
-                    }
-                    std::panic::resume_unwind(panic)
-                }
-            }
+            check_deadline(ctx)?;
+            call_user_function(&func_def, args, ctx)
         }
         Expr::Spawn(expr) => {
             // L'analyse sémantique a déjà vérifié que c'est un appel de fonction
             match expr.as_ref() {
                 Expr::FunctionCall(func_name, args) => {
+                    if ctx.spawn_tasks.lock().unwrap().len() >= MAX_PENDING_SPAWN_HANDLES {
+                        return Err(CompilerError::runtime(
+                            "Trop de tâches IS enregistrées dans ce contexte".into(),
+                            0,
+                        ));
+                    }
+                    let slot = IS_SPAWN_SLOTS.try_acquire().map_err(|_| {
+                        CompilerError::runtime("Trop de tâches IS en cours".into(), 0)
+                    })?;
+
                     // Cloner les données nécessaires pour le thread
                     let func_name = func_name.clone();
                     let func_def = ctx.functions.get(&func_name)
@@ -1699,7 +1718,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                     // Évaluer les arguments maintenant (dans le thread principal)
                     let mut arg_values = Vec::new();
                     for arg in args {
-                        arg_values.push(eval_expr(arg, ctx)?);
+                        arg_values.push(eval_expression(arg, ctx)?);
                     }
 
                     // Cloner les données nécessaires du contexte
@@ -1728,7 +1747,9 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                     let builtin_methods = Arc::clone(&ctx.builtin_methods);
                     let statescheduler_registry = Arc::clone(&ctx.statescheduler_registry);
                     let builtin_types = Arc::clone(&ctx.builtin_types);
-                    let handle = std::thread::spawn(move || {
+                    let execution_timeout = ctx.execution_timeout;
+                    let handle = std::thread::Builder::new().spawn(move || {
+                        let _slot = slot;
                         // Créer un nouveau contexte pour ce thread
                         let mut thread_ctx = Context {
                             vars: std::collections::HashMap::new(),
@@ -1753,6 +1774,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                             // Une tâche spawn peut tourner indéfiniment : elle a son
                             // propre contexte. C'est `join` qui borne l'attente.
                             execution_deadline: None,
+                            execution_timeout,
                             unbounded_execution: true,
                             intervals: Arc::new(Mutex::new(Vec::new())),
                             websocket_observer,
@@ -1767,13 +1789,15 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                             thread_ctx.insert_global_var_silent(param.0.clone(), value.clone());
                         }
 
-                        // Exécuter la fonction
-                        match execute_function_body(&func_def.body, &mut thread_ctx) {
-                            Ok(Some(value)) => Ok(value),
-                            Ok(None) => Ok(Value::Void),
-                            Err(e) => Err(e),
-                        }
-                    });
+                        execute_is(&mut thread_ctx, |ctx| {
+                            Ok(execute_function_body(&func_def.body, ctx)?.unwrap_or(Value::Void))
+                        })
+                    }).map_err(|error| {
+                        CompilerError::runtime(
+                            format!("Impossible de démarrer la tâche IS : {error}"),
+                            0,
+                        )
+                    })?;
 
                     // Stocker le handle
                     {
@@ -1795,7 +1819,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::Join(expr) => {
             // Évaluer l'expression pour obtenir le handle
-            let handle_value = eval_expr(expr, ctx)?;
+            let handle_value = eval_expression(expr, ctx)?;
 
             match handle_value {
                 Value::SpawnHandle(task_id) => {
@@ -1804,7 +1828,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                     // tâche continue de tourner et pourra être rejointe plus tard.
                     let deadline = ctx.execution_deadline.or_else(|| {
                         (!ctx.unbounded_execution)
-                            .then(|| std::time::Instant::now() + MAX_EXECUTION)
+                            .then(|| std::time::Instant::now() + ctx.execution_timeout)
                     });
                     loop {
                         let finished = {
@@ -1825,7 +1849,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
                                 format!(
                                     "join interrompu : la tâche spawn {} n'est pas terminée après {} s ; elle continue en arrière-plan",
                                     task_id,
-                                    MAX_EXECUTION.as_secs()
+                                    ctx.execution_timeout.as_secs()
                                 ),
                                 0,
                             ));
@@ -1859,7 +1883,7 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             // Évaluer tous les éléments de la liste
             let mut values = Vec::new();
             for elem in elements {
-                values.push(eval_expr(elem, ctx)?);
+                values.push(eval_expression(elem, ctx)?);
             }
             Ok(Value::List(std::sync::Arc::new(crate::lock::Mutex::new(
                 values,
@@ -1869,8 +1893,8 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
             // Évaluer toutes les paires clé-valeur de la map
             let mut map = std::collections::HashMap::new();
             for (key_expr, value_expr) in entries {
-                let key_val = eval_expr(key_expr, ctx)?;
-                let value_val = eval_expr(value_expr, ctx)?;
+                let key_val = eval_expression(key_expr, ctx)?;
+                let value_val = eval_expression(value_expr, ctx)?;
 
                 // Convertir la valeur en MapKey
                 let map_key = match key_val {
@@ -1891,8 +1915,8 @@ pub fn eval_expr(expr: &Expr, ctx: &mut Context) -> Result<Value, CompilerError>
         }
         Expr::Index(obj_expr, index_expr) => {
             // L'analyse sémantique a déjà validé les types
-            let obj = eval_expr(obj_expr, ctx)?;
-            let index = eval_expr(index_expr, ctx)?;
+            let obj = eval_expression(obj_expr, ctx)?;
+            let index = eval_expression(index_expr, ctx)?;
 
             match (obj, index) {
                 (Value::List(list_rc), Value::Integer(idx)) => {
@@ -1961,7 +1985,7 @@ fn call_builtin_method(
     // Construire les arguments: [self, arg1, arg2, ...]
     let mut eval_args = vec![obj_value];
     for arg in args {
-        eval_args.push(eval_expr(arg, ctx)?);
+        eval_args.push(eval_expression(arg, ctx)?);
     }
 
     // Appeler la méthode
@@ -1975,21 +1999,23 @@ pub fn execute_function_body(
     statements: &[Statement],
     ctx: &mut Context,
 ) -> Result<Option<Value>, CompilerError> {
+    check_deadline(ctx)?;
     for stmt in statements {
+        check_deadline(ctx)?;
         match stmt {
             Statement::Return(expr, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                let value = eval_expr(expr, ctx)?;
+                let value = eval_expression(expr, ctx)?;
                 return Ok(Some(value));
             }
             Statement::Var(name, expr, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                let value = eval_expr(expr, ctx)?;
+                let value = eval_expression(expr, ctx)?;
                 ctx.set_var(name.clone(), value);
             }
             Statement::Assign(name, expr, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                let value = eval_expr(expr, ctx)?;
+                let value = eval_expression(expr, ctx)?;
                 // Si la variable existe dans le contexte global et est un template, interdire l'affectation directe
                 if let Some(Value::Template(_)) = ctx.vars.get(name) {
                     return Err(with_line(
@@ -2038,16 +2064,19 @@ pub fn execute_function_body(
             }
             Statement::FieldAssign(obj_expr, field_name, value_expr, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                let new_value = eval_expr(value_expr, ctx)?;
+                let new_value = eval_expression(value_expr, ctx)?;
                 assign_nested_field(obj_expr, field_name, new_value, ctx, *byte_pos)?;
             }
             Statement::Expr(expr, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                eval_expr(expr, ctx)?;
+                let value = eval_expression(expr, ctx)?;
+                if let (Expr::Spawn(_), Value::SpawnHandle(task_id)) = (expr, value) {
+                    ctx.spawn_tasks.lock().unwrap().remove(&task_id);
+                }
             }
             Statement::If(cond, then_block, else_block, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                if let Ok(cond_value) = eval_expr(cond, ctx) {
+                if let Ok(cond_value) = eval_expression(cond, ctx) {
                     let is_true = match cond_value {
                         Value::Boolean(b) => b,
                         Value::Integer(n) => n != 0,
@@ -2064,7 +2093,9 @@ pub fn execute_function_body(
                 ctx.current_byte_pos = *byte_pos;
                 loop {
                     check_deadline(ctx)?;
-                    match eval_expr(cond, ctx) {
+                    let condition = eval_expression(cond, ctx);
+                    check_deadline(ctx)?;
+                    match condition {
                         Ok(Value::Boolean(b)) if !b => break,
                         Ok(Value::Integer(n)) if n == 0 => break,
                         Ok(Value::Float(f)) if f == 0.0 => break,
@@ -2079,7 +2110,7 @@ pub fn execute_function_body(
             }
             Statement::Foreach(var_key, var_value_opt, collection, body, byte_pos) => {
                 ctx.current_byte_pos = *byte_pos;
-                let collection_value = eval_expr(collection, ctx)?;
+                let collection_value = eval_expression(collection, ctx)?;
 
                 match collection_value {
                     Value::List(list_rc) => {

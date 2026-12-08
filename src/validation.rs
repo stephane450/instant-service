@@ -145,6 +145,7 @@ fn validate_code_internal(
     // Créer un contexte temporaire avec les définitions existantes
     // IMPORTANT: Copier le source_code pour que les numéros de ligne soient corrects dans les erreurs
     let mut ctx_temp = Context::with_source(ctx.source_code.clone());
+    ctx_temp.execution_timeout = ctx.execution_timeout;
 
     // Copier les définitions existantes
     ctx_temp.templates = ctx.templates.clone();

@@ -20,8 +20,7 @@
 //!
 //! - **Jamais empoisonnés.** Une panique sous verrou libère le verrou et laisse
 //!   la donnée accessible, au lieu de la rendre inutilisable pour toujours.
-//! - **Détenteur connu.** Chaque prise mémorise son emplacement dans le code et
-//!   son heure, pour qu'une attente anormale désigne le responsable.
+//! - **Durée de détention.** Chaque prise exclusive mémorise son heure.
 //! - **Attente bornée.** Au-delà de [`WARN_AFTER`], l'attente est journalisée
 //!   avec le détenteur. Au-delà de [`ABANDON_AFTER`], l'opération qui attend est
 //!   abandonnée par une panique : le déroulement de sa pile libère les verrous
@@ -29,8 +28,7 @@
 
 use std::fmt;
 use std::ops::{Deref, DerefMut};
-use std::panic::Location;
-use std::sync::atomic::{AtomicPtr, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LockResult, OnceLock, TryLockError, TryLockResult};
 use std::time::{Duration, Instant};
 
@@ -47,9 +45,8 @@ fn elapsed_ms() -> u64 {
     START.get_or_init(Instant::now).elapsed().as_millis() as u64
 }
 
-/// Dernière prise exclusive d'un verrou : emplacement et heure.
+/// Heure de la dernière prise exclusive d'un verrou.
 struct Holder {
-    location: AtomicPtr<Location<'static>>,
     /// Millisecondes depuis le démarrage, plus un ; zéro si le verrou est libre.
     since: AtomicU64,
 }
@@ -57,14 +54,11 @@ struct Holder {
 impl Holder {
     const fn new() -> Self {
         Self {
-            location: AtomicPtr::new(std::ptr::null_mut()),
             since: AtomicU64::new(0),
         }
     }
 
-    fn set(&self, location: &'static Location<'static>) {
-        self.location
-            .store(location as *const Location<'static> as *mut _, Ordering::Relaxed);
+    fn set(&self) {
         self.since.store(elapsed_ms() + 1, Ordering::Relaxed);
     }
 
@@ -74,20 +68,16 @@ impl Holder {
 
     fn describe(&self) -> String {
         let since = self.since.load(Ordering::Relaxed);
-        let location = self.location.load(Ordering::Relaxed);
-        if since == 0 || location.is_null() {
+        if since == 0 {
             return "un lecteur ou un détenteur inconnu".into();
         }
-        // SAFETY: le pointeur provient toujours d'une `&'static Location`.
-        let location = unsafe { &*location };
         let held = elapsed_ms().saturating_sub(since - 1) as f64 / 1000.0;
-        format!("{location} depuis {held:.1} s")
+        format!("une opération depuis {held:.1} s")
     }
 }
 
 /// Attend un verrou en journalisant puis en abandonnant au-delà des seuils.
 fn wait<G>(
-    caller: &Location<'static>,
     holder: &Holder,
     warn_after: Duration,
     abandon_after: Duration,
@@ -98,19 +88,19 @@ fn wait<G>(
         return guard;
     }
     eprintln!(
-        "[VERROU] {caller} attend depuis {:.1} s un verrou tenu par {}",
+        "[VERROU] Attente depuis {:.1} s pour un verrou tenu par {}",
         start.elapsed().as_secs_f64(),
         holder.describe()
     );
     if let Some(guard) = acquire(abandon_after.saturating_sub(start.elapsed())) {
         eprintln!(
-            "[VERROU] {caller} a obtenu le verrou après {:.1} s",
+            "[VERROU] Verrou obtenu après {:.1} s",
             start.elapsed().as_secs_f64()
         );
         return guard;
     }
     panic!(
-        "{ABANDON_MESSAGE} : {caller} attend depuis {:.1} s un verrou tenu par {}",
+        "{ABANDON_MESSAGE} : attente depuis {:.1} s pour un verrou tenu par {}",
         start.elapsed().as_secs_f64(),
         holder.describe()
     );
@@ -144,31 +134,28 @@ impl<T> Mutex<T> {
 }
 
 impl<T: ?Sized> Mutex<T> {
-    #[track_caller]
     pub fn lock(&self) -> LockResult<MutexGuard<'_, T>> {
-        Ok(self.lock_within(Location::caller(), WARN_AFTER, ABANDON_AFTER))
+        Ok(self.lock_within(WARN_AFTER, ABANDON_AFTER))
     }
 
     fn lock_within(
         &self,
-        caller: &'static Location<'static>,
         warn_after: Duration,
         abandon_after: Duration,
     ) -> MutexGuard<'_, T> {
         let guard = match self.inner.try_lock() {
             Some(guard) => guard,
-            None => wait(caller, &self.holder, warn_after, abandon_after, |timeout| {
+            None => wait(&self.holder, warn_after, abandon_after, |timeout| {
                 self.inner.try_lock_for(timeout)
             }),
         };
-        self.holder.set(caller);
+        self.holder.set();
         MutexGuard { holder: &self.holder, guard }
     }
 
-    #[track_caller]
     pub fn try_lock(&self) -> TryLockResult<MutexGuard<'_, T>> {
         let guard = self.inner.try_lock().ok_or(TryLockError::WouldBlock)?;
-        self.holder.set(Location::caller());
+        self.holder.set();
         Ok(MutexGuard { holder: &self.holder, guard })
     }
 
@@ -272,27 +259,24 @@ impl<T> RwLock<T> {
 // Interface complète de `std::sync::RwLock`, même si tout n'est pas encore utilisé.
 #[allow(dead_code)]
 impl<T: ?Sized> RwLock<T> {
-    #[track_caller]
     pub fn read(&self) -> LockResult<RwLockReadGuard<'_, T>> {
         let guard = match self.inner.try_read() {
             Some(guard) => guard,
-            None => wait(Location::caller(), &self.holder, WARN_AFTER, ABANDON_AFTER, |timeout| {
+            None => wait(&self.holder, WARN_AFTER, ABANDON_AFTER, |timeout| {
                 self.inner.try_read_for(timeout)
             }),
         };
         Ok(RwLockReadGuard { guard })
     }
 
-    #[track_caller]
     pub fn write(&self) -> LockResult<RwLockWriteGuard<'_, T>> {
-        let caller = Location::caller();
         let guard = match self.inner.try_write() {
             Some(guard) => guard,
-            None => wait(caller, &self.holder, WARN_AFTER, ABANDON_AFTER, |timeout| {
+            None => wait(&self.holder, WARN_AFTER, ABANDON_AFTER, |timeout| {
                 self.inner.try_write_for(timeout)
             }),
         };
-        self.holder.set(caller);
+        self.holder.set();
         Ok(RwLockWriteGuard { holder: &self.holder, guard })
     }
 
@@ -301,10 +285,9 @@ impl<T: ?Sized> RwLock<T> {
         Ok(RwLockReadGuard { guard })
     }
 
-    #[track_caller]
     pub fn try_write(&self) -> TryLockResult<RwLockWriteGuard<'_, T>> {
         let guard = self.inner.try_write().ok_or(TryLockError::WouldBlock)?;
-        self.holder.set(Location::caller());
+        self.holder.set();
         Ok(RwLockWriteGuard { holder: &self.holder, guard })
     }
 
@@ -367,18 +350,15 @@ impl<T: ?Sized> Drop for RwLockWriteGuard<'_, T> {
 pub(crate) struct Busy;
 
 /// Prend le verrou sans attendre.
-#[track_caller]
 pub(crate) fn try_lock<T: ?Sized>(mutex: &Mutex<T>) -> Result<MutexGuard<'_, T>, Busy> {
     mutex.try_lock().map_err(|_| Busy)
 }
 
 /// Attend le verrou jusqu'à l'échéance, sans jamais bloquer au-delà.
-#[track_caller]
 pub(crate) fn lock_until<T: ?Sized>(
     mutex: &Mutex<T>,
     deadline: Instant,
 ) -> Result<MutexGuard<'_, T>, Busy> {
-    let caller = Location::caller();
     let guard = match mutex.inner.try_lock() {
         Some(guard) => guard,
         None => mutex
@@ -386,7 +366,7 @@ pub(crate) fn lock_until<T: ?Sized>(
             .try_lock_until(deadline)
             .ok_or(Busy)?,
     };
-    mutex.holder.set(caller);
+    mutex.holder.set();
     Ok(MutexGuard { holder: &mutex.holder, guard })
 }
 
@@ -426,16 +406,12 @@ mod tests {
     }
 
     #[test]
-    fn holder_names_the_code_holding_the_lock() {
+    fn holder_reports_how_long_the_lock_has_been_held() {
         let mutex = Mutex::new(());
         assert_eq!(mutex.holder.describe(), "un lecteur ou un détenteur inconnu");
         let guard = mutex.lock().unwrap();
-        let line = line!() - 1;
         let description = mutex.holder.describe();
-        assert!(
-            description.contains(&format!("{}:{line}:", file!())),
-            "{description}"
-        );
+        assert!(description.starts_with("une opération depuis "), "{description}");
         drop(guard);
         assert_eq!(mutex.holder.describe(), "un lecteur ou un détenteur inconnu");
     }
@@ -450,19 +426,18 @@ mod tests {
         let first = std::thread::spawn(move || {
             let _a = a2.lock().unwrap();
             barrier2.wait();
-            let caller = Location::caller();
             // Ce fil abandonne vite : sa panique libère `a`.
-            let _b = b2.lock_within(caller, Duration::from_millis(20), Duration::from_millis(100));
+            let _b = b2.lock_within(Duration::from_millis(20), Duration::from_millis(100));
         });
         let _b = b.lock().unwrap();
         barrier.wait();
-        let caller = Location::caller();
-        let mut a = a.lock_within(caller, Duration::from_secs(5), Duration::from_secs(10));
+        let mut a = a.lock_within(Duration::from_secs(5), Duration::from_secs(10));
         *a += 1;
         let error = first.join().unwrap_err();
         let message = error.downcast_ref::<String>().unwrap();
         assert!(message.starts_with(ABANDON_MESSAGE), "{message}");
-        assert!(message.contains("lock.rs"), "le détenteur doit être nommé : {message}");
+        assert!(message.contains("tenu par une opération depuis "), "{message}");
+        assert!(!message.contains(".rs"), "{message}");
     }
 
     #[test]

@@ -85,7 +85,9 @@ function main() {
 Les arguments d'un appel `spawn` sont évalués avant le lancement du thread.
 
 Un thread lancé par `spawn` n'a pas de durée maximale : il peut tourner
-indéfiniment (boucle de surveillance, traitement continu…).
+indéfiniment (boucle de surveillance, traitement continu…). Le service accepte
+jusqu'à 64 tâches IS simultanées et 1 024 handles conservés par contexte. Un
+`spawn` utilisé seul comme instruction ne conserve aucun handle.
 
 Chaque thread possède son propre contexte d'exécution.
 
