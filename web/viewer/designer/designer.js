@@ -414,6 +414,8 @@ class GraphicDesigner {
                 const tool = btn.getAttribute('data-tool');
                 if (tool === 'symbol') this.beginSymbolPlacement();
                 else if (tool === 'faceplate') this.beginFaceplatePlacement();
+                // Pas de tracé à la souris : l'outil ouvre directement le choix du fichier.
+                else if (tool === 'dxfPlan') DesignerDxfImport.open(this);
                 else this.selectTool(tool);
             });
         });

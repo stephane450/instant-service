@@ -1298,3 +1298,324 @@ body.panel-resizing #canvas-area {
 }
 
 .designer-assistant-review p:empty { display: none; }
+
+/* Import de fond de plan DXF */
+.dxf-import-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dxf-import-dialog {
+    width: min(1400px, 96vw);
+    height: min(900px, 94vh);
+    display: flex;
+    flex-direction: column;
+    background: #2c3e50;
+    color: #ecf0f1;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    font-size: 13px;
+}
+
+.dxf-import-header,
+.dxf-import-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #22313f;
+}
+
+.dxf-import-header h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.dxf-import-file {
+    color: #95a5a6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dxf-import-footer {
+    justify-content: flex-end;
+}
+
+.dxf-import-dialog button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background: #34495e;
+    color: #ecf0f1;
+    cursor: pointer;
+}
+
+.dxf-import-dialog button:hover:not(:disabled) {
+    background: #415a77;
+}
+
+.dxf-import-dialog button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dxf-import-dialog button.active,
+.dxf-import-dialog .dxf-import-insert {
+    background: #3498db;
+}
+
+.dxf-import-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.dxf-import-sidebar {
+    width: 330px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 10px 12px;
+    border-right: 1px solid #34495e;
+}
+
+.dxf-import-section {
+    margin-bottom: 14px;
+}
+
+.dxf-import-section h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #bdc3c7;
+}
+
+.dxf-import-actions {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.dxf-import-filter {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid #34495e;
+    border-radius: 4px;
+    background: #ecf0f1;
+    color: #2c3e50;
+}
+
+.dxf-import-list {
+    max-height: 300px;
+    overflow-y: auto;
+    background: #22313f;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.dxf-import-list.is-short {
+    max-height: 160px;
+}
+
+.dxf-import-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px;
+    cursor: pointer;
+}
+
+.dxf-import-row:hover {
+    background: #34495e;
+}
+
+.dxf-import-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dxf-import-count {
+    color: #95a5a6;
+    font-variant-numeric: tabular-nums;
+}
+
+.dxf-import-badge {
+    padding: 0 4px;
+    border-radius: 3px;
+    background: #34495e;
+    color: #bdc3c7;
+    font-size: 11px;
+}
+
+.dxf-import-badge.is-new {
+    background: #e67e22;
+    color: #fff;
+}
+
+.dxf-import-dialog .dxf-import-remove {
+    padding: 0 6px;
+    background: transparent;
+}
+
+.dxf-import-empty {
+    margin: 4px;
+    color: #95a5a6;
+}
+
+.dxf-import-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.dxf-import-option span {
+    flex: 1;
+}
+
+.dxf-import-option input[type="number"] {
+    width: 80px;
+}
+
+.dxf-import-report p {
+    margin: 4px 0;
+    color: #bdc3c7;
+}
+
+.dxf-import-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dxf-import-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+}
+
+.dxf-import-hint {
+    margin-left: auto;
+    color: #95a5a6;
+}
+
+.dxf-import-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #7f8c8d;
+    cursor: grab;
+    touch-action: none;
+}
+
+.dxf-import-stage.is-cropping {
+    cursor: crosshair;
+}
+
+.dxf-import-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+}
+
+.dxf-import-canvas img {
+    display: block;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    user-select: none;
+}
+
+.dxf-import-crop {
+    position: absolute;
+    border: 2px dashed #3498db;
+    background: rgba(52, 152, 219, 0.15);
+    pointer-events: none;
+}
+
+.dxf-import-busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(44, 62, 80, 0.85);
+    font-size: 15px;
+}
+
+.dxf-import-busy[hidden],
+.dxf-import-menu[hidden],
+.dxf-import-crop[hidden] {
+    display: none;
+}
+
+.dxf-import-menu {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    max-width: 420px;
+    background: #22313f;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    cursor: default;
+}
+
+.dxf-import-dialog .dxf-import-menu button {
+    text-align: left;
+    background: transparent;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dxf-import-status {
+    padding: 6px 10px;
+    color: #bdc3c7;
+    min-height: 1.4em;
+}
+
+.dxf-import-status.is-error {
+    color: #e74c3c;
+}
+
+.dxf-import-color {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.dxf-import-color input[type="color"],
+.dxf-import-menu-color input[type="color"] {
+    width: 18px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid #7f8c8d;
+    background: none;
+    cursor: pointer;
+}
+
+.dxf-import-color.is-substituted input[type="color"] {
+    border-color: #e67e22;
+    box-shadow: 0 0 0 1px #e67e22;
+}
+
+.dxf-import-menu-color {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+}

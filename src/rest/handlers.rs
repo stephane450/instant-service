@@ -22,6 +22,7 @@ pub mod auth;
 pub mod code;
 pub mod context;
 pub mod debug;
+pub(crate) mod dxf_import;
 pub mod energy;
 pub mod energy_alerts;
 pub mod energy_csv;

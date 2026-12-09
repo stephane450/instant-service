@@ -61,10 +61,40 @@ pub struct ServerSettings {
     pub port: u16,
     #[serde(default = "default_execution_timeout_secs")]
     pub execution_timeout_secs: NonZeroU32,
+    /// Taille maximale, en Mio, d'une vue envoyée à l'enregistrement. Elle borne la mémoire
+    /// qu'une requête peut mobiliser tout en laissant la place aux images intégrées à la vue,
+    /// dont les fonds de plan DXF.
+    #[serde(default = "default_max_view_size_mb")]
+    pub max_view_size_mb: NonZeroU32,
+    /// Taille maximale, en Mio, d'un fichier DXF envoyé à l'import de fond de plan. Les plans
+    /// d'architecte dépassent couramment 100 Mio ; le fichier n'est gardé en mémoire que le
+    /// temps de sa lecture.
+    #[serde(default = "default_max_dxf_upload_mb")]
+    pub max_dxf_upload_mb: NonZeroU32,
 }
 
 pub(crate) const fn default_execution_timeout_secs() -> NonZeroU32 {
     NonZeroU32::new(20).unwrap()
+}
+
+pub(crate) const fn default_max_view_size_mb() -> NonZeroU32 {
+    NonZeroU32::new(32).unwrap()
+}
+
+pub(crate) const fn default_max_dxf_upload_mb() -> NonZeroU32 {
+    NonZeroU32::new(256).unwrap()
+}
+
+impl ServerSettings {
+    /// Limite de corps de requête d'enregistrement d'une vue, en octets.
+    pub(crate) fn max_view_bytes(&self) -> usize {
+        self.max_view_size_mb.get() as usize * 1024 * 1024
+    }
+
+    /// Limite de corps de requête d'un import DXF, en octets.
+    pub(crate) fn max_dxf_upload_bytes(&self) -> usize {
+        self.max_dxf_upload_mb.get() as usize * 1024 * 1024
+    }
 }
 
 /// Certificat/clé TLS du serveur web, chemins relatifs à `pki/` (même convention que
@@ -239,6 +269,8 @@ impl Default for ServerConfig {
                 host: "127.0.0.1".to_string(),
                 port: 3000,
                 execution_timeout_secs: default_execution_timeout_secs(),
+                max_view_size_mb: default_max_view_size_mb(),
+                max_dxf_upload_mb: default_max_dxf_upload_mb(),
             },
             cors: CorsSettings {
                 allow_origin: "*".to_string(),
@@ -313,6 +345,22 @@ mod ui_config_tests {
         let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
         assert_eq!(config.server.execution_timeout_secs.get(), 60);
         json["server"]["execution_timeout_secs"] = 0.into();
+        assert!(serde_json::from_value::<ServerConfig>(json).is_err());
+    }
+
+    #[test]
+    fn upload_limits_have_defaults_and_accept_a_positive_override() {
+        let mut json = serde_json::to_value(ServerConfig::default()).unwrap();
+        let server = json["server"].as_object_mut().unwrap();
+        server.remove("max_view_size_mb");
+        server.remove("max_dxf_upload_mb");
+        let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(config.server.max_view_bytes(), 32 * 1024 * 1024);
+        assert_eq!(config.server.max_dxf_upload_bytes(), 256 * 1024 * 1024);
+        json["server"]["max_view_size_mb"] = 64.into();
+        let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(config.server.max_view_bytes(), 64 * 1024 * 1024);
+        json["server"]["max_dxf_upload_mb"] = 0.into();
         assert!(serde_json::from_value::<ServerConfig>(json).is_err());
     }
 

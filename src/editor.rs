@@ -17,6 +17,7 @@
 //! Regroupe les opérations de l’éditeur sur les sources IS, les faceplates et leurs graphiques.
 
 pub(crate) mod bindings;
+pub(crate) mod dxf_import;
 pub(crate) mod faceplates;
 pub(crate) mod graphics;
 pub(crate) mod model;

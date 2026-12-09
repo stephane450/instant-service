@@ -38,6 +38,14 @@
                     help: '20 secondes par défaut. Appliqué après redémarrage du service.',
                 }),
             ]],
+            ['Tailles d’envoi', [
+                number('server.max_view_size_mb', 'Taille maximale d’une vue (Mio)', 4096, {
+                    help: '32 Mio par défaut. Une vue contenant un fond de plan DXF pèse souvent plusieurs Mio. Appliqué après redémarrage du service.',
+                }),
+                number('server.max_dxf_upload_mb', 'Taille maximale d’un fichier DXF importé (Mio)', 4096, {
+                    help: '256 Mio par défaut. Appliqué après redémarrage du service.',
+                }),
+            ]],
             ['Interface', [
                 select('ui.default_language', 'Langue par défaut', ['fr', 'en']),
                 bool('ui.allow_language_selection', 'Autoriser le choix de la langue'),

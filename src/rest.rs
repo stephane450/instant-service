@@ -792,7 +792,8 @@ pub(crate) async fn start_web_server_with_runtime<F, Fut>(
             )
             .route(
                 "/api/faceplates/{id}/symbol",
-                post(crate::rest::handlers::views::save_faceplate_symbol_handler),
+                post(crate::rest::handlers::views::save_faceplate_symbol_handler)
+                    .layer(DefaultBodyLimit::max(config.server.max_view_bytes())),
             )
             .route("/api/views", get(list_views_handler))
             .route(
@@ -804,11 +805,38 @@ pub(crate) async fn start_web_server_with_runtime<F, Fut>(
             )
             .route("/api/view-toolsets/move-view", post(move_view_handler))
             .route("/api/views/{filename}", get(get_view_handler))
-            .route("/api/views/{filename}", post(save_view_handler))
+            // Une vue peut embarquer des images, dont un fond de plan DXF de plusieurs Mio.
+            .route(
+                "/api/views/{filename}",
+                post(save_view_handler).layer(DefaultBodyLimit::max(config.server.max_view_bytes())),
+            )
             .route("/api/views/{filename}", delete(delete_view_handler))
             .route(
                 "/api/views/{old_filename}/{new_filename}",
                 patch(rename_view_handler),
+            )
+            // Import de fond de plan DXF : ouverture (fichier brut), puis itérations sur la
+            // session jusqu'à l'image finale.
+            .route(
+                "/api/designer/dxf-import",
+                post(handlers::dxf_import::open_handler)
+                    .layer(DefaultBodyLimit::max(config.server.max_dxf_upload_bytes())),
+            )
+            .route(
+                "/api/designer/dxf-import/{id}",
+                delete(handlers::dxf_import::close_handler),
+            )
+            .route(
+                "/api/designer/dxf-import/{id}/preview",
+                post(handlers::dxf_import::preview_handler),
+            )
+            .route(
+                "/api/designer/dxf-import/{id}/pick",
+                post(handlers::dxf_import::pick_handler),
+            )
+            .route(
+                "/api/designer/dxf-import/{id}/finalize",
+                post(handlers::dxf_import::finalize_handler),
             )
             .nest_service("/designer", serve_designer);
     }

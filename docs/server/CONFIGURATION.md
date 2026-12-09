@@ -83,7 +83,9 @@ Exemple :
   "server": {
     "host": "127.0.0.1",
     "port": 3000,
-    "execution_timeout_secs": 20
+    "execution_timeout_secs": 20,
+    "max_view_size_mb": 32,
+    "max_dxf_upload_mb": 256
   },
   "cors": {
     "allow_origin": "*",
@@ -153,6 +155,20 @@ donner une minute à chaque exécution IS. Une tâche lancée par `spawn` n’a 
 d’échéance propre. L’attente d’un `join` partage l’échéance de l’appelant.
 Les opérations qui attendent le contexte gardent leur propre délai de verrou
 de 30 secondes.
+
+#### Tailles d’envoi
+
+Dans l’administration, ouvre **Serveur web → Tailles d’envoi**, ou renseigne
+dans l’objet `server` :
+
+- `max_view_size_mb` : taille maximale, en Mio, d’une vue enregistrée depuis le
+  designer. **32** par défaut. Une vue qui intègre un fond de plan DXF pèse
+  souvent plusieurs Mio ;
+- `max_dxf_upload_mb` : taille maximale, en Mio, d’un fichier DXF envoyé à
+  l’import de fond de plan. **256** par défaut.
+
+Les deux valeurs sont des entiers strictement positifs et prennent effet après
+redémarrage du service. Une requête plus grosse est refusée avec le statut 413.
 
 ### CORS
 

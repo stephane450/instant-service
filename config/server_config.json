@@ -2,7 +2,9 @@
   "server": {
     "host": "127.0.0.1",
     "port": 3030,
-    "execution_timeout_secs": 20
+    "execution_timeout_secs": 20,
+    "max_view_size_mb": 32,
+    "max_dxf_upload_mb": 256
   },
   "ui": {
     "default_language": "fr",

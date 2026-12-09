@@ -49,3 +49,4 @@ tests/output/
 /.vscode/
 /.cargo/
 /refresh-demo-project.ps1
+*.dxf

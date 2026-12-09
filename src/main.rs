@@ -19,6 +19,7 @@ mod ast;
 mod config_paths;
 mod context;
 mod debug_context;
+mod dxf;
 mod editor;
 mod energy;
 mod error;

@@ -483,6 +483,14 @@ class DesignerPropertiesPanel {
                 <label>Changer l'image</label>
                 <button id="change-image-btn" class="flex-1">Sélectionner...</button>
             </div>`;
+            // Un fond issu d'un import DXF garde sa recette : on peut le refaire avec d'autres
+            // réglages ou depuis un nouvel indice du plan, au même cadre.
+            if (shape.dxfImport) {
+                html += `<div class="property-row">
+                    <label>Plan DXF</label>
+                    <button id="reimport-dxf-btn" class="flex-1">Réimporter...</button>
+                </div>`;
+            }
             html += designer.propertySelectRow('Aspect', 'preserveAspectRatio', shape.preserveAspectRatio || 'xMidYMid meet', [
                 { value: 'none', label: 'Étirer' },
                 { value: 'xMidYMid meet', label: 'Ajuster (garder proportions)' },
@@ -626,6 +634,12 @@ class DesignerPropertiesPanel {
             designer.deleteShape();
         });
         
+        const reimportDxfBtn = document.getElementById('reimport-dxf-btn');
+        if (reimportDxfBtn) {
+            reimportDxfBtn.title = `Dernier import : ${shape.dxfImport.sourceFile || 'fichier inconnu'}`;
+            reimportDxfBtn.addEventListener('click', () => DesignerDxfImport.reimport(designer, designer.selectedShape));
+        }
+
         // Gestionnaire pour le bouton de changement d'image
         const changeImageBtn = document.getElementById('change-image-btn');
         if (changeImageBtn) {

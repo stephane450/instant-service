@@ -87,6 +87,44 @@ flowchart TD
   que celles exposées par le contexte, ce qui garantit une cohérence entre ce que l'on
   observe dans l'éditeur et ce qui s'affiche dans l'interface finale.
 
+#### Fond de plan DXF
+
+L'outil **Fond de plan DXF** de la palette de dessin du designer (icône de plan, après
+l'outil Image) pose un plan d'architecte (DXF
+ASCII) en fond de synoptique. Le fichier est lu une seule fois par le serveur, puis
+nettoyé dans un aperçu avant d'être figé en image :
+
+* **calques** : chaque calque est listé avec sa couleur et son nombre d'éléments ; ceux
+  qui étaient gelés ou éteints dans AutoCAD sont masqués d'office. Le filtre, puis *Tout
+  masquer* / *Tout afficher*, agit sur les seuls calques filtrés ;
+* **couleurs** : la pastille d'un calque (ou *Couleur du calque* après un clic sur
+  l'aperçu) impose une couleur à tout ce qui est tracé sur ce calque, blocs compris ; le
+  bouton ↺ rend la couleur d'AutoCAD. Les substitutions sont enregistrées dans la recette ;
+* **types d'entités** : hachures, cotes, textes, points… se masquent d'un coup ;
+* **clic sur l'aperçu** : propose de masquer le bloc, le calque ou le type de l'élément
+  cliqué (mobilier, sanitaires, cartouche…) ;
+* **recadrage** : *Recadrer* puis glisser sur l'aperçu garde la seule portion utile du
+  plan ; *Cadre automatique* revient à l'emprise des éléments visibles, débarrassée des
+  entités égarées loin du dessin ;
+* **rendu** : largeur de l'image, épaisseur des traits, taille minimale des textes,
+  couleur de fond, et assombrissement des traits blancs dessinés pour le fond noir
+  d'AutoCAD.
+
+Le fond est inséré comme une image SVG verrouillée, sous toutes les autres formes, et
+enregistré dans le JSON de la vue. Il garde sa **recette** (`dxfImport` : calques, blocs
+et types masqués, couleurs substituées, cadre, options) : le bouton **Réimporter** de ses propriétés rouvre
+un DXF, par exemple un nouvel indice du plan, avec les mêmes réglages et le même cadre,
+de sorte que le plan retombe exactement sous les éléments du synoptique. Les calques
+apparus depuis le dernier import sont signalés *nouveau* ; les calques ou blocs de la
+recette absents du nouveau fichier sont listés sous l'aperçu.
+
+Limites : le DXF binaire et le DWG ne sont pas lus (enregistrer le plan en DXF ASCII
+depuis AutoCAD) ; seul l'espace objet est importé ; les types de ligne, épaisseurs,
+images raster, MLINE et tableaux ne sont pas rendus, et sont comptés dans le *Rapport de
+lecture*. Les tailles maximales d'un DXF envoyé et d'une vue enregistrée se règlent dans
+la configuration du serveur (`server.max_dxf_upload_mb`, `server.max_view_size_mb`, voir
+[CONFIGURATION](../server/CONFIGURATION.md)).
+
 ### Pourquoi les fonctionnalités de sécurité des modifications existent
 
 InstantService applique les modifications de code en direct sur le runtime en cours
