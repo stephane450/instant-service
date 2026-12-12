@@ -85,7 +85,8 @@ Exemple :
     "port": 3000,
     "execution_timeout_secs": 20,
     "max_view_size_mb": 32,
-    "max_dxf_upload_mb": 256
+    "max_dxf_upload_mb": 256,
+    "max_designer_proposal_mb": 20
   },
   "cors": {
     "allow_origin": "*",
@@ -165,9 +166,12 @@ dans l’objet `server` :
   designer. **32** par défaut. Une vue qui intègre un fond de plan DXF pèse
   souvent plusieurs Mio ;
 - `max_dxf_upload_mb` : taille maximale, en Mio, d’un fichier DXF envoyé à
-  l’import de fond de plan. **256** par défaut.
+  l’import de fond de plan. **256** par défaut ;
+- `max_designer_proposal_mb` : taille maximale, en Mio, de la requête JSON de
+  proposition de l’assistant du Designer, images et capture de revue comprises.
+  **20** par défaut. Le Designer lit la limite active avant de joindre les images.
 
-Les deux valeurs sont des entiers strictement positifs et prennent effet après
+Ces valeurs sont des entiers strictement positifs et prennent effet après
 redémarrage du service. Une requête plus grosse est refusée avec le statut 413.
 
 ### CORS

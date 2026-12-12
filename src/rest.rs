@@ -881,10 +881,12 @@ pub(crate) async fn start_web_server_with_runtime<F, Fut>(
                 );
         }
         if config.modules.designer {
+            let max_body_bytes = config.server.max_designer_proposal_bytes();
             app = app.route(
                 "/api/ai/designer/proposal",
                 post(handlers::ai::designer::propose_designer_view)
-                    .layer(DefaultBodyLimit::max(20 * 1024 * 1024)),
+                    .layer(DefaultBodyLimit::max(max_body_bytes))
+                    .get(move || async move { axum::Json(serde_json::json!({ "max_body_bytes": max_body_bytes })) }),
             ).route(
                 "/api/ai/designer/faceplate",
                 post(handlers::ai::designer::apply_designer_faceplate)

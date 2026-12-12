@@ -71,6 +71,9 @@ pub struct ServerSettings {
     /// temps de sa lecture.
     #[serde(default = "default_max_dxf_upload_mb")]
     pub max_dxf_upload_mb: NonZeroU32,
+    /// Taille maximale en Mio d’une requête de proposition de l’assistant du Designer.
+    #[serde(default = "default_max_designer_proposal_mb")]
+    pub max_designer_proposal_mb: NonZeroU32,
 }
 
 pub(crate) const fn default_execution_timeout_secs() -> NonZeroU32 {
@@ -85,7 +88,15 @@ pub(crate) const fn default_max_dxf_upload_mb() -> NonZeroU32 {
     NonZeroU32::new(256).unwrap()
 }
 
+pub(crate) const fn default_max_designer_proposal_mb() -> NonZeroU32 {
+    NonZeroU32::new(20).unwrap()
+}
+
 impl ServerSettings {
+    pub(crate) fn max_designer_proposal_bytes(&self) -> usize {
+        (self.max_designer_proposal_mb.get() as usize).saturating_mul(1024 * 1024)
+    }
+
     /// Limite de corps de requête d'enregistrement d'une vue, en octets.
     pub(crate) fn max_view_bytes(&self) -> usize {
         self.max_view_size_mb.get() as usize * 1024 * 1024
@@ -271,6 +282,7 @@ impl Default for ServerConfig {
                 execution_timeout_secs: default_execution_timeout_secs(),
                 max_view_size_mb: default_max_view_size_mb(),
                 max_dxf_upload_mb: default_max_dxf_upload_mb(),
+                max_designer_proposal_mb: default_max_designer_proposal_mb(),
             },
             cors: CorsSettings {
                 allow_origin: "*".to_string(),
@@ -361,6 +373,21 @@ mod ui_config_tests {
         let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
         assert_eq!(config.server.max_view_bytes(), 64 * 1024 * 1024);
         json["server"]["max_dxf_upload_mb"] = 0.into();
+        assert!(serde_json::from_value::<ServerConfig>(json).is_err());
+    }
+
+    #[test]
+    fn designer_proposal_limit_defaults_and_accepts_a_positive_override() {
+        let mut json = serde_json::to_value(ServerConfig::default()).unwrap();
+        json["server"].as_object_mut().unwrap().remove("max_designer_proposal_mb");
+        let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(config.server.max_designer_proposal_bytes(), 20 * 1024 * 1024);
+        for size in [8, 48] {
+            json["server"]["max_designer_proposal_mb"] = size.into();
+            let config: ServerConfig = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(config.server.max_designer_proposal_bytes(), size as usize * 1024 * 1024);
+        }
+        json["server"]["max_designer_proposal_mb"] = 0.into();
         assert!(serde_json::from_value::<ServerConfig>(json).is_err());
     }
 

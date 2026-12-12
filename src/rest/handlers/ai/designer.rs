@@ -50,7 +50,8 @@ pub async fn propose_designer_view(
 ) -> Result<Json<DesignerProposal>, ApiError> {
     auth.require_builtin("designer.view")?;
     auth.require_builtin("assistant.chat")?;
-    let (instruction, _, attachments) = validate_request(&payload)?;
+    let (instruction, _, mut attachments) = validate_request(&payload)?;
+    attachments.extend(payload.view_image_content()?);
     let connection = match payload.provider {
         Provider::Ollama => None,
         Provider::Chatgpt => Some(local_chatgpt(&auth, &sessions, &ctx, &ai, peer)?),

@@ -37,8 +37,31 @@
         changeEvent: 'designer-assistant-view-change',
         translationPrefix: 'designer.assistant.',
         showSource: false,
-        async request(body, signal, timeout, post, context, showLocalizedStatus, previous) {
+        async request(body, signal, timeout, sendRequest, context, showLocalizedStatus, previous) {
             const endpoint = this.endpoint;
+            let proposalLimit;
+            const loadProposalLimit = async () => {
+                try {
+                    const response = await fetch(endpoint, { signal, cache: 'no-store' });
+                    if (response.ok) return (await response.json()).max_body_bytes;
+                } catch {
+                    signal.throwIfAborted();
+                }
+                // Sans la limite active, la proposition peut partir avec les références seules.
+                return undefined;
+            };
+            // Les images intégrées partent en référence dans le JSON et, avec ChatGPT, en rendu joint.
+            const post = async (path, payload, ...options) => {
+                const compacted = DesignerAssistantView.compactRequest(payload);
+                if (payload?.view && payload.provider === 'chatgpt') {
+                    const renders = await DesignerAssistantView.renderViewImages(payload.view);
+                    if (!renders.length) return sendRequest(path, compacted, ...options);
+                    proposalLimit ??= loadProposalLimit();
+                    const images = DesignerAssistantView.fitViewImages(compacted, renders, await proposalLimit);
+                    if (images.length) compacted.view_images = images;
+                }
+                return sendRequest(path, compacted, ...options);
+            };
             let reply = await DesignerAssistantLibrary.request(endpoint, body, signal, timeout, post, context, previous?.prepared.target);
             const target = reply.target;
             if (reply.combined) {

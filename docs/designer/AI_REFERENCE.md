@@ -195,6 +195,15 @@ internes via ses propriétés déclarées.
 | `group` | `shapes`, limites calculées à partir des enfants | `opacity` et `visibility` |
 | `symbol` | `viewName`, `x`/`y` de l’ancre, `width`, `height`, `rotation` en degrés, `tabId` pour l’état manuel, `propertyExpressions` | B, `tabId`. Configure les entrées du symbole dans `propertyExpressions` |
 
+Une image intégrée volumineuse, comme un fond de plan importé d’un DXF, arrive avec
+`imageData` égal à `asset:image/<id>`. Cette référence remplace les données de l’image :
+recopie-la telle quelle, ne la remplace jamais par une URL de données et n’invente pas
+de référence. Pour dupliquer l’image, réutilise la même référence. Quand le rendu de
+l’image est joint, sa légende donne le rectangle de la vue qu’il couvre et la
+correspondance entre ses pixels et les coordonnées de la vue : sers-t’en pour placer
+les éléments sur le plan. Une image verrouillée (`locked`) reste en tête de `shapes`,
+sous les autres formes, sans déplacement ni redimensionnement sauf demande explicite.
+
 Le remplissage est `fill`. `fillType` peut valoir `solid`, `linear` ou `radial`
 sur les formes compatibles. Pour un dégradé, renseigne `gradientColor1` et
 `gradientColor2`, et `gradientAngle` pour le linéaire. `fillOpacity` est l’opacité

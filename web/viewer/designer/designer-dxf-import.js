@@ -26,6 +26,7 @@
     'use strict';
 
     const API = '/api/designer/dxf-import';
+    const layoutStorageKey = 'designer.dxf-import.layout';
     /** Délai d'attente après un réglage avant de redemander l'aperçu. */
     const PREVIEW_DELAY_MS = 250;
     /** Distance de capture d'un clic sur l'aperçu, en pixels écran. */
@@ -178,6 +179,15 @@
         build(fileName) {
             this.overlay = element('div', 'dxf-import-overlay');
             const dialog = element('div', 'dxf-import-dialog');
+            this.dialog = dialog;
+            let layout;
+            try {
+                layout = JSON.parse(localStorage.getItem(layoutStorageKey));
+            } catch {}
+            for (const dimension of ['width', 'height']) {
+                const size = layout?.[dimension];
+                if (Number.isFinite(size) && size > 0) dialog.style[dimension] = `${size}px`;
+            }
             dialog.setAttribute('role', 'dialog');
             dialog.setAttribute('aria-modal', 'true');
             dialog.setAttribute('aria-label', 'Import de fond de plan DXF');
@@ -189,6 +199,12 @@
 
             const body = element('div', 'dxf-import-body');
             this.sidebar = element('aside', 'dxf-import-sidebar');
+            this.layersPane = element('div', 'dxf-import-layers');
+            this.layersPane.id = 'dxf-import-layers';
+            this.settingsPane = element('div', 'dxf-import-settings');
+            const splitter = element('div', 'dxf-import-layer-splitter');
+            this.bindLayerSplitter(splitter, layout?.layerShare);
+            this.sidebar.append(this.layersPane, splitter, this.settingsPane);
             body.appendChild(this.sidebar);
 
             const main = element('section', 'dxf-import-main');
@@ -247,6 +263,59 @@
             document.body.appendChild(this.overlay);
             document.addEventListener('keydown', this.onKeyDown);
             this.bindStage();
+            this.stageSizeObserver = new ResizeObserver(() => {
+                if (this.fitted) this.fitView();
+            });
+            this.stageSizeObserver.observe(this.stage);
+        }
+
+        bindLayerSplitter(splitter, savedShare) {
+            const minimum = 20;
+            const maximum = 80;
+            let share = 48;
+            let drag = null;
+
+            splitter.tabIndex = 0;
+            splitter.setAttribute('role', 'separator');
+            splitter.setAttribute('aria-orientation', 'horizontal');
+            splitter.setAttribute('aria-label', 'Hauteur du panneau des calques');
+            splitter.setAttribute('aria-controls', this.layersPane.id);
+            splitter.setAttribute('aria-valuemin', minimum);
+            splitter.setAttribute('aria-valuemax', maximum);
+
+            const resize = value => {
+                share = Math.max(minimum, Math.min(maximum, value));
+                this.layerShare = share;
+                this.sidebar.style.setProperty('--dxf-layers-share', `${share}%`);
+                splitter.setAttribute('aria-valuenow', Math.round(share));
+            };
+            resize(Number.isFinite(savedShare) ? savedShare : share);
+
+            splitter.addEventListener('pointerdown', event => {
+                if (event.button !== 0 || drag) return;
+                event.preventDefault();
+                splitter.focus();
+                splitter.setPointerCapture(event.pointerId);
+                splitter.classList.add('dragging');
+                drag = { id: event.pointerId, y: event.clientY, share };
+            });
+            splitter.addEventListener('pointermove', event => {
+                if (drag?.id !== event.pointerId || !this.sidebar.clientHeight) return;
+                resize(drag.share + 100 * (event.clientY - drag.y) / this.sidebar.clientHeight);
+            });
+            splitter.addEventListener('lostpointercapture', event => {
+                if (drag?.id !== event.pointerId) return;
+                drag = null;
+                splitter.classList.remove('dragging');
+            });
+            splitter.addEventListener('keydown', event => {
+                if (event.key === 'ArrowUp') resize(share - 5);
+                else if (event.key === 'ArrowDown') resize(share + 5);
+                else if (event.key === 'Home') resize(minimum);
+                else if (event.key === 'End') resize(maximum);
+                else return;
+                event.preventDefault();
+            });
         }
 
         setBusy(message) {
@@ -258,7 +327,8 @@
         // ------------------------------------------------------------------ panneau latéral
 
         renderSidebar() {
-            this.sidebar.replaceChildren(this.layersSection(), this.typesSection(), this.blocksSection(), this.optionsSection(), this.reportSection());
+            this.layersPane.replaceChildren(this.layersSection());
+            this.settingsPane.replaceChildren(this.typesSection(), this.blocksSection(), this.optionsSection(), this.reportSection());
         }
 
         section(title) {
@@ -547,6 +617,8 @@
             if (!this.preview) return;
             const box = this.stage.getBoundingClientRect();
             const scale = Math.min(box.width / this.preview.width, box.height / this.preview.height) * 0.96;
+            if (!(scale > 0)) return;
+            this.fitted = true;
             this.view = {
                 scale,
                 x: (box.width - this.preview.width * scale) / 2,
@@ -582,6 +654,7 @@
         bindStage() {
             this.stage.addEventListener('wheel', event => {
                 event.preventDefault();
+                this.fitted = false;
                 const box = this.stage.getBoundingClientRect();
                 const factor = Math.exp(-event.deltaY * 0.0015);
                 const scale = Math.min(64, Math.max(0.01, this.view.scale * factor));
@@ -615,6 +688,7 @@
                         });
                         this.cropBox.hidden = false;
                     } else {
+                        this.fitted = false;
                         this.view.x = start.view.x + dx;
                         this.view.y = start.view.y + dy;
                         this.applyView();
@@ -765,6 +839,16 @@
         }
 
         close() {
+            if (this.dialog?.isConnected) {
+                try {
+                    localStorage.setItem(layoutStorageKey, JSON.stringify({
+                        width: parseFloat(this.dialog.style.width),
+                        height: parseFloat(this.dialog.style.height),
+                        layerShare: this.layerShare
+                    }));
+                } catch {}
+            }
+            this.stageSizeObserver?.disconnect();
             clearTimeout(this.previewTimer);
             this.previewAbort?.abort();
             document.removeEventListener('keydown', this.onKeyDown);

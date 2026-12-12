@@ -4,7 +4,8 @@
     "port": 3030,
     "execution_timeout_secs": 20,
     "max_view_size_mb": 32,
-    "max_dxf_upload_mb": 256
+    "max_dxf_upload_mb": 256,
+    "max_designer_proposal_mb": 20
   },
   "ui": {
     "default_language": "fr",
