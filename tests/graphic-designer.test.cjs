@@ -3044,6 +3044,46 @@ test('rendered source children are clones and cannot mutate the source definitio
     assert.equal(designer.symbolEngine.views.get('Pump').shapes[0].fill, '#00ff00');
 });
 
+test('la démo DXF relie les dix chambres aux sondes BACnet et tient compte de leur qualité', () => {
+    const RuntimeViewer = require('../web/viewer/runtime-viewer.js');
+    const ExpressionEvaluator = require('../web/viewer/expression-evaluator.js');
+    const runtime = Object.create(RuntimeViewer.prototype);
+    runtime.expressionEvaluator = new ExpressionEvaluator();
+    const view = structuredClone(require('../examples/demo/views/Demo_DXF.json'));
+    const home = require('../examples/demo/views/main.json');
+    const points = require('../simul/bacnet/points.demo.json').points;
+    const { mappings } = require('../examples/demo/config/acquisition_mappings.json');
+    const opens = (source, name) => source.shapes.some(s => s.events?.some(e =>
+        e.action?.type === 'open_view' && e.action.view === name));
+    assert.ok(opens(home, 'Demo_DXF.json') && opens(view, 'main.json'));
+    const rooms = view.shapes.filter(s => s.name.startsWith('Chambre '));
+    assert.equal(rooms.length, 10);
+    for (const room of rooms) {
+        const code = room.name.slice(-5).replace('-', '');
+        const t = 'temperatureChambre' + code, h = 'humiditeChambre' + code;
+        for (const path of [t, h]) {
+            const mapping = mappings.find(m => m.context_path === path);
+            assert.equal(mapping.connection_id, 'automateCVC');
+            const point = points.find(p => p.type + ':' + p.instance + '/present-value' === mapping.address);
+            assert.ok(point.name.endsWith(room.name.slice(-5)));
+            assert.equal(point.units, path === t ? 'degrees-celsius' : 'percent-relative-humidity');
+        }
+        const values = new Map([[h+'.data', 45], [h+'.quality', 0], [h+'.reception_time', 1]]);
+        for (const [temp, quality, time, color, label] of [
+            [0, 0, 0, '#64748b', '— °C'], [19.9, 0, 1, '#2164a5', '19,9 °C'],
+            [20, 0, 2, '#007b73', '20,0 °C'], [24, 0, 3, '#007b73', '24,0 °C'],
+            [24.1, 0, 4, '#bc3a30', '24,1 °C'], [24.1, 2, 4, '#64748b', '— °C']
+        ]) {
+            values.set(t+'.data', temp).set(t+'.quality', quality).set(t+'.reception_time', time);
+            runtime.applyBindingsToShapes([room], values);
+            const shape = name => room.shapes.find(s => s.name === name);
+            assert.equal(shape('Zone').fill, color);
+            assert.equal(shape('Température').text, label);
+            assert.equal(shape('Humidité relative').text, '45 % HR');
+        }
+    }
+});
+
 test('runtime subscriptions include bindings from expanded symbol shapes', () => {
     const RuntimeViewer = require('../web/viewer/runtime-viewer.js');
     const runtime = Object.create(RuntimeViewer.prototype);
@@ -3262,6 +3302,58 @@ test('cursor placement commits only on mouse release at the final position', () 
     assert.equal(placed, undefined);
     designer.onMouseUp({ button: 0, clientX: 240, clientY: 280 });
     assert.deepEqual(placed, { x: 240, y: 280 });
+});
+
+test('relâcher la souris sur une palette ou quitter la fenêtre termine le geste du canevas', context => {
+    const { designer, handlers } = makeRubberBandDesigner(context);
+    const previousNamespace = global.SVG_NS;
+    context.after(() => { global.SVG_NS = previousNamespace; });
+    global.SVG_NS = 'http://www.w3.org/2000/svg';
+    document.createElementNS = () => ({});
+    Object.assign(designer.canvas, { appendChild() {}, addEventListener() {}, contains: () => false });
+    designer.updateCanvasCursor = () => {};
+    designer.setupCanvas();
+    designer.selectShape(designer.shapes[0]);
+    designer.startMove({ x: 10, y: 10 });
+    handlers.get('document:mouseup')({ button: 0, target: {} });
+    assert.equal(designer.isMoving, false);
+    designer.startMove({ x: 10, y: 10 });
+    handlers.get('window:blur')();
+    assert.equal(designer.isMoving, false);
+});
+
+test('la sélection du plan verrouillé dans la liste ne reprend pas un déplacement interrompu', context => {
+    const { designer } = makeRubberBandDesigner(context);
+    const plan = { id: 'plan', type: 'image', locked: true, x: 30, y: 40 };
+    designer.selectShape(designer.shapes[0]);
+    designer.startMove({ x: 10, y: 10 });
+    assert.equal(designer.isMoving, true);
+    designer.selectShape(plan);
+    assert.equal(designer.selectedShape, plan);
+    assert.equal(designer.isMoving, false);
+    designer.onMouseMove({ clientX: 800, clientY: 300, buttons: 0 });
+    assert.deepEqual([plan.x, plan.y], [30, 40]);
+});
+
+test('un survol sans bouton gauche termine le déplacement sans modifier la position', context => {
+    const { designer } = makeRubberBandDesigner(context);
+    const shape = designer.shapes[0];
+    designer.selectShape(shape);
+    designer.startMove({ x: 10, y: 10 });
+    designer.onMouseMove({ clientX: 800, clientY: 300, buttons: 0 });
+    assert.equal(designer.isMoving, false);
+    assert.deepEqual([shape.x, shape.y], [20, 20]);
+});
+
+test('verrouiller un membre pendant un déplacement immobilise toute la sélection', context => {
+    const { designer } = makeRubberBandDesigner(context);
+    designer.selectShape(designer.shapes[0]);
+    designer.selectedShapes.push({ id: 'plan', type: 'image', x: 0, y: 0 });
+    designer.startMove({ x: 10, y: 10 });
+    designer.selectedShapes[1].locked = true;
+    designer.onMouseMove({ clientX: 800, clientY: 300, buttons: 1 });
+    assert.equal(designer.isMoving, false);
+    assert.deepEqual(designer.selectedShapes.map(s => [s.x, s.y]), [[20, 20], [0, 0]]);
 });
 
 test('mouse dragging keeps the final shape position on the grid after guide snapping', () => {

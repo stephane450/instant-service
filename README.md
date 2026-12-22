@@ -10,7 +10,7 @@ Built primarily with **Rust**, InstantService brings data acquisition, applicati
 
 ![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/badge/Windows%20x64-ZIP-blue)](https://github.com/stephane450/instant-service/releases/latest)
 
-[Object model](#one-installation-one-shared-model) · [SCADA](#web-scada-and-faceplates) · [Energy](#energy-manager) · [Getting started](#getting-started) · [Documentation](#documentation)
+[Object model](#one-installation-one-shared-model) · [SCADA](#web-scada-and-faceplates) · [DXF plans](#large-scale-dxf-floor-plans) · [Energy](#energy-manager) · [Getting started](#getting-started) · [Documentation](#documentation)
 
 ![Web Designer: AHU graphics, symbol library and properties](docs/screenshots/designer-current.png)
 
@@ -72,6 +72,16 @@ A faceplate associates an IS template with a reusable graphical representation. 
 The HMI runtime uses WebSocket Pub/Sub: clients subscribe to the data required by their views, with heartbeat, reconnection, caching and replay mechanisms.
 
 [Designer](docs/designer/EDITEUR_AVANCE.md) · [Expressions](docs/designer/EXPRESSIONS.md) · [Symbol library](lib/graphics/README.md) · [WebSocket](docs/architecture/WEBSOCKET.md)
+
+## Large-scale DXF floor plans
+
+The Designer turns ASCII DXF drawings into SVG backgrounds. The Rust engine keeps the geometry in memory so you can preview changes to layers, blocks and text filters without rereading the file. The [sample hospital plan](simul/dxf/README.md) contains over 370,000 graphical primitives.
+
+| DXF import | Room supervision |
+|:---:|:---:|
+| [![Full hospital floor plan and layer controls in the Designer](docs/screenshots/dxf-plan.png)](docs/screenshots/dxf-plan.png) | [![Temperature and relative humidity in ten patient rooms in wing A](docs/screenshots/dxf-supervision.png)](docs/screenshots/dxf-supervision.png) |
+
+*Select **Chambres DXF** on the demo home screen. The [BACnet/IP simulator](simul/README.md#bacnetip) updates temperature and relative humidity readings for ten rooms in [Demo_DXF](examples/demo/views/Demo_DXF.json).*
 
 ## Historian and industrial acquisition
 

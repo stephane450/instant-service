@@ -81,6 +81,20 @@ Pour le second cas, configurez le lundi avec l'état 1 de **08:00:15.25**
 ## Animer les synoptiques CTA et Sous-station
 
 Le simulateur charge [points.demo.json](points.demo.json) au lancement.
+
+### Chambres du plan DXF
+
+La connexion `automateCVC` lit toutes les cinq secondes les sondes de
+l’aile A. Les entrées analogiques 100 à 109 donnent les températures en °C
+et 110 à 119 les humidités relatives en %. Chaque série suit le même ordre,
+de A-O09 à A-O13 puis de A-E09 à A-E13.
+
+Dans **Chambres DXF**, A-O11 descend périodiquement sous 20 °C (bleu) et
+A-E12 dépasse 24 °C (rouge). Les températures affichées entre 20 et 24 °C
+inclus sont en vert. Une température indisponible grise la chambre.
+La qualité de l’humidité est contrôlée séparément.
+
+### Autres équipements
 Démarrez-le sur le port par défaut. Dans le runtime de la démo InstantService,
 les boutons **Accueil**, **CTA** et **Sous-station** ouvrent les vues correspondantes. La connexion
 `automateCVC` relève les mesures toutes les cinq secondes. Les valeurs sont

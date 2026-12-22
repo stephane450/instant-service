@@ -497,6 +497,15 @@ class DesignerPropertiesPanel {
                 { value: 'xMidYMid slice', label: 'Remplir (rogner)' }
             ], true);
             html += `</div>`;
+            if (shape.dxfImport && DesignerDxfExport.canExport(shape)) {
+                html += `<section class="property-group">
+                    <h4>Export du fond DXF</h4>
+                    <div class="dxf-export-actions">
+                        <button type="button" id="export-dxf-svg">Exporter en SVG</button>
+                        <button type="button" id="export-dxf-png">Exporter en PNG…</button>
+                    </div>
+                </section>`;
+            }
         }
         
         // === Arc properties ===
@@ -635,6 +644,8 @@ class DesignerPropertiesPanel {
         });
         
         const reimportDxfBtn = document.getElementById('reimport-dxf-btn');
+        document.getElementById('export-dxf-svg')?.addEventListener('click', () => DesignerDxfExport.svg(shape));
+        document.getElementById('export-dxf-png')?.addEventListener('click', () => DesignerDxfExport.png(shape));
         if (reimportDxfBtn) {
             reimportDxfBtn.title = `Dernier import : ${shape.dxfImport.sourceFile || 'fichier inconnu'}`;
             reimportDxfBtn.addEventListener('click', () => DesignerDxfImport.reimport(designer, designer.selectedShape));
@@ -647,8 +658,11 @@ class DesignerPropertiesPanel {
                 designer.openImageDialog((imageData) => {
                     if (imageData) {
                         designer.selectedShape.imageData = imageData;
+                        // Une image choisie manuellement ne provient plus de la recette DXF.
+                        delete designer.selectedShape.dxfImport;
                         designer.render();
                         designer.saveState();
+                        designer.updatePropertiesPanel();
                     }
                 });
             });

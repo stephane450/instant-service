@@ -1,0 +1,38 @@
+// Copyright 2025 Stéphane Berruer
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+
+// Une paire de mesures BACnet par chambre du fond DXF, côté ouest puis est.
+global chambres {
+    temperatureChambreAO09: IoFloat;
+    humiditeChambreAO09: IoFloat;
+    temperatureChambreAO10: IoFloat;
+    humiditeChambreAO10: IoFloat;
+    temperatureChambreAO11: IoFloat;
+    humiditeChambreAO11: IoFloat;
+    temperatureChambreAO12: IoFloat;
+    humiditeChambreAO12: IoFloat;
+    temperatureChambreAO13: IoFloat;
+    humiditeChambreAO13: IoFloat;
+    temperatureChambreAE09: IoFloat;
+    humiditeChambreAE09: IoFloat;
+    temperatureChambreAE10: IoFloat;
+    humiditeChambreAE10: IoFloat;
+    temperatureChambreAE11: IoFloat;
+    humiditeChambreAE11: IoFloat;
+    temperatureChambreAE12: IoFloat;
+    humiditeChambreAE12: IoFloat;
+    temperatureChambreAE13: IoFloat;
+    humiditeChambreAE13: IoFloat;
+}

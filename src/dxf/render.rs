@@ -143,8 +143,13 @@ impl Layout {
 /// à un timbre-poste ; on retient donc les quantiles 0,1 % et 99,9 % des sommets visibles,
 /// puis une marge de 2 %.
 fn auto_frame(cache: &Cache, resolved: &Resolved) -> Option<(f64, f64, f64, f64)> {
-    let visible_prims = || cache.prims.iter().filter(|p| resolved.shows(p.layer, p.block, p.source));
-    let visible_texts = || cache.texts.iter().filter(|t| resolved.texts && resolved.shows(t.layer, t.block, t.source));
+    let visible_prims = || {
+        cache
+            .prims
+            .iter()
+            .filter(|p| resolved.shows(p.layer, p.block, p.source))
+    };
+    let visible_texts = || resolved.texts(cache);
     let total = visible_prims().map(|p| p.len as usize).sum::<usize>() + visible_texts().count();
     let stride = (total / FRAME_SAMPLES).max(1);
     let (mut xs, mut ys) = (Vec::new(), Vec::new());
@@ -247,11 +252,9 @@ pub(crate) fn render(drawing: &Drawing, recipe: &Recipe) -> Rendered {
     let mut out = writer.out;
 
     let mut texts = 0;
-    if resolved.texts {
-        for text in &cache.texts {
-            if resolved.shows(text.layer, text.block, text.source) && write_text(&mut out, cache, &resolved, &layout, text) {
-                texts += 1;
-            }
+    for text in resolved.texts(cache) {
+        if write_text(&mut out, cache, &resolved, &layout, text) {
+            texts += 1;
         }
     }
     out.push_str("</svg>\n");
@@ -512,15 +515,13 @@ pub(crate) fn pick(drawing: &Drawing, recipe: &Recipe, at: [f64; 2], tolerance: 
             area = Some((prim.layer, prim.block, prim.source));
         }
     }
-    if resolved.texts {
-        for text in cache.texts.iter().filter(|t| resolved.shows(t.layer, t.block, t.source)) {
-            if text.height as f64 * layout.scale / CAP_HEIGHT < resolved.min_text_size {
-                continue;
-            }
-            // Un texte touché compte comme à distance nulle : il l'emporte sur les traits.
-            if text_contains(text, target, reach) {
-                best = Some((0.0, text.layer, text.block, text.source));
-            }
+    for text in resolved.texts(cache) {
+        if text.height as f64 * layout.scale / CAP_HEIGHT < resolved.min_text_size {
+            continue;
+        }
+        // Un texte touché compte comme à distance nulle : il l'emporte sur les traits.
+        if text_contains(text, target, reach) {
+            best = Some((0.0, text.layer, text.block, text.source));
         }
     }
     let (layer, block, source) = best.map(|(_, l, b, s)| (l, b, s)).or(area)?;

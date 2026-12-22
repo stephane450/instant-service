@@ -43,6 +43,7 @@ mod geom;
 mod reader;
 mod recipe;
 mod render;
+mod text_filter;
 #[cfg(test)]
 mod tests;
 

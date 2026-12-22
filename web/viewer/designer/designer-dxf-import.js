@@ -171,7 +171,9 @@
                     if (hiddenByDefault.has(layer.name)) hidden.add(layer.name);
                 }
             }
-            return { ...proposed, ...previous, sourceFile: fileName, hiddenLayers: [...hidden] };
+            // Une édition annulée ne doit pas modifier les filtres du fond existant.
+            const textFilter = { ...proposed.textFilter, ...previous.textFilter };
+            return { ...proposed, ...previous, textFilter, sourceFile: fileName, hiddenLayers: [...hidden] };
         }
 
         // ------------------------------------------------------------------ structure
@@ -328,7 +330,7 @@
 
         renderSidebar() {
             this.layersPane.replaceChildren(this.layersSection());
-            this.settingsPane.replaceChildren(this.typesSection(), this.blocksSection(), this.optionsSection(), this.reportSection());
+            this.settingsPane.replaceChildren(this.typesSection(), this.textFilterSection(), this.blocksSection(), this.optionsSection(), this.reportSection());
         }
 
         section(title) {
@@ -483,6 +485,53 @@
             return section;
         }
 
+        // Une ligne par motif permet aussi de coller une liste de repères.
+        // Le serveur reste seul responsable de la correspondance et des priorités.
+        textFilterSection() {
+            const section = this.section('Filtrage des textes');
+            const panel = element('div', 'dxf-import-text-filter');
+            const filter = this.recipe.textFilter;
+            const fields = element('div');
+            fields.hidden = !filter.enabled;
+            const toggle = (key, title) => {
+                const label = element('label', 'dxf-import-row');
+                const input = element('input');
+                input.type = 'checkbox';
+                input.checked = filter[key];
+                input.addEventListener('change', () => {
+                    filter[key] = input.checked;
+                    fields.hidden = !filter.enabled;
+                    this.refresh();
+                });
+                label.append(input, title);
+                return label;
+            };
+            const patterns = (key, title, placeholder) => {
+                const label = element('label', 'dxf-import-patterns', title);
+                const input = element('textarea');
+                input.rows = 2;
+                input.spellcheck = false;
+                input.placeholder = placeholder;
+                input.value = filter[key].join('\n');
+                input.addEventListener('input', () => {
+                    filter[key] = input.value.split('\n').map(line => line.trim()).filter(Boolean);
+                    this.refresh();
+                });
+                label.appendChild(input);
+                return label;
+            };
+            fields.append(
+                element('small', null, 'Un motif par ligne. * remplace zéro ou plusieurs caractères, ? un seul.'),
+                patterns('include', 'Inclure uniquement', 'Ex. CTA*  ·  Vide pour tout inclure'),
+                patterns('exclude', 'Exclure en priorité', 'Ex. *ESSAI*'),
+                toggle('caseSensitive', 'Respecter la casse')
+            );
+            this.textCount = element('small');
+            panel.append(toggle('enabled', 'Activer le filtrage'), fields, this.textCount);
+            section.appendChild(panel);
+            return section;
+        }
+
         optionsSection() {
             const section = this.section('Rendu');
             const number = (label, key, min, max, step, title) => {
@@ -594,6 +643,7 @@
 
         showStatus() {
             const preview = this.preview;
+            this.textCount.textContent = `${formatCount(preview.texts)} textes dessinés sur ${formatCount(this.summary.texts)} au total`;
             this.status.classList.remove('is-error');
             const parts = [
                 `${formatCount(preview.primitives)} primitives`,

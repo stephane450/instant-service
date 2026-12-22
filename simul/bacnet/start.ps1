@@ -19,7 +19,11 @@ $venvPython = Join-Path $venv 'Scripts/python.exe'
 
 # Installer BACpypes3 dans l'environnement réservé au simulateur.
 if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf)) {
-    & python -m venv $venv
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3 -m venv $venv
+    } else {
+        & python -m venv $venv
+    }
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 & $venvPython -m pip --disable-pip-version-check install -r (Join-Path $PSScriptRoot 'requirements.txt')

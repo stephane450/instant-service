@@ -378,6 +378,12 @@ class GraphicDesigner {
         this.canvas.addEventListener('mousedown', (e) => this.onMouseDown(e));
         this.canvas.addEventListener('mousemove', (e) => this.onMouseMove(e));
         this.canvas.addEventListener('mouseup', (e) => this.onMouseUp(e));
+        // Le relâchement peut avoir lieu sur une palette qui intercepte l'événement.
+        // Conserver la dernière position valide du canevas, sans appliquer celle de la palette.
+        document.addEventListener('mouseup', event => {
+            if (event.button === 0 && !this.canvas.contains(event.target)) this.finishShapeTransform();
+        }, true);
+        window.addEventListener('blur', () => this.finishShapeTransform());
         this.canvas.addEventListener('dblclick', (e) => this.onDoubleClick(e));
         this.canvas.addEventListener('contextmenu', (e) => this.onContextMenu(e));
         this.canvas.addEventListener('dragover', event => {
@@ -987,6 +993,13 @@ class GraphicDesigner {
     }
     
     onMouseMove(e) {
+        // Si le relâchement a eu lieu hors de la fenêtre, le premier survol suffit
+        // à terminer le geste. Il ne doit jamais fournir une nouvelle position.
+        if ((this.isMoving || this.isResizing || this.isRotating)
+            && ((e.buttons !== undefined && !(e.buttons & 1)) || this.isShapeLocked(this.selectedShape))) {
+            this.finishShapeTransform();
+            return;
+        }
         const point = this.getMousePoint(e);
         if (this.polygonVertexDrag) {
             if (e.currentTarget === this.canvas) return;
@@ -1735,6 +1748,8 @@ class GraphicDesigner {
     // ========== Sélection ==========
     
     selectShape(shape) {
+        // Le clic dans l'arborescence change la sélection, jamais la cible d'un geste en cours.
+        this.finishShapeTransform();
         this.closeContextMenus();
         if (this.polygonVertexDrag) this.finishPolygonVertexDrag(false);
         this.polygonVertexIndex = null;
@@ -1746,6 +1761,7 @@ class GraphicDesigner {
     }
     
     toggleShapeSelection(shape) {
+        this.finishShapeTransform();
         this.closeContextMenus();
         if (this.polygonVertexDrag) this.finishPolygonVertexDrag(false);
         this.polygonVertexIndex = null;
@@ -1904,6 +1920,12 @@ class GraphicDesigner {
     
     // ========== Déplacement ==========
     
+    finishShapeTransform() {
+        if (this.isMoving) this.endMove();
+        if (this.isResizing) this.endResize();
+        if (this.isRotating) this.endRotation();
+    }
+
     startMove(point) {
         if (!this.selectedShape || this.selectedShapes.some(shape => this.isShapeLocked(shape))) return;
         
@@ -1920,6 +1942,11 @@ class GraphicDesigner {
     
     updateMove(point) {
         if (!this.isMoving) return;
+        // Un verrou posé pendant le geste protège aussi les groupes et la sélection multiple.
+        if (this.isShapeLocked(this.selectedShape) || this.selectedShapes.some(shape => this.isShapeLocked(shape))) {
+            this.endMove();
+            return;
+        }
         
         const dx = point.x - this.moveStartPoint.x;
         const dy = point.y - this.moveStartPoint.y;

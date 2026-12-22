@@ -170,6 +170,30 @@ fn renders_a_compact_escaped_svg() {
 }
 
 #[test]
+fn text_filter_survives_recipe_round_trip_and_preserves_geometry() {
+    let d = drawing();
+    let mut r: Recipe = serde_json::from_str("{}").unwrap();
+    let original = render(&d, &r);
+    assert_eq!(original.texts, 1);
+    let mut filter = serde_json::json!({"enabled": true, "include": ["CTA*"]});
+    r.text_filter = serde_json::from_value(filter.clone()).unwrap();
+    assert_eq!(render(&d, &r).texts, 0);
+    filter["include"] = serde_json::json!(["CTA*", "local*"]);
+    r.text_filter = serde_json::from_value(filter.clone()).unwrap();
+    assert_eq!(render(&d, &r).texts, 1);
+    filter["exclude"] = serde_json::json!(["*<technique>*"]);
+    r.text_filter = serde_json::from_value(filter.clone()).unwrap();
+    let saved = serde_json::to_value(&r).unwrap();
+    assert_eq!(saved["textFilter"]["exclude"], filter["exclude"]);
+    let replay = render(&d, &serde_json::from_value(saved).unwrap());
+    assert_eq!(replay.texts, 0);
+    assert_eq!(replay.primitives, original.primitives);
+    filter["enabled"] = false.into();
+    r.text_filter = serde_json::from_value(filter).unwrap();
+    assert_eq!(render(&d, &r).svg, original.svg);
+}
+
+#[test]
 fn hiding_layers_blocks_and_types_removes_them() {
     let d = drawing();
     let base = recipe(&d);

@@ -314,6 +314,246 @@
       ],
       "period_seconds": 23,
       "units": "revolutions-per-minute"
+    },
+    {
+      "type": "analog-input",
+      "instance": 100,
+      "name": "Température chambre A-O09",
+      "mode": "sine",
+      "range": [
+        20.3,
+        22.7
+      ],
+      "period_seconds": 56,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 110,
+      "name": "Humidité relative chambre A-O09",
+      "mode": "sine",
+      "range": [
+        38,
+        52
+      ],
+      "period_seconds": 75,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 101,
+      "name": "Température chambre A-O10",
+      "mode": "sine",
+      "range": [
+        20.6,
+        23
+      ],
+      "period_seconds": 59,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 111,
+      "name": "Humidité relative chambre A-O10",
+      "mode": "sine",
+      "range": [
+        39,
+        53
+      ],
+      "period_seconds": 78,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 102,
+      "name": "Température chambre A-O11",
+      "mode": "sine",
+      "range": [
+        18.6,
+        22.2
+      ],
+      "period_seconds": 62,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 112,
+      "name": "Humidité relative chambre A-O11",
+      "mode": "sine",
+      "range": [
+        40,
+        54
+      ],
+      "period_seconds": 81,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 103,
+      "name": "Température chambre A-O12",
+      "mode": "sine",
+      "range": [
+        20.3,
+        23.599999999999998
+      ],
+      "period_seconds": 65,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 113,
+      "name": "Humidité relative chambre A-O12",
+      "mode": "sine",
+      "range": [
+        41,
+        55
+      ],
+      "period_seconds": 84,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 104,
+      "name": "Température chambre A-O13",
+      "mode": "sine",
+      "range": [
+        20.6,
+        22.7
+      ],
+      "period_seconds": 68,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 114,
+      "name": "Humidité relative chambre A-O13",
+      "mode": "sine",
+      "range": [
+        42,
+        56
+      ],
+      "period_seconds": 87,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 105,
+      "name": "Température chambre A-E09",
+      "mode": "sine",
+      "range": [
+        20.900000000000002,
+        23
+      ],
+      "period_seconds": 71,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 115,
+      "name": "Humidité relative chambre A-E09",
+      "mode": "sine",
+      "range": [
+        43,
+        57
+      ],
+      "period_seconds": 90,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 106,
+      "name": "Température chambre A-E10",
+      "mode": "sine",
+      "range": [
+        20.3,
+        23.3
+      ],
+      "period_seconds": 74,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 116,
+      "name": "Humidité relative chambre A-E10",
+      "mode": "sine",
+      "range": [
+        38,
+        58
+      ],
+      "period_seconds": 93,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 107,
+      "name": "Température chambre A-E11",
+      "mode": "sine",
+      "range": [
+        20.6,
+        23.599999999999998
+      ],
+      "period_seconds": 77,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 117,
+      "name": "Humidité relative chambre A-E11",
+      "mode": "sine",
+      "range": [
+        39,
+        52
+      ],
+      "period_seconds": 96,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 108,
+      "name": "Température chambre A-E12",
+      "mode": "sine",
+      "range": [
+        22.3,
+        25.9
+      ],
+      "period_seconds": 80,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 118,
+      "name": "Humidité relative chambre A-E12",
+      "mode": "sine",
+      "range": [
+        40,
+        53
+      ],
+      "period_seconds": 99,
+      "units": "percent-relative-humidity"
+    },
+    {
+      "type": "analog-input",
+      "instance": 109,
+      "name": "Température chambre A-E13",
+      "mode": "sine",
+      "range": [
+        20.3,
+        23
+      ],
+      "period_seconds": 83,
+      "units": "degrees-celsius"
+    },
+    {
+      "type": "analog-input",
+      "instance": 119,
+      "name": "Humidité relative chambre A-E13",
+      "mode": "sine",
+      "range": [
+        41,
+        54
+      ],
+      "period_seconds": 102,
+      "units": "percent-relative-humidity"
     }
   ]
 }

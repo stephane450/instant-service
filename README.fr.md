@@ -10,7 +10,7 @@ Développé principalement en **Rust**, InstantService réunit l’acquisition d
 
 ![Rust](https://img.shields.io/badge/Rust-backend-orange) ![License](https://img.shields.io/badge/license-Apache%202.0-blue) ![Status](https://img.shields.io/badge/status-active%20development-lightgrey) [![Windows x64 ZIP](https://img.shields.io/badge/Windows%20x64-ZIP-blue)](https://github.com/stephane450/instant-service/releases/latest)
 
-[Modèle objet](#une-installation-un-modèle-partagé) · [Supervision](#supervision-web-et-faceplates) · [Énergie](#energy-manager) · [Démarrer](#démarrer) · [Documentation](#documentation)
+[Modèle objet](#une-installation-un-modèle-partagé) · [Supervision](#supervision-web-et-faceplates) · [Plans DXF](#plans-dxf-de-grande-envergure) · [Énergie](#energy-manager) · [Démarrer](#démarrer) · [Documentation](#documentation)
 
 ![Designer Web : synoptique CTA, bibliothèque graphique et propriétés](docs/screenshots/designer-current.png)
 
@@ -72,6 +72,16 @@ Un faceplate associe un template IS à une représentation graphique réutilisab
 Le runtime IHM utilise WebSocket Pub/Sub : les clients s’abonnent aux données nécessaires à leurs vues, avec heartbeat, reconnexion, cache et replay.
 
 [Designer](docs/designer/EDITEUR_AVANCE.md) · [Expressions](docs/designer/EXPRESSIONS.md) · [Bibliothèque graphique](lib/graphics/README.md) · [WebSocket](docs/architecture/WEBSOCKET.md)
+
+## Plans DXF de grande envergure
+
+Le Designer transforme les plans DXF ASCII en fonds vectoriels SVG. Le moteur Rust conserve la géométrie en mémoire pour prévisualiser le filtrage des calques, des blocs et des textes sans relire le fichier. Le [plan hospitalier de démonstration](simul/dxf/README.md) compte plus de 370 000 primitives graphiques.
+
+| Import DXF | Supervision des chambres |
+|:---:|:---:|
+| [![Aperçu du plan hospitalier complet et sélection des calques dans le Designer](docs/screenshots/dxf-plan.png)](docs/screenshots/dxf-plan.png) | [![Température et humidité relative dans dix chambres de l’aile A](docs/screenshots/dxf-supervision.png)](docs/screenshots/dxf-supervision.png) |
+
+*Depuis l’accueil de la démo, ouvrez **Chambres DXF**. Le [simulateur BACnet/IP](simul/README.md#bacnetip) anime les températures et l’humidité relative des dix chambres de la [vue Demo_DXF](examples/demo/views/Demo_DXF.json).*
 
 ## Historian et acquisition industrielle
 

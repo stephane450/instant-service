@@ -91,6 +91,45 @@
       "cornerRadius": 7,
       "events": [
         {
+          "event": "click",
+          "action": {
+            "type": "open_view",
+            "view": "Demo_DXF.json"
+          }
+        }
+      ],
+      "fill": "#274a5e",
+      "fillOpacity": 1,
+      "fillType": "solid",
+      "fontFamily": "Segoe UI",
+      "fontSize": 19,
+      "fontStyle": "normal",
+      "fontWeight": "600",
+      "gradientAngle": 0,
+      "gradientColor1": "#3498db",
+      "gradientColor2": "#e74c3c",
+      "height": 49,
+      "id": "ouvrir-dxf",
+      "locked": false,
+      "name": "Chambres DXF  →",
+      "opacity": 1,
+      "stroke": "#688798",
+      "strokeDasharray": "none",
+      "strokeLinecap": "butt",
+      "strokeLinejoin": "miter",
+      "strokeWidth": 1,
+      "text": "Chambres DXF  →",
+      "textAnchor": "start",
+      "textColor": "#ffffff",
+      "type": "button",
+      "width": 214,
+      "x": 1180,
+      "y": 53
+    },
+    {
+      "cornerRadius": 7,
+      "events": [
+        {
           "action": {
             "type": "open_view",
             "view": "Demo_Faceplates.json"

@@ -15,12 +15,15 @@
  -->
 # Simulateurs InstantService
 
+Le [générateur DXF](dxf/README.md) produit deux indices d'un plan hospitalier
+fictif pour tester l'import et le réimport dans le Designer, sans automate ni serveur.
+
 Les deux simulateurs peuvent tourner en même temps sur la machine de la démo.
 
 | Simulateur | Adresse par défaut | Données de la démo |
 | --- | --- | --- |
 | [Modbus TCP](#modbus-tcp) | 127.0.0.1:1502 | Tension, courant, puissance et énergie des compteurs CTA et Sous-station |
-| [BACnet/IP](#bacnetip) | 127.0.0.1:47808 | Sondes CVC, états et vitesses d'équipement, programmations horaires |
+| [BACnet/IP](#bacnetip) | 127.0.0.1:47808 | Sondes CVC et chambres du plan DXF, états et vitesses d'équipement, programmations horaires |
 
 Lancez les simulateurs dans deux terminaux, puis ouvrez **InstantService Demo**.
 L'accueil affiche les kW et les kWh des deux compteurs. **Détail du comptage
@@ -155,6 +158,10 @@ Le guide des connexions, trames et types de données est dans
 [Modbus TCP](../docs/integrations/MODBUS.md).
 
 ## BACnet/IP
+
+Depuis l’accueil, **Chambres DXF** ouvre le plan de l’aile A. Les vingt
+mesures sont fournies par le même simulateur que la CTA. Le fond est déjà
+intégré à la vue, sans avoir à générer ou importer un DXF.
 
 Le serveur utilise BACpypes3. Préparez l'environnement Python une première fois.
 

@@ -27,6 +27,7 @@
 
 use super::cache::{type_id, Cache, TYPE_NAMES};
 use super::reader::Drawing;
+use super::text_filter::TextFilter;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -62,6 +63,7 @@ pub(crate) struct Recipe {
     pub(crate) width: f64,
     pub(crate) stroke_width: f64,
     pub(crate) texts: bool,
+    pub(crate) text_filter: TextFilter,
     /// Taille en dessous de laquelle un texte est omis, illisible à l'échelle du fond.
     pub(crate) min_text_size: f64,
     pub(crate) background: String,
@@ -86,6 +88,7 @@ impl Default for Recipe {
             width: 3000.0,
             stroke_width: 0.6,
             texts: true,
+            text_filter: TextFilter::default(),
             min_text_size: 3.0,
             background: "#ffffff".into(),
             darken_light_colors: true,
@@ -130,7 +133,7 @@ pub(crate) struct Resolved {
     pub(crate) frame: Option<Frame>,
     pub(crate) background: u32,
     pub(crate) stroke_width: f64,
-    pub(crate) texts: bool,
+    visible_texts: Vec<bool>,
     pub(crate) min_text_size: f64,
     pub(crate) darken_light_colors: bool,
     /// Couleur imposée de chaque calque, par index.
@@ -173,20 +176,44 @@ impl Resolved {
                 hidden_types[type_id(name) as usize] = true;
             }
         }
-        Resolved {
+        let mut resolved = Resolved {
             hidden_layers,
             hidden_blocks,
             hidden_types,
             frame: recipe.frame.filter(Frame::is_valid),
             background: parse_color(&recipe.background).unwrap_or(0xFFFFFF),
             stroke_width: recipe.stroke_width,
-            texts: recipe.texts,
+            visible_texts: Vec::new(),
             min_text_size: recipe.min_text_size,
             darken_light_colors: recipe.darken_light_colors,
             layer_colors,
             missing_layers,
             missing_blocks,
+        };
+        // Le cadrage automatique parcourt les textes deux fois avant le dessin.
+        // Mémoriser la décision par index évite de répéter les comparaisons de chaînes.
+        // La taille en pixels dépend du cadre et reste donc du ressort du rendu.
+        if recipe.texts {
+            let accepts = recipe.text_filter.predicate();
+            resolved.visible_texts = cache
+                .texts
+                .iter()
+                .map(|t| resolved.shows(t.layer, t.block, t.source) && accepts(&t.content))
+                .collect();
         }
+        resolved
+    }
+
+    /// Même sélection pour le cadre, le SVG et le pointage. Quand les textes sont
+    /// masqués globalement, le masque vide interrompt immédiatement le parcours.
+    pub(super) fn texts<'a>(
+        &'a self,
+        cache: &'a Cache,
+    ) -> impl Iterator<Item = &'a super::cache::Text> {
+        self.visible_texts
+            .iter()
+            .zip(&cache.texts)
+            .filter_map(|(&visible, text)| visible.then_some(text))
     }
 
     pub(crate) fn shows(&self, layer: u16, block: u32, source: u8) -> bool {

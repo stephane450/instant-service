@@ -549,6 +549,206 @@
       "io_type": "float",
       "deadband": 0,
       "description": "Vitesse ventilateurs groupe froid 2"
+    },
+    {
+      "id": "demo-bacnet-100",
+      "connection_id": "automateCVC",
+      "address": "analog-input:100/present-value",
+      "context_path": "temperatureChambreAO09",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-O09"
+    },
+    {
+      "id": "demo-bacnet-110",
+      "connection_id": "automateCVC",
+      "address": "analog-input:110/present-value",
+      "context_path": "humiditeChambreAO09",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-O09"
+    },
+    {
+      "id": "demo-bacnet-101",
+      "connection_id": "automateCVC",
+      "address": "analog-input:101/present-value",
+      "context_path": "temperatureChambreAO10",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-O10"
+    },
+    {
+      "id": "demo-bacnet-111",
+      "connection_id": "automateCVC",
+      "address": "analog-input:111/present-value",
+      "context_path": "humiditeChambreAO10",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-O10"
+    },
+    {
+      "id": "demo-bacnet-102",
+      "connection_id": "automateCVC",
+      "address": "analog-input:102/present-value",
+      "context_path": "temperatureChambreAO11",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-O11"
+    },
+    {
+      "id": "demo-bacnet-112",
+      "connection_id": "automateCVC",
+      "address": "analog-input:112/present-value",
+      "context_path": "humiditeChambreAO11",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-O11"
+    },
+    {
+      "id": "demo-bacnet-103",
+      "connection_id": "automateCVC",
+      "address": "analog-input:103/present-value",
+      "context_path": "temperatureChambreAO12",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-O12"
+    },
+    {
+      "id": "demo-bacnet-113",
+      "connection_id": "automateCVC",
+      "address": "analog-input:113/present-value",
+      "context_path": "humiditeChambreAO12",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-O12"
+    },
+    {
+      "id": "demo-bacnet-104",
+      "connection_id": "automateCVC",
+      "address": "analog-input:104/present-value",
+      "context_path": "temperatureChambreAO13",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-O13"
+    },
+    {
+      "id": "demo-bacnet-114",
+      "connection_id": "automateCVC",
+      "address": "analog-input:114/present-value",
+      "context_path": "humiditeChambreAO13",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-O13"
+    },
+    {
+      "id": "demo-bacnet-105",
+      "connection_id": "automateCVC",
+      "address": "analog-input:105/present-value",
+      "context_path": "temperatureChambreAE09",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-E09"
+    },
+    {
+      "id": "demo-bacnet-115",
+      "connection_id": "automateCVC",
+      "address": "analog-input:115/present-value",
+      "context_path": "humiditeChambreAE09",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-E09"
+    },
+    {
+      "id": "demo-bacnet-106",
+      "connection_id": "automateCVC",
+      "address": "analog-input:106/present-value",
+      "context_path": "temperatureChambreAE10",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-E10"
+    },
+    {
+      "id": "demo-bacnet-116",
+      "connection_id": "automateCVC",
+      "address": "analog-input:116/present-value",
+      "context_path": "humiditeChambreAE10",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-E10"
+    },
+    {
+      "id": "demo-bacnet-107",
+      "connection_id": "automateCVC",
+      "address": "analog-input:107/present-value",
+      "context_path": "temperatureChambreAE11",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-E11"
+    },
+    {
+      "id": "demo-bacnet-117",
+      "connection_id": "automateCVC",
+      "address": "analog-input:117/present-value",
+      "context_path": "humiditeChambreAE11",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-E11"
+    },
+    {
+      "id": "demo-bacnet-108",
+      "connection_id": "automateCVC",
+      "address": "analog-input:108/present-value",
+      "context_path": "temperatureChambreAE12",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-E12"
+    },
+    {
+      "id": "demo-bacnet-118",
+      "connection_id": "automateCVC",
+      "address": "analog-input:118/present-value",
+      "context_path": "humiditeChambreAE12",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-E12"
+    },
+    {
+      "id": "demo-bacnet-109",
+      "connection_id": "automateCVC",
+      "address": "analog-input:109/present-value",
+      "context_path": "temperatureChambreAE13",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Température chambre A-E13"
+    },
+    {
+      "id": "demo-bacnet-119",
+      "connection_id": "automateCVC",
+      "address": "analog-input:119/present-value",
+      "context_path": "humiditeChambreAE13",
+      "direction": "read",
+      "io_type": "float",
+      "deadband": 0,
+      "description": "Humidité relative chambre A-E13"
     }
   ],
   "legacy_bacnet_links_imported": false
