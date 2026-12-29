@@ -70,7 +70,7 @@ async function consumption(meter, from, to) {
 
 async function main() {
     report.build = (await sql('select build'))[0][0];
-    const meterConfig = read('project/config/energy_meters.json');
+    const meterConfig = read('examples/demo/config/energy_meters.json');
     const meters = meterConfig.meters.filter((m) => m.id.startsWith('demo-td-td001-'));
     assert.equal(meters.length, 5, 'Charger le jeu Energy de démonstration avant cette recette');
     // Les chemins restent ceux de la vraie base ; seuls les référentiels temporaires
@@ -115,16 +115,13 @@ async function main() {
         // Assistant est désactivé ; sa ressource est copiée sans charger ses données.
         fs.mkdirSync(path.join(directory, 'data/ai'), { recursive: true });
         fs.copyFileSync(path.join(repository, 'data/ai/tokenizer.json'), path.join(directory, 'data/ai/tokenizer.json'));
-        for (const file of [server.security.certificate_path, server.security.private_key_path]) {
-            const destination = path.join(directory, 'pki', file); fs.mkdirSync(path.dirname(destination), { recursive: true });
-            fs.copyFileSync(path.join(repository, 'pki', file), destination);
-        }
+        // Le serveur génère son propre certificat dans le dossier temporaire.
         const historian = read('config/historian_config.json'); historian.subscriptions = []; historian.retention.enabled = false;
         historian.questdb.rest_url = questdb;
         if (process.env.ENERGY_TEST_PG) historian.questdb.pg_address = process.env.ENERGY_TEST_PG;
         write('config/historian_config.json', historian);
         write('project/config/energy_meters.json', { meters: [...meters,...large,missingMeter] });
-        const locations = read('project/config/energy_locations.json');
+        const locations = read('examples/demo/config/energy_locations.json');
         locations.locations.push({ id: 'large-meter-scope', name: 'Grand parc de recette', node_type: 'site' });
         locations.locations.push({ id:'missing-source-scope', name:'Source absente',node_type:'site' });
         write('project/config/energy_locations.json', locations);

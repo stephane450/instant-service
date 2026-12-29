@@ -1,0 +1,114 @@
+{
+  "categories": [
+    {
+      "id": "demo-energy-use",
+      "name": "Énergie"
+    },
+    {
+      "id": "demo-boiler",
+      "name": "Chaudière"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "demo-energy",
+      "name": "Consommation d'essai",
+      "unit": "kWh",
+      "category_id": "demo-energy-use",
+      "formula": "energy",
+      "inputs": [
+        {
+          "name": "energy",
+          "type": "meter",
+          "meter_id": "demo-td-td001-general"
+        }
+      ]
+    },
+    {
+      "id": "demo-zero-denominator",
+      "name": "Division par zéro",
+      "unit": "kWh",
+      "category_id": "demo-energy-use",
+      "formula": "energy / count",
+      "inputs": [
+        {
+          "name": "energy",
+          "type": "kpi",
+          "kpi_id": "demo-energy"
+        },
+        {
+          "name": "count",
+          "type": "constant",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "demo-boiler-ratio",
+      "name": "Consommation par DJU",
+      "category_id": "demo-boiler",
+      "unit": "kWh/DJU",
+      "calculation_period": "monthly",
+      "timezone": "UTC",
+      "formula": "energy / dju",
+      "inputs": [
+        {
+          "name": "energy",
+          "type": "context",
+          "path": "boiler_demo.values.energy_index",
+          "aggregation": "delta"
+        },
+        {
+          "name": "dju",
+          "type": "context",
+          "path": "boiler_demo.values.temperature",
+          "aggregation": "integral_hours",
+          "sample_formula": "max(18 - value, 0)",
+          "factor": 0.041666666666666664
+        }
+      ]
+    },
+    {
+      "id": "demo-boiler-fixed",
+      "name": "Cible fixe",
+      "category_id": "demo-boiler",
+      "unit": "kWh/DJU",
+      "calculation_period": "monthly",
+      "timezone": "UTC",
+      "formula": "ratio",
+      "inputs": [
+        {
+          "name": "ratio",
+          "type": "kpi",
+          "kpi_id": "demo-boiler-ratio"
+        }
+      ],
+      "objective": {
+        "mode": "fixed",
+        "direction": "at_most",
+        "value": 100
+      }
+    },
+    {
+      "id": "demo-boiler-previous",
+      "name": "Cible N-1",
+      "category_id": "demo-boiler",
+      "unit": "kWh/DJU",
+      "calculation_period": "monthly",
+      "timezone": "UTC",
+      "formula": "ratio",
+      "inputs": [
+        {
+          "name": "ratio",
+          "type": "kpi",
+          "kpi_id": "demo-boiler-ratio"
+        }
+      ],
+      "objective": {
+        "mode": "previous_year",
+        "direction": "at_most",
+        "change_percent": -5
+      }
+    }
+  ]
+}

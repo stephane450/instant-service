@@ -23,13 +23,13 @@ use std::fs;
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
-use crate::rest::auth_guard::AuthUser;
 use super::editor_service_error;
-use crate::editor::graphics::{valid_thumbnail, SaveViewRequest, SaveViewResponse};
+pub(crate) use crate::editor::graphics::GraphicLibrary;
+use crate::editor::graphics::{self, graphics_dir, relative_toolset, views_dir, VIEW_LIBRARY_LOCK};
 #[cfg(test)]
 use crate::editor::graphics::{create_assistant_faceplate_in, MAX_VIEW_THUMBNAIL_BYTES};
-use crate::editor::graphics::{self, graphics_dir, relative_toolset, views_dir, VIEW_LIBRARY_LOCK};
-pub(crate) use crate::editor::graphics::GraphicLibrary;
+use crate::editor::graphics::{valid_thumbnail, SaveViewRequest, SaveViewResponse};
+use crate::rest::auth_guard::AuthUser;
 
 fn find_library_view(
     project: &std::path::Path,
@@ -61,9 +61,6 @@ fn write_view_file(
     graphics::write_view_file(path, content).map_err(editor_service_error)
 }
 
-
-
-
 /// Lecture des vues : designer (édition) ou runtime (affichage opérateur)
 fn require_view_read(auth: &AuthUser) -> Result<(), Response> {
     auth.require_password_changed()
@@ -81,28 +78,38 @@ fn require_view_read(auth: &AuthUser) -> Result<(), Response> {
 
 // Fonction pour obtenir le chemin du dossier views adapté au répertoire d'exécution
 fn ensure_graphic_not_associated(filename: &str) -> Result<(), Response> {
+    ensure_graphic_not_associated_in(filename, &crate::editor::faceplates::faceplates_dir())
+}
+
+fn ensure_graphic_not_associated_in(
+    filename: &str,
+    directory: &std::path::Path,
+) -> Result<(), Response> {
     let name = filename.strip_suffix(".json").unwrap_or(filename);
-    for library in ["project", "shared"] {
-        match crate::rest::handlers::faceplates::is_symbol_associated(name, library) {
-            Ok(true) => {
-                return Err((
+    match crate::editor::faceplates::read_faceplates_from(directory) {
+        Ok(definitions)
+            if definitions.iter().any(|definition| {
+                definition.symbol_name == name
+                    && matches!(definition.symbol_library.as_str(), "project" | "shared")
+            }) =>
+        {
+            return Err((
                     StatusCode::CONFLICT,
                     Json(serde_json::json!({
                         "error": "Ce graphique est associé à un faceplate et doit être modifié depuis celui-ci."
                     })),
                 )
                     .into_response());
-            }
-            Ok(false) => {}
-            Err(error) => {
-                return Err((
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(serde_json::json!({
-                        "error": format!("Impossible de vérifier les faceplates: {error}")
-                    })),
-                )
-                    .into_response());
-            }
+        }
+        Ok(_) => {}
+        Err(error) => {
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({
+                    "error": format!("Impossible de vérifier les faceplates: {error}")
+                })),
+            )
+                .into_response());
         }
     }
     Ok(())
@@ -902,8 +909,8 @@ pub async fn delete_view_handler(auth: AuthUser, Path(filename): Path<String>) -
 
 #[cfg(test)]
 mod tests {
-    use base64::Engine as _;
     use super::*;
+    use base64::Engine as _;
 
     fn test_auth(rights: &[&str], must_change_password: bool) -> AuthUser {
         AuthUser {
@@ -978,8 +985,10 @@ mod tests {
 
     #[test]
     fn associated_faceplate_graphic_is_rejected_by_ordinary_mutation_guard() {
-        assert!(ensure_graphic_not_associated("FaceplatePump.json").is_err());
-        assert!(ensure_graphic_not_associated("FaceplateDemo.json").is_ok());
+        let directory = std::path::Path::new("examples/demo/faceplates");
+        let error = ensure_graphic_not_associated_in("FaceplatePump.json", directory).unwrap_err();
+        assert_eq!(error.status(), StatusCode::CONFLICT);
+        assert!(ensure_graphic_not_associated_in("FaceplateDemo.json", directory).is_ok());
     }
 
     #[tokio::test]

@@ -391,7 +391,7 @@ test('browser KPI selection preserves an open meter curve and aligns its periods
             if (url.pathname === '/api/kpi/trend-tags') data = [kpi];
             if (url.pathname === '/api/trends/configurations') data = [];
             if (url.pathname === '/api/energy/locations') data = [];
-            if (url.pathname === '/api/energy/consumption') data = { historian_enabled: true, by_usage: [] };
+            if (url.pathname === '/api/energy/dashboards/public') data = [];
             if (url.pathname === '/api/energy/alerts/public') data = { events: [], total: 0, active_count: 0, health: { available: true, evaluation_enabled: true, unavailable_rule_count: 0 } };
             if (url.pathname === '/api/kpi/public') data = { categories: [], indicators: [{ id: kpi.id, name: kpi.name, unit: kpi.unit, value: 3 }], partial: false };
             if (url.pathname === '/api/historian/paths') data = ['context.value'];
@@ -451,6 +451,7 @@ test('browser KPI selection preserves an open meter curve and aligns its periods
         await page.waitForFunction(() => document.getElementById('trendStatus').dataset.state === 'ready');
         await page.setViewportSize({ width: 1440, height: 1000 });
         await page.goto(`${base}/energy/public.html`);
+        await require('./fixtures/energy/public-kpi.cjs')(page);
         const parentUrl = page.url();
         await page.locator('#publicKpiResults a[data-trend-link]').first().click();
         await page.locator('#energy-trend-drawer').waitFor({ state: 'visible' });

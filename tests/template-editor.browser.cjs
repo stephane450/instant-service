@@ -389,9 +389,7 @@ const checks = async function () {
                 buffer = code;
                 return true;
             };
-            const mode = document.getElementById('editor-assistant-mode');
-            mode.value = 'edit';
-            mode.dispatchEvent(new Event('change'));
+            document.dispatchEvent(new Event('editor-assistant-buffer-change'));
             instruction.value = 'Modifier la vitesse';
             instruction.dispatchEvent(new Event('input'));
             submit.click();
@@ -449,11 +447,12 @@ const checks = async function () {
             const inspect = document.getElementById('editor-assistant-inspect');
             check(!inspect.checked, 'Inspection désactivée par défaut');
             inspect.click();
-            mode.value = 'create';
-            mode.dispatchEvent(new Event('change'));
+            const editedTemplate = window._currentEditedElement;
+            window._currentEditedElement = null;
+            document.dispatchEvent(new Event('editor-assistant-buffer-change'));
             check(!inspect.checked, 'Activation limitée au fil courant');
-            mode.value = 'edit';
-            mode.dispatchEvent(new Event('change'));
+            window._currentEditedElement = editedTemplate;
+            document.dispatchEvent(new Event('editor-assistant-buffer-change'));
             check(inspect.checked, 'Activation retrouvée sur le fil du template');
             instruction.value = 'Diagnostique la vitesse';
             instruction.dispatchEvent(new Event('input'));
@@ -577,7 +576,8 @@ const server = http.createServer(async (request, response) => {
                 && target.code.includes(firstFollowUp ? '= 18' : '= 19')
                 && history.some(turn => turn.instruction === 'Modifier la vitesse' && turn.clarification === 'Quelle vitesse ?')
                 && (firstFollowUp || history.some(turn => turn.code === editCode));
-            return send({ code: valid ? editCode : '', baseline: target?.code + '\nfunction adjust() {}', diagnostic: valid ? null : 'Brouillon absent' });
+            return send({ code: valid ? editCode : '', edits_active_target: true,
+                baseline: target?.code + '\nfunction adjust() {}', diagnostic: valid ? null : 'Brouillon absent' });
         }
         if (instruction === 'Syntaxe invalide') {
             return send({ code: 'template {', diagnostic: 'Nom de template attendu' });
@@ -625,6 +625,7 @@ const server = http.createServer(async (request, response) => {
     let browser;
     try {
         server.listen(0, '127.0.0.1'); await once(server, 'listening');
+        fs.mkdirSync(path.join(root, 'target'), { recursive: true });
         const profile = fs.mkdtempSync(path.join(root, 'target', 'template-editor-browser-'));
         browser = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
             '--window-size=1440,1000',

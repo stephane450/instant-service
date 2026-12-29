@@ -34,8 +34,9 @@ test('chaque Markdown Energy est compilé et chaque contexte vise un guide et un
     assert.ok(used.has('acquisition.overview'), 'Guide Acquisition sans bouton');
 });
 
-test('compile deux modules sans modifier le compilateur ou le panneau', () => {
-    const sourceRoot = fs.mkdtempSync(path.resolve(__dirname, '../target/help-build-'));
+test('compile deux modules sans modifier le compilateur ou le panneau', t => {
+    const sourceRoot = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'help-build-'));
+    t.after(() => fs.rmSync(sourceRoot, { recursive: true, force: true }));
     fs.writeFileSync(path.join(sourceRoot, 'energy.md'), '# Relevés\n\n**Valeurs** et `qualité`.\n\n$$ E = \\int_0^T P(t)\\,dt = \\sum_{i=1}^n \\frac{x_i}{2} $$\n');
     fs.writeFileSync(path.join(sourceRoot, 'planning.md'), '# Planning\n\n| Jour | État |\n| --- | --- |\n| Lundi | Actif |');
     const outputRoot = path.join(sourceRoot, 'html');

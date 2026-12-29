@@ -207,12 +207,6 @@ pub(crate) fn delete_faceplate_record(
     Ok(())
 }
 
-pub(crate) fn is_symbol_associated(symbol_name: &str, library: &str) -> Result<bool, String> {
-    Ok(read_faceplates()?.iter().any(|definition| {
-        definition.symbol_name == symbol_name && definition.symbol_library == library
-    }))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,17 +274,17 @@ mod tests {
     #[test]
     fn project_demo_templates_instances_and_mappings_are_consistent() {
         let mut templates = crate::validation::parse_code(include_str!(
-            "../../../project/templates/FaceplateMotor.is"
+            "../../../tests/fixtures/project/templates/FaceplateMotor.is"
         ))
         .unwrap();
         templates.extend(
             crate::validation::parse_code(include_str!(
-                "../../../project/templates/FaceplatePump.is"
+                "../../../tests/fixtures/project/templates/FaceplatePump.is"
             ))
             .unwrap(),
         );
         let global = crate::validation::parse_code(include_str!(
-            "../../../project/global/faceplate_demo.is"
+            "../../../tests/fixtures/project/global/faceplate_demo.is"
         ))
         .unwrap();
         assert!(global.iter().any(|statement| matches!(
@@ -375,7 +369,7 @@ mod tests {
         assert!(error.contains("map, pas une instance de template"));
 
         let mut sample: FaceplateDefinition = serde_json::from_str(include_str!(
-            "../../../project/faceplates/pump-faceplate-demo.json"
+            "../../../examples/demo/faceplates/pump-faceplate-demo.json"
         ))
         .unwrap();
         validate_definition(&sample.id, &sample).unwrap();

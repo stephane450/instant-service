@@ -3,8 +3,12 @@
 Document destiné aux développeurs et intégrateurs. Le guide utilisateur est
 [KPI configurables](../energy/KPI.md).
 
-Les commandes de démonstration supposent un espace de travail qui contient les
-scripts de `project/scripts/`. Ce dossier local est exclu du suivi Git et du package.
+Les tests KPI utilisent les compteurs de `examples/demo/config/`, les indicateurs
+de `tests/fixtures/energy/kpis.json` et les générateurs de `examples/demo/scripts/`.
+Depuis la racine du dépôt, exécuter `node --test "tests/*.test.cjs"` avec Node 24.
+Les scénarios Playwright et QuestDB nécessitent leurs services de test.
+Les anciennes commandes qui citent `project/scripts/` plus bas nécessitent
+des scripts locaux exclus du dépôt.
 
 ## Démo chaudière et objectifs sur deux ans
 
@@ -23,11 +27,11 @@ calculés par le moteur réel, jamais injectés comme résultats préfabriqués.
 Depuis la racine du projet, après démarrage de QuestDB :
 
 ```powershell
-node .\project\scripts\seed-boiler-demo.cjs --dry-run
-node .\project\scripts\seed-boiler-demo.cjs
+node examples/demo/scripts/seed-boiler-demo.cjs --dry-run
+node examples/demo/scripts/seed-boiler-demo.cjs
 ```
 
-Le générateur déterministe `project/scripts/boiler-demo.cjs` fournit **35 042
+Le générateur déterministe `examples/demo/scripts/boiler-demo.cjs` fournit **35 042
 relevés horaires**, sur deux séries isolées :
 `boiler_demo.values.energy_index` et `boiler_demo.values.temperature`, du
 **1er octobre 2024 à 00:00 UTC au 1er octobre 2026 à 00:00 UTC** (bornes incluses).

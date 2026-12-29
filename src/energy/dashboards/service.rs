@@ -120,6 +120,15 @@ fn meter_config(
     .map_err(|_| "Configuration de calcul invalide".into())
 }
 
+fn dashboard_value(source: &str, result: &kpi::KpiResult) -> Option<f64> {
+    // Pour une formule, le moteur KPI remplace les entrées absentes par zéro
+    // et signale ces substitutions. Un compteur direct n'a qu'une entrée.
+    if source == "meters" && !result.warnings.is_empty() {
+        return None;
+    }
+    result.value.filter(|v| v.is_finite())
+}
+
 fn partial(evaluation: &kpi::KpiEvaluation, paths: &[String]) -> bool {
     evaluation
         .coverage
@@ -478,17 +487,16 @@ pub async fn evaluate(
         } else {
             source_paths(&selected_kpis(&config, std::slice::from_ref(id))?, &meters)
         };
+        let reference_result = reference
+            .as_ref()
+            .and_then(|e| e.results.iter().find(|r| &r.id == id));
         let mut row = Row {
             id: id.clone(),
             name: definition.name.clone(),
             unit: definition.unit.clone(),
-            value: result.and_then(|r| r.value).filter(|v| v.is_finite()),
+            value: result.and_then(|r| dashboard_value(&widget.source, r)),
             partial: partial(&current, &meter_paths),
-            reference: reference
-                .as_ref()
-                .and_then(|e| e.results.iter().find(|r| &r.id == id))
-                .and_then(|r| r.value)
-                .filter(|v| v.is_finite()),
+            reference: reference_result.and_then(|r| dashboard_value(&widget.source, r)),
             reference_partial: reference.as_ref().is_some_and(|e| partial(e, &meter_paths)),
             samples: vec![],
             reference_samples: vec![],
@@ -498,10 +506,7 @@ pub async fn evaluate(
             calculation_period: definition.calculation_period,
             timezone: definition.timezone.clone(),
         };
-        if let Some(reference_result) = reference
-            .as_ref()
-            .and_then(|e| e.results.iter().find(|r| &r.id == id))
-        {
+        if let Some(reference_result) = reference_result {
             row.warnings.extend(
                 reference_result
                     .warnings
@@ -629,6 +634,21 @@ pub async fn evaluate(
 #[cfg(test)]
 mod distribution_tests {
     use super::*;
+
+    #[test]
+    fn meter_totals_distinguish_measured_zero_from_kpi_fallback() {
+        let mut result = kpi::KpiResult {
+            id: "meter".into(),
+            value: Some(0.0),
+            error: None,
+            warnings: vec![],
+            objective: None,
+        };
+        assert_eq!(dashboard_value("meters", &result), Some(0.0));
+        result.warnings.push("Missing input".into());
+        assert_eq!(dashboard_value("meters", &result), None);
+        assert_eq!(dashboard_value("kpi", &result), Some(0.0));
+    }
 
     #[tokio::test]
     async fn coverage_keeps_one_named_row_per_meter_even_with_a_shared_source() {

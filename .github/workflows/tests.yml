@@ -1,0 +1,27 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --no-fail-fast
+
+  javascript:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Pandoc for help compilation
+        run: |
+          if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) {
+            choco install pandoc -y --no-progress
+          }
+      - run: node --test "tests/*.test.cjs"

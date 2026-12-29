@@ -16,43 +16,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { periodBounds, buildInput } = require('../web/energy/kpi.js');
-const { buildYearSamples } = require('../project/scripts/kpi-demo-year.cjs');
-const { buildFleet, expandFleet, panelSamples } = require('../project/scripts/energy-demo-fleet.cjs');
 const { filterMeters } = require('../web/energy/meter-filters.js');
 const { historyQuery } = require('../web/energy/alerts.js');
 const { serializeRule, timeMillis } = require('../web/energy/alert-rules.js');
 const { list: listTimeZones } = require('../web/common/timezones.js');
-const { buildDemo: buildAlertDemo, nextValue: nextAlertDemoValue } = require('../project/scripts/energy-alert-demo.cjs');
-
-test('real alert demo isolates paths and supplies sustained quantities and an index decrease', () => {
-    const fixture = buildAlertDemo(Date.parse('2026-10-14T12:00:00Z'));
-    assert.equal(fixture.series.length, 6);
-    const dayStart = Date.parse('2026-10-14T00:00:00Z');
-    for (const series of fixture.series) {
-        assert.match(series.path, /^energy_alert_demo\.[a-z_]+$/);
-        assert.equal(series.meter.unit, 'L');
-        assert.ok(series.points.every(([timestamp, value]) => Number.isFinite(value) && timestamp <= fixture.to));
-    }
-    const quantity = code => {
-        const series = fixture.series.find(series => series.code === code);
-        return series.points.at(-1)[1] - series.points.find(([timestamp]) => timestamp === dayStart)[1];
-    };
-    assert.equal(quantity('daily_max'), 12);
-    assert.equal(quantity('daily_min'), 2);
-    const rolling = code => {
-        const points = fixture.series.find(series => series.code === code).points;
-        return points.at(-1)[1] - points.at(-5)[1];
-    };
-    assert.equal(rolling('rolling_max'), 12);
-    assert.ok(rolling('rolling_min') < 1);
-    assert.equal(rolling('normal'), 3);
-    const indexes = fixture.series.find(series => series.code === 'index_drop').points;
-    assert.ok(indexes.some((point, index) => index > 0 && point[1] < indexes[index - 1][1]));
-    assert.ok(nextAlertDemoValue('rolling_max', 10, 'recovery') < 11);
-    assert.ok(nextAlertDemoValue('daily_min', 10, 'recovery') > 10);
-    assert.throws(() => nextAlertDemoValue('real_meter', 10, 'recovery'));
-});
-
 test('meter alert rules serialize quantities, local check times and immediate index incidents', () => {
     const values = {
         id: 'rule-1', name: ' Water limit ', metric: 'consumption', threshold: '10', comparison: 'above',
@@ -152,20 +119,20 @@ test('browser meter alert quantities persist and index validation is independent
     } finally { await browser.close(); }
 });
 
-test('occupant consumption retries after QuestDB recovery without blocking alerts', async () => {
+test('occupant dashboard retries location loading without blocking alerts and publishes the selected scope', async () => {
     const vm = require('node:vm');
     const fs = require('node:fs');
     const nodes = new Map();
     const node = id => {
         if (!nodes.has(id)) nodes.set(id, {
             value: '', innerHTML: '', style: {}, dataset: { period: 'month' },
-            classList: { add() {}, remove() {} },
+            classList: { add() {}, remove() {}, toggle() {} },
             listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; },
         });
         return nodes.get(id);
     };
     let available = false;
-    let consumptionCalls = 0;
+    let locationCalls = 0;
     let alertCalls = 0;
     let interval;
     const queries = [];
@@ -184,37 +151,37 @@ test('occupant consumption retries after QuestDB recovery without blocking alert
         setInterval(callback, delay) { assert.equal(delay, 30_000); interval = callback; },
         lucide: { createIcons() {} },
         fetch: async url => {
-            if (url === '/api/energy/locations') return { ok: true, json: async () => [{ id: 'site-1', name: 'Site' }] };
-            consumptionCalls++;
-            queries.push(new URLSearchParams(url.split('?')[1]));
-            return { ok: available, status: 503, json: async () => ({ historian_enabled: true, by_usage: [] }) };
+            locationCalls++;
+            queries.push(url);
+            return { ok: available, status: available ? 200 : 503, json: async () => [{ id: 'site-1', name: 'Site' }] };
         },
     });
     const settle = () => new Promise(resolve => setImmediate(resolve));
     await settle();
-    assert.equal(consumptionCalls, 1);
+    assert.equal(locationCalls, 1);
     assert.equal(alertCalls, 1);
     interval();
     await settle();
-    assert.equal(consumptionCalls, 2);
+    assert.equal(locationCalls, 2);
+    assert.equal(events.length, 0);
     assert.equal(alertCalls, 2);
     available = true;
-    node('publicLocationSelect').value = 'site-1';
     interval();
     await settle();
-    assert.equal(node('publicNoData').style.display, 'block');
-    available = false;
+    assert.equal(events.length, 1);
+    assert.equal(events[0].detail.location_id, '');
+    node('publicLocationSelect').value = 'site-1';
     node('publicLocationSelect').listeners.change();
     await settle();
-    available = true;
+    assert.equal(events.at(-1).type, 'instantservice:energy-contextchange');
+    assert.equal(events.at(-1).detail.location_id, 'site-1');
+    assert.equal(events.at(-1).detail.period.mode, 'month');
+    assert.match(events.at(-1).detail.period.from, /^\d{4}-\d{2}-01$/);
+    interval();
     interval();
     await settle();
-    assert.equal(consumptionCalls, 5);
-    assert.equal(queries.at(-1).get('location_id'), 'site-1');
-    assert.equal(events.at(-1).detail.from, Number(queries.at(-1).get('from')) * 1000);
-    interval();
-    await settle();
-    assert.equal(consumptionCalls, 5);
+    assert.deepEqual(queries, Array(3).fill('/api/energy/locations'));
+    assert.equal(events.length, 2);
     assert.equal(alertCalls, 5);
 });
 
@@ -385,9 +352,9 @@ test('browser meter filters handle the expanded fleet, refreshes and mobile layo
     const fs = require('node:fs');
     const path = require('node:path');
     const { chromium } = require(process.env.KPI_PLAYWRIGHT);
-    let meters = JSON.parse(fs.readFileSync('project/config/energy_meters.json', 'utf8')).meters;
-    const locations = JSON.parse(fs.readFileSync('project/config/energy_locations.json', 'utf8')).locations;
-    const usages = JSON.parse(fs.readFileSync('project/config/energy_usages.json', 'utf8')).usages;
+    let meters = JSON.parse(fs.readFileSync(require.resolve('../examples/demo/config/energy_meters.json'), 'utf8')).meters;
+    const locations = JSON.parse(fs.readFileSync(require.resolve('../examples/demo/config/energy_locations.json'), 'utf8')).locations;
+    const usages = JSON.parse(fs.readFileSync(require.resolve('../examples/demo/config/energy_usages.json'), 'utf8')).usages;
     meters.find(meter => meter.id === 'demo-td-td001-lighting').enabled = false;
     const browser = await chromium.launch();
     try {
@@ -464,7 +431,7 @@ test('browser meter filters handle the expanded fleet, refreshes and mobile layo
         const directory = process.env.KPI_SCREENSHOT_DIR || require('node:os').tmpdir();
         await page.screenshot({ path: path.join(directory, 'instant-service-meter-filters-desktop.png'), fullPage: true });
         await page.setViewportSize({ width: 390, height: 844 });
-        assert.equal(await page.locator('.meter-filters').evaluate(node => node.scrollWidth <= node.clientWidth), true);
+        assert.equal(await page.locator('#tab-meters .meter-filters').evaluate(node => node.scrollWidth <= node.clientWidth), true);
         await page.locator('#meterFilterLocationPicker > summary').click();
         assert.equal(await page.locator('#meterFilterLocationOptions').evaluate(node => node.getBoundingClientRect().right <= window.innerWidth), true);
         await page.keyboard.press('Escape');
@@ -512,7 +479,7 @@ test('browser KPI creation, preview, persistence, errors and mobile layout', { s
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
-        let configuration = JSON.parse(fs.readFileSync('project/config/kpis.json', 'utf8'));
+        let configuration = JSON.parse(fs.readFileSync(require.resolve('./fixtures/energy/kpis.json'), 'utf8'));
         const initialCount = configuration.indicators.length;
         let writes = 0;
         await page.route('**/api/**', async (route) => {
@@ -523,7 +490,7 @@ test('browser KPI creation, preview, persistence, errors and mobile layout', { s
             if (url.pathname === '/api/auth/me') result = { username: 'KPI test', builtin_rights: ['energy.view', 'energy.edit_meters', 'context.read_variables'] };
             if (url.pathname === '/api/modules') result = { energy_manager: true };
             if (url.pathname === '/api/config/ui') result = { default_language: 'fr', allow_language_selection: true };
-            if (url.pathname === '/api/energy/meters') result = JSON.parse(fs.readFileSync('project/config/energy_meters.json', 'utf8')).meters;
+            if (url.pathname === '/api/energy/meters') result = JSON.parse(fs.readFileSync(require.resolve('../examples/demo/config/energy_meters.json'), 'utf8')).meters;
             if (url.pathname === '/api/kpi/config') {
                 if (request.method() === 'PUT') {
                     const candidate = request.postDataJSON();
@@ -608,7 +575,7 @@ test('browser KPI creation, preview, persistence, errors and mobile layout', { s
         await page.locator('.kpi-source [data-field="name"]').fill('temperature');
         await page.locator('.kpi-source [data-field="path"]').fill('kpi_demo.mesures.temperature');
         await page.locator('#kpiFormulaHelp').evaluate(node => { node.open = true; });
-        assert.ok((await page.locator('.kpi-expression-hint').innerText()).includes('value'));
+        assert.ok((await page.locator('.kpi-expression-hint:not([data-aggregation-hint])').innerText()).includes('value'));
         assert.equal(await page.locator('#kpiFormulaHelp').evaluate(node => node.scrollWidth <= node.clientWidth), true);
         assert.equal(await page.locator('#kpiDialog').evaluate((node) => node.scrollWidth <= node.clientWidth), true);
         await page.screenshot({ path: path.join(screenshotDir, 'instant-service-kpi-editor-mobile.png'), fullPage: true });
@@ -619,7 +586,7 @@ test('browser KPI creation, preview, persistence, errors and mobile layout', { s
     } finally { await browser.close(); }
 });
 
-test('browser occupant KPIs are read-only, period-aware and responsive', { skip: !process.env.KPI_PLAYWRIGHT }, async () => {
+test('browser standalone occupant KPI panel is read-only, period-aware and responsive', { skip: !process.env.KPI_PLAYWRIGHT }, async () => {
     const fs = require('node:fs');
     const path = require('node:path');
     const { chromium } = require(process.env.KPI_PLAYWRIGHT);
@@ -633,18 +600,24 @@ test('browser occupant KPIs are read-only, period-aware and responsive', { skip:
         let failed = false;
         let empty = false;
         page.on('pageerror', error => errors.push(error.message));
-        const config = JSON.parse(fs.readFileSync('project/config/kpis.json', 'utf8'));
+        const config = JSON.parse(fs.readFileSync(require.resolve('./fixtures/energy/kpis.json'), 'utf8'));
         await page.route('**/api/**', async route => {
             const request = route.request();
             const url = new URL(request.url());
             let data = [];
             let status = 200;
-            if (request.method() !== 'GET' || ['/api/kpi/config', '/api/kpi/evaluate', '/api/energy/meters'].includes(url.pathname)) forbiddenRequests.push(url.pathname);
+            const evaluate = url.pathname === '/api/energy/dashboards/public/demo/evaluate' && request.method() === 'POST';
+            if ((!evaluate && request.method() !== 'GET') || ['/api/kpi/config', '/api/kpi/evaluate', '/api/energy/meters'].includes(url.pathname)) forbiddenRequests.push(url.pathname);
             if (url.pathname === '/api/auth/me') data = { username: 'Occupant', builtin_rights: ['energy.view_public'] };
             if (url.pathname === '/api/config/modules') data = { energy_manager: true };
             if (url.pathname === '/api/config/ui') data = { default_language: 'fr', allow_language_selection: true };
             if (url.pathname === '/api/energy/alerts') data = [];
-            if (url.pathname === '/api/energy/consumption') data = { historian_enabled: true, by_usage: [{
+            if (url.pathname === '/api/energy/dashboards/public') data = [{
+                id: 'demo', name: 'Consommations', settings: { location_ids: [] },
+                widgets: [{ id: 'tree', title: 'Usages', kind: 'usage_tree', source: 'meters',
+                    overrides: {}, layout: { x: 0, y: 0, w: 12, h: 6 } }],
+            }];
+            if (evaluate) data = { from: 1767225600, to: 1769904000, historian_enabled: true, by_usage: [{
                 usage_id: 'demo-electricity', usage_name: 'Electricité', unit: 'kWh', total: 1234567.8, meters: [
                     { meter_id: 'main', meter_name: 'Général', total: 987654.24, counted_in_total: true },
                     { meter_id: 'child', meter_name: 'Éclairage', parent_meter_id: 'main', total: 246913.56, counted_in_total: false },
@@ -676,6 +649,8 @@ test('browser occupant KPIs are read-only, period-aware and responsive', { skip:
             await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
         });
         await page.goto(`${process.env.KPI_BASE_URL || 'https://127.0.0.1:3030'}/energy/public.html`);
+        await require('./fixtures/energy/public-kpi.cjs')(page);
+        await page.locator('.usage-row-total').first().waitFor();
         await page.waitForFunction(count => document.querySelectorAll('#publicKpiResults .kpi-card').length === count
             && document.getElementById('publicKpiStatus').textContent === 'Calcul terminé', config.indicators.length);
         assert.equal(await page.locator('#publicKpiResults button').count(), 0);

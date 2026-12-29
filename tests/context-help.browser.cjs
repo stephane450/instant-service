@@ -221,6 +221,7 @@ const server = http.createServer((request, response) => {
     let browser;
     try {
         server.listen(0, '127.0.0.1'); await once(server, 'listening');
+        fs.mkdirSync(path.join(root, 'target'), { recursive: true });
         const profile = fs.mkdtempSync(path.join(root, 'target', 'context-help-browser-'));
         browser = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
             `--user-data-dir=${profile}`, '--dump-dom', '--virtual-time-budget=10000',

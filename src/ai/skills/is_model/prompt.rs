@@ -437,7 +437,8 @@ mod tests {
     #[test]
     /// Vérifie que les exemples de référence sont acceptés par le parseur IS.
     fn editor_proposal_exemples_de_la_reference_valides() {
-        let examples: Vec<_> = LANGUAGE_REFERENCE
+        let reference = LANGUAGE_REFERENCE.replace("\r\n", "\n");
+        let examples: Vec<_> = reference
             .split("```is\n")
             .skip(1)
             .filter_map(|block| block.split_once("```").map(|(source, _)| source))

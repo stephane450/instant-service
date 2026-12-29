@@ -18,7 +18,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { buildObjective, editor, description } = require('../web/energy/kpi/objectives.js');
-const { buildBoilerDemo } = require('../project/scripts/boiler-demo.cjs');
 const { create } = require('../web/trends/kpi-sources.js');
 const { areas, readings, plugin } = require('../web/trends/objective-areas.js');
 
@@ -55,88 +54,6 @@ test('objective cards distinguish missing references, partial periods and zero t
         const result = description({ status }, ui, 'kWh');
         assert.ok(result.length);
         assert.ok(!result.includes('atteint'));
-    }
-});
-
-test('boiler demo supplies two complete years with honest monthly kWh per degree-day ratios', () => {
-    const demo = buildBoilerDemo();
-    assert.equal(new Date(demo.from).toISOString(), '2024-10-01T00:00:00.000Z');
-    assert.equal(new Date(demo.to).toISOString(), '2026-10-01T00:00:00.000Z');
-    for (const series of demo.series) {
-        assert.equal(series.points.length, 17521);
-        assert.equal(series.points[0][0], demo.from);
-        assert.equal(series.points.at(-1)[0], demo.to);
-        assert.ok(series.points.every((point, index) => Number.isFinite(point[1]) && (index === 0 || point[0] - series.points[index - 1][0] === 3600000)));
-    }
-    const [energy, temperature] = demo.series.map(series => series.points);
-    assert.ok(energy.every((point, index) => index === 0 || point[1] >= energy[index - 1][1]));
-    const months = new Map();
-    for (let index = 1; index < energy.length; index++) {
-        const key = new Date(energy[index - 1][0]).toISOString().slice(0, 7);
-        const total = months.get(key) || { energy: 0, dju: 0 };
-        total.energy += energy[index][1] - energy[index - 1][1];
-        total.dju += (Math.max(18 - temperature[index - 1][1], 0) + Math.max(18 - temperature[index][1], 0)) / 48;
-        months.set(key, total);
-    }
-    assert.equal(months.size, 24);
-    const ratio = key => months.get(key).energy / months.get(key).dju;
-    let met = 0;
-    let missed = 0;
-    let fixedMet = 0;
-    for (const key of months.keys()) {
-        if (key < '2025-10') continue;
-        const month = Number(key.slice(5)) - 1;
-        const referenceKey = `${Number(key.slice(0, 4)) - 1}${key.slice(4)}`;
-        const change = ratio(key) / ratio(referenceKey);
-        assert.ok(Math.abs(change - (month % 2 === 0 ? 0.92 : 0.98)) < 1e-9);
-        if (ratio(key) <= ratio(referenceKey) * 0.95) met++; else missed++;
-        if (ratio(key) <= 100) fixedMet++;
-    }
-    assert.equal(met, 6);
-    assert.equal(missed, 6);
-    assert.ok(fixedMet > 0 && fixedMet < 12);
-    const config = JSON.parse(fs.readFileSync('project/config/kpis.json', 'utf8'));
-    const boilerKpis = config.indicators.filter(item => item.category_id === 'demo-boiler');
-    assert.equal(boilerKpis.length, 3);
-    assert.deepEqual(boilerKpis.filter(item => item.objective).map(item => item.objective.mode), ['fixed', 'previous_year']);
-    assert.equal(boilerKpis.find(item => item.objective?.mode === 'previous_year').objective.change_percent, -5);
-});
-
-test('boiler loader waits for WAL visibility and skips already imported samples', async () => {
-    const demo = buildBoilerDemo();
-    const dataset = demo.series.map(series => [series.path, series.points.length, new Date(demo.from).toISOString(), new Date(demo.to).toISOString()]);
-    for (const alreadyLoaded of [false, true]) {
-        let written = 0;
-        let verificationReads = 0;
-        let complete;
-        let fail;
-        const finished = new Promise((resolve, reject) => { complete = resolve; fail = reject; });
-        const processStub = { argv: ['node', 'seed-boiler-demo.cjs'] };
-        vm.runInNewContext(fs.readFileSync('project/scripts/seed-boiler-demo.cjs', 'utf8'), {
-            __dirname: require('node:path').resolve('project/scripts'),
-            require: name => name === 'node:fs' ? { readFileSync: () => JSON.stringify({ questdb: { rest_url: 'http://isolated.invalid' } }) } : name === './boiler-demo.cjs' ? { buildBoilerDemo } : require(name),
-            process: processStub, URLSearchParams, AbortSignal, setTimeout: callback => callback(),
-            console: { log: message => { if (message.startsWith('Verified')) complete(message); }, error: fail },
-            fetch: async (url, options) => {
-                assert.ok(url.startsWith('http://isolated.invalid/'));
-                if (options?.method === 'POST') {
-                    written += options.body.trim().split('\n').length;
-                    return { ok: true };
-                }
-                const sql = new URL(url).searchParams.get('query');
-                let result;
-                if (sql.includes('tables()')) result = alreadyLoaded ? [['historian_data']] : [];
-                else {
-                    verificationReads++;
-                    result = !alreadyLoaded && verificationReads === 1 ? [] : dataset;
-                }
-                return { ok: true, json: async () => ({ dataset: result }) };
-            },
-        });
-        assert.match(await finished, /Verified 35042 samples/);
-        assert.equal(processStub.exitCode, undefined);
-        assert.equal(written, alreadyLoaded ? 0 : 35042);
-        assert.equal(verificationReads, 2);
     }
 });
 

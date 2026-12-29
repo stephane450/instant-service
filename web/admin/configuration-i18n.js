@@ -19,6 +19,13 @@
 (() => {
     // Une entrée unique par texte évite de désynchroniser les deux langues.
     const messages = {
+        uploadSizes: ["Tailles d’envoi", "Upload limits"],
+        maxViewSize: ["Taille maximale d’une vue (Mio)", "Maximum view size (MiB)"],
+        maxViewSizeHelp: ["32 Mio par défaut. Une vue contenant un fond de plan DXF pèse souvent plusieurs Mio. Appliqué après redémarrage du service.", "Defaults to 32 MiB. A view with a DXF background often takes up several MiB. Takes effect after the service restarts."],
+        maxDesignerProposal: ["Taille maximale d’une proposition du Designer (Mio)", "Maximum Designer proposal size (MiB)"],
+        maxDesignerProposalHelp: ["20 Mio par défaut, images et capture de revue comprises. Appliqué après redémarrage du service.", "Defaults to 20 MiB, including images and the review screenshot. Takes effect after the service restarts."],
+        maxDxfUpload: ["Taille maximale d’un fichier DXF importé (Mio)", "Maximum DXF upload size (MiB)"],
+        maxDxfUploadHelp: ["256 Mio par défaut. Appliqué après redémarrage du service.", "Defaults to 256 MiB. Takes effect after the service restarts."],
         title: ["Configuration des serveurs", "Server configuration"],
         pageTitle: ["Configuration des serveurs - Instant Service", "Server configuration - Instant Service"],
         intro: ["Préparez les réglages du prochain démarrage. Les serveurs en cours d’exécution conservent leurs paramètres actuels.", "Prepare settings for the next startup. Running servers keep their current settings."],

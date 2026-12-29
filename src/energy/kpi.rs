@@ -31,6 +31,7 @@ mod trend;
 mod trend_calc;
 mod validation;
 
+pub(crate) use model::KpiResult;
 pub use model::{CalculationPeriod, KpiConfig, KpiEvaluation, KpiSource, ObjectiveComparison};
 pub use service::evaluate;
 pub(crate) use sources::read_trend as read_period_series;
