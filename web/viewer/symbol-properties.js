@@ -15,8 +15,24 @@
  */
 
 class SymbolProperties {
-    static tokens(expression) {
-        return String(expression).match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|\$(?:faceplate|instance|state)\b|[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[\s\S]/g) || [];
+    static tokens(expression, groupOperators = false) {
+        const tokens = String(expression).match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|\$(?:faceplate|instance|state)\b|[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*|[\s\S]/g) || [];
+        if (!groupOperators) return tokens;
+        const grouped = [];
+        for (let i = 0; i < tokens.length; i++) {
+            const pair = tokens[i] + tokens[i + 1];
+            if (['==', '!=', '<=', '>=', '&&', '||', '**'].includes(pair)) {
+                i++;
+                if ((pair === '==' || pair === '!=') && tokens[i + 1] === '=') {
+                    grouped.push(pair + tokens[++i]);
+                } else {
+                    grouped.push(pair);
+                }
+            } else {
+                grouped.push(tokens[i]);
+            }
+        }
+        return grouped;
     }
 
     static definitions(definitions = []) {

@@ -65,15 +65,33 @@ fn assign_alert_rule_ids(payload: &mut EnergyMeter) {
     }
 }
 
-/// Crée une localisation et vérifie son parent.
-pub(crate) fn create_location(mut payload: LocationNode) -> Result<LocationNode, Error> {
-    let _configuration_guard = lock_configuration()?;
-    if payload.name.trim().is_empty() {
+fn validate_location_name(name: &str) -> Result<(), Error> {
+    if name.trim().is_empty() {
         return Err((
             ErrorKind::Invalid,
             "Le nom de la localisation est requis".to_string(),
         ));
     }
+    if name.contains(['<', '>']) {
+        return Err((
+            ErrorKind::Invalid,
+            "Les caractères < et > sont interdits dans le nom de la localisation".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+#[test]
+fn location_name_validation() {
+    assert!(validate_location_name("Étage A & B").is_ok());
+    assert!(validate_location_name("  ").is_err());
+    assert!(validate_location_name("<img onerror=...>").is_err());
+}
+
+/// Crée une localisation et vérifie son parent.
+pub(crate) fn create_location(mut payload: LocationNode) -> Result<LocationNode, Error> {
+    let _configuration_guard = lock_configuration()?;
+    validate_location_name(&payload.name)?;
     let mut locations = EnergyLocations::load_or_default(&EnergyLocations::path());
     if let Some(parent_id) = &payload.parent_id {
         if locations.locations.iter().all(|n| &n.id != parent_id) {
@@ -96,12 +114,7 @@ pub(crate) fn update_location(
 ) -> Result<LocationNode, Error> {
     let _configuration_guard = lock_configuration()?;
     payload.id = id.clone();
-    if payload.name.trim().is_empty() {
-        return Err((
-            ErrorKind::Invalid,
-            "Le nom de la localisation est requis".to_string(),
-        ));
-    }
+    validate_location_name(&payload.name)?;
 
     let mut locations = EnergyLocations::load_or_default(&EnergyLocations::path());
     if locations.locations.iter().all(|n| n.id != id) {

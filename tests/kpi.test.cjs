@@ -126,6 +126,7 @@ test('occupant dashboard retries location loading without blocking alerts and pu
     const node = id => {
         if (!nodes.has(id)) nodes.set(id, {
             value: '', innerHTML: '', style: {}, dataset: { period: 'month' },
+            replaceChildren() {}, add() {},
             classList: { add() {}, remove() {}, toggle() {} },
             listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; },
         });
@@ -147,6 +148,7 @@ test('occupant dashboard retries location loading without blocking alerts and pu
             documentElement: { lang: 'fr' }, getElementById: node,
             querySelector: node, querySelectorAll: () => [node('month')],
         },
+        Option: class {},
         URLSearchParams, CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
         setInterval(callback, delay) { assert.equal(delay, 30_000); interval = callback; },
         lucide: { createIcons() {} },

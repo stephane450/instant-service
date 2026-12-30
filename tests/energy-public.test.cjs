@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-async function load(saved, storageFails = false, onConsumption = () => {}, dashboard) {
+async function load(saved, storageFails = false, onConsumption = () => {}, dashboard, locations = [{ id: 'site', name: 'Site' }]) {
     const elements = new Map();
     const get = id => {
         if (!elements.has(id)) elements.set(id, {
+            replaceChildren(...options) { this.options = options; },
+            add(option) { this.options.push(option); },
             value: '', style: {}, classList: { toggle() {} }, addEventListener() {}, setAttribute(name, value) { this[name] = value; },
         });
         return elements.get(id);
@@ -19,6 +21,7 @@ async function load(saved, storageFails = false, onConsumption = () => {}, dashb
     const contexts = [];
     vm.runInNewContext(fs.readFileSync(require.resolve('../web/energy/public.js'), 'utf8'), {
         document: { getElementById: get, querySelectorAll: () => buttons },
+        Option: class { constructor(text, value) { Object.assign(this, { text, value }); } },
         window: {
             addEventListener: (name, handler) => { events[name] = handler; }, dispatchEvent(event) { if (event.type === 'instantservice:energy-contextchange') contexts.push(event.detail); },
             EnergyPublicDashboard: dashboard,
@@ -32,7 +35,7 @@ async function load(saved, storageFails = false, onConsumption = () => {}, dashb
             requests.push(url);
             if (url.includes('/consumption')) await onConsumption(url, get);
             return { ok: true, json: async () => url.includes('/locations')
-                ? [{ id: 'site', name: 'Site' }]
+                ? locations
                 : url.includes('/usages') ? [{ id: 'electricity' }, { id: 'water' }]
                 : { historian_enabled: true, by_usage: [] } };
         },
@@ -42,6 +45,15 @@ async function load(saved, storageFails = false, onConsumption = () => {}, dashb
     return { query: new URL(requests.find(url => url.includes('/consumption')) || '/', 'http://localhost').searchParams, get, requests, events, contexts };
 }
 
+
+test('public locations keep markup in legacy names and IDs as literal option data', async () => {
+    const child = { id: 'a"&b', name: '<img onerror=...>', parent_id: 'site' };
+    const app = await load(null, false, undefined, undefined, [{ id: 'site', name: 'Site' }, child]);
+    const select = app.get('publicLocationSelect');
+    assert.equal(select.innerHTML, undefined);
+    assert.equal(select.options[2].text, '　' + child.name);
+    assert.equal(select.options[2].value, child.id);
+});
 
 test('occupant loads only locations and publishes the dashboard filter context', async () => {
     const app = await load(null);

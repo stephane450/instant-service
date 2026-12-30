@@ -135,9 +135,10 @@
     function populateLocationParentSelect(excludeId) {
         const excluded = excludeId ? descendantIds(excludeId) : new Set();
         if (excludeId) excluded.add(excludeId);
-        locationParentSelect.innerHTML = `<option value="">${energyText('energy.location.root', '(racine)')}</option>` +
-            locations.filter((l) => !excluded.has(l.id))
-                .map((l) => `<option value="${l.id}">${locationPath(l.id)}</option>`).join('');
+        locationParentSelect.replaceChildren(new Option(energyText('energy.location.root', '(racine)'), ''));
+        for (const l of locations) {
+            if (!excluded.has(l.id)) locationParentSelect.add(new Option(locationPath(l.id), l.id));
+        }
     }
 
     function locationPath(locationId) {
@@ -268,7 +269,10 @@
             (byParent.get(parentKey) || []).forEach((loc) => {
                 const row = document.createElement('tr');
                 const nameCell = document.createElement('td');
-                nameCell.innerHTML = `<span class="location-indent">${'    '.repeat(depth)}</span>${loc.name}`;
+                const indent = document.createElement('span');
+                indent.className = 'location-indent';
+                indent.textContent = '    '.repeat(depth);
+                nameCell.append(indent, loc.name);
                 const typeCell = document.createElement('td');
                 typeCell.textContent = loc.node_type;
                 const parentCell = document.createElement('td');
@@ -378,7 +382,10 @@
             nameCell.textContent = usage.name;
             const colorCell = document.createElement('td');
             if (usage.color) {
-                colorCell.innerHTML = `<span class="color-swatch" style="background:${usage.color}"></span>${usage.color}`;
+                const swatch = document.createElement('span');
+                swatch.className = 'color-swatch';
+                swatch.style.backgroundColor = usage.color;
+                colorCell.append(swatch, usage.color);
             } else {
                 colorCell.textContent = '—';
             }
@@ -554,8 +561,10 @@
     function populateMeterParentSelect(excludeId) {
         const excluded = excludeId ? meterDescendantIds(excludeId) : new Set();
         if (excludeId) excluded.add(excludeId);
-        meterParentSelect.innerHTML = `<option value="">${energyText('energy.meter.none', '(aucun)')}</option>` +
-            meters.filter((m) => !excluded.has(m.id)).map((m) => `<option value="${m.id}">${m.name}</option>`).join('');
+        meterParentSelect.replaceChildren(new Option(energyText('energy.meter.none', '(aucun)'), ''));
+        for (const m of meters) {
+            if (!excluded.has(m.id)) meterParentSelect.add(new Option(m.name, m.id));
+        }
     }
 
     function updateMeterKindFields() {

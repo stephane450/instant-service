@@ -20,86 +20,132 @@
  */
 const ExpressionTokensApi = typeof module !== 'undefined' && module.exports ? require('./symbol-properties.js') : window.SymbolProperties;
 
-class ExpressionEvaluator {
+const bindingConstants = new Map(Object.entries({ true: true, false: false, null: null, undefined, NaN, Infinity }));
+const bindingFunctions = new Map(
+    ['abs', 'ceil', 'floor', 'round', 'min', 'max', 'sqrt', 'pow', 'sin', 'cos', 'tan']
+        .map(name => [name, Math[name]])
+);
+const bindingPath = /^(?:\$(?:faceplate|instance|state)|[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*)$/;
 
-    /**
-     * Extrait toutes les variables d'une expression
-     * @param {string} expression - Expression à analyser
-     * @returns {Array<string>} - Liste des chemins de variables
-     */
-    extractVariables(expression) {
-        const variables = new Set();
-        for (const token of ExpressionTokensApi.tokens(expression)) {
-            if (/^\$(faceplate|instance|state)$/.test(token)) variables.add(token);
-            if (/^\$/.test(token)) variables.add(token);
-            if (/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/.test(token) && !this.isKeyword(token)) variables.add(token);
+// Priorité croissante. Les valeurs sont des données, jamais du code JavaScript.
+const bindingOperators = new Map([
+    ['||', [1, (a, b) => a || b]], ['&&', [2, (a, b) => a && b]],
+    ['==', [3, (a, b) => a == b]], ['!=', [3, (a, b) => a != b]],
+    ['===', [3, (a, b) => a === b]], ['!==', [3, (a, b) => a !== b]],
+    ['<', [4, (a, b) => a < b]], ['<=', [4, (a, b) => a <= b]],
+    ['>', [4, (a, b) => a > b]], ['>=', [4, (a, b) => a >= b]],
+    ['+', [5, (a, b) => a + b]], ['-', [5, (a, b) => a - b]],
+    ['*', [6, (a, b) => a * b]], ['/', [6, (a, b) => a / b]], ['%', [6, (a, b) => a % b]],
+    ['**', [7, (a, b) => a ** b]]
+]);
+
+const maxBindingLength = 16384;
+const maxBindingTokens = 2048;
+
+function bindingTokens(expression) {
+    if (typeof expression !== 'string' || expression.length > maxBindingLength) return [];
+    const tokens = ExpressionTokensApi.tokens(expression, true).filter(token => token.trim());
+    return tokens.length <= maxBindingTokens ? tokens : [];
+}
+
+class BindingParser {
+    constructor(expression, values) {
+        this.tokens = bindingTokens(expression);
+        this.index = 0;
+        this.values = values;
+    }
+
+    take(token) {
+        if (this.tokens[this.index] !== token) return false;
+        this.index++;
+        return true;
+    }
+
+    expect(token) {
+        if (!this.take(token)) throw new SyntaxError(token);
+    }
+
+    primary(depth, active) {
+        if (this.take('(')) {
+            const value = this.parse(0, depth, active);
+            this.expect(')');
+            return value;
         }
-        
-        return Array.from(variables);
+        const token = this.tokens[this.index++];
+        if (!token) throw new SyntaxError();
+        if (['!', '-', '+'].includes(token)) {
+            const operand = this.parse(8, depth, active);
+            if (!active) return;
+            if (token === '!') return !operand;
+            return token === '-' ? -operand : +operand;
+        }
+        if (bindingConstants.has(token)) return bindingConstants.get(token);
+        if (bindingFunctions.has(token)) {
+            this.expect('(');
+            const args = [];
+            if (!this.take(')')) {
+                do {
+                    args.push(this.parse(0, depth, active));
+                } while (this.take(','));
+                this.expect(')');
+            }
+            if (active) return bindingFunctions.get(token)(...args);
+            return;
+        }
+        if (/^[\d.]/.test(token) && !Number.isNaN(Number(token))) return Number(token);
+        if (token.startsWith('"')) return JSON.parse(token);
+        if (token.startsWith("'") && token.length >= 2) {
+            const body = token.slice(1, -1).replace(/\\.|"/g, part =>
+                part === "\\'" ? "'" : part === '"' ? '\\"' : part);
+            return JSON.parse('"' + body + '"');
+        }
+        if (!bindingPath.test(token)) throw new SyntaxError();
+        if (!active) return;
+        if (!this.values.has(token)) throw new SyntaxError();
+        const value = this.values.get(token);
+        if (value != null && !['number', 'string', 'boolean'].includes(typeof value)) throw new TypeError();
+        return value;
     }
 
-    /**
-     * Vérifie si un mot est un mot-clé JavaScript à éviter
-     */
+    // Vérifier aussi la syntaxe des branches ignorées, sans lire leurs variables ni appeler de fonction.
+    parse(minPriority = 0, depth = 0, active = true) {
+        if (depth > 100) throw new SyntaxError();
+        let value = this.primary(depth + 1, active);
+        while (bindingOperators.has(this.tokens[this.index])) {
+            const operator = this.tokens[this.index];
+            const [priority, apply] = bindingOperators.get(operator);
+            if (priority < minPriority) break;
+            this.index++;
+            const skip = (operator === '&&' && !value) || (operator === '||' && Boolean(value));
+            const right = this.parse(operator === '**' ? priority : priority + 1, depth + 1, active && !skip);
+            if (active && !skip) value = apply(value, right);
+        }
+        if (minPriority === 0 && this.take('?')) {
+            const yes = this.parse(0, depth + 1, active && Boolean(value));
+            this.expect(':');
+            const no = this.parse(0, depth + 1, active && !value);
+            return value ? yes : no;
+        }
+        return value;
+    }
+}
+
+class ExpressionEvaluator {
+    extractVariables(expression) {
+        return [...new Set(bindingTokens(expression).filter(token =>
+            bindingPath.test(token) && !this.isKeyword(token)))];
+    }
+
     isKeyword(word) {
-        const keywords = ['true', 'false', 'null', 'undefined', 'NaN', 'Infinity',
-            'abs', 'ceil', 'floor', 'round', 'min', 'max', 'sqrt', 'pow', 'sin', 'cos', 'tan'];
-        return keywords.includes(word);
+        return bindingConstants.has(word) || bindingFunctions.has(word);
     }
 
-    /**
-     * Évalue une expression avec les valeurs des variables fournies
-     * @param {string} expression - Expression à évaluer
-     * @param {Map<string, any>} valueMap - Map des chemins vers leurs valeurs
-     * @returns {any} - Résultat de l'évaluation
-     */
     evaluate(expression, valueMap) {
         try {
-            // Extraire les variables
-            const variables = this.extractVariables(expression);
-            const replacements = new Map();
-            
-            // Créer un contexte avec les valeurs des variables
-            const context = {};
-            for (const varPath of variables) {
-                if (valueMap.has(varPath)) {
-                    // Remplacer les points par des underscores pour créer des identifiants valides
-                    const safeName = `bindingValue${replacements.size}`;
-                    context[safeName] = valueMap.get(varPath);
-                    replacements.set(varPath, safeName);
-                } else {
-                    console.warn(`Variable non trouvée dans le contexte: ${varPath}`);
-                    return null;
-                }
-            }
-            expression = ExpressionTokensApi.tokens(expression).map(token => replacements.get(token) || token).join('');
-            
-            // Créer une fonction qui évalue l'expression de manière sécurisée
-            // Utiliser Function() plutôt que eval() pour un peu plus de sécurité
-            const args = Object.keys(context);
-            const values = Object.values(context);
-            
-            // Ajouter des fonctions utilitaires
-            const mathFuncs = {
-                abs: Math.abs,
-                ceil: Math.ceil,
-                floor: Math.floor,
-                round: Math.round,
-                min: Math.min,
-                max: Math.max,
-                sqrt: Math.sqrt,
-                pow: Math.pow,
-                sin: Math.sin,
-                cos: Math.cos,
-                tan: Math.tan
-            };
-            
-            const func = new Function(...args, ...Object.keys(mathFuncs), `return ${expression}`);
-            const result = func(...values, ...Object.values(mathFuncs));
-            
-            return result;
-        } catch (error) {
-            console.error('Erreur lors de l\'évaluation de l\'expression:', expression, error);
+            const parser = new BindingParser(expression, valueMap);
+            const result = parser.parse();
+            return parser.index === parser.tokens.length ? result : null;
+        } catch {
             return null;
         }
     }

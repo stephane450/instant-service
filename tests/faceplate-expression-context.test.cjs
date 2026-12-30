@@ -4,6 +4,53 @@ const Evaluator = require('../web/viewer/expression-evaluator.js');
 const Properties = require('../web/viewer/symbol-properties.js');
 const Runtime = require('../web/viewer/runtime-viewer.js');
 
+test('Designer loads expression dependencies in working browser order', () => {
+    const fs = require('node:fs');
+    const vm = require('node:vm');
+    const context = vm.createContext({ window: {} });
+    const read = file => fs.readFileSync(require.resolve('../web/viewer/' + file), 'utf8');
+    for (const [, file] of read('designer.html').matchAll(/src="((?:symbol-properties|expression-evaluator)\.js)(?:\?[^"]*)?"/g)) {
+        vm.runInContext(read(file), context);
+    }
+    const evaluator = new context.window.ExpressionEvaluator();
+    assert.equal(evaluator.evaluate('1 + 2', new Map()), 3);
+    assert.deepEqual([...evaluator.extractVariables('a.b')], ['a.b']);
+});
+
+test('bindings skip inactive operands while validating syntax and tracking both branches', () => {
+    const evaluator = new Evaluator();
+    const evaluate = source => evaluator.evaluate(source, new Map());
+    assert.equal(evaluate('0 && missing'), 0);
+    assert.equal(evaluate('42 || max(missing, 1)'), 42);
+    assert.equal(evaluate('false ? -missing : true ? 5 : missing'), 5);
+    assert.equal(evaluate('true ? 7 : missing'), 7);
+    assert.equal(evaluate('true && missing'), null);
+    assert.equal(evaluate('true || (1 + )'), null);
+    assert.deepEqual(evaluator.extractVariables('flag ? a : b'), ['flag', 'a', 'b']);
+});
+
+test('bindings limit input length and token count before evaluating or subscribing', () => {
+    const evaluator = new Evaluator();
+    const values = new Map([['x', 1]]);
+    for (const expression of [' '.repeat(16384) + 'x', 'x+'.repeat(1024) + 'x']) {
+        assert.equal(evaluator.evaluate(expression, values), null);
+        assert.deepEqual(evaluator.extractVariables(expression), []);
+    }
+    assert.equal(evaluator.evaluate('x+'.repeat(1023) + 'x', values), 1024);
+});
+
+test('bindings only interpret allowed expressions and consume every token', () => {
+    const evaluator = new Evaluator();
+    const values = new Map([['a.b', 3], ['callback', () => 42]]);
+    const evaluate = source => evaluator.evaluate(source, values);
+    assert.equal(evaluate("!false && 2 + a.b * 4 === 14 ? 'ok' : 'error'"), 'ok');
+    assert.equal(evaluate('max(-2, pow(2, 3))'), 8);
+    for (const source of ['callback()', 'max.constructor', '("abc").length', '1; 2',
+        '1 = 2', '1 +', 'false && callback()', 'true ? 1 : callback()', '('.repeat(200) + '1' + ')'.repeat(200)]) {
+        assert.equal(evaluate(source), null, source);
+    }
+});
+
 test('special values are strings, preserve quoted literals and do not become server subscriptions', () => {
     const evaluator = new Evaluator();
     assert.equal(evaluator.evaluate('$faceplate + ":" + $instance + ":" + $state', new Map([

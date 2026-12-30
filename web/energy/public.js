@@ -108,16 +108,15 @@
             if (!byParent.has(key)) byParent.set(key, []);
             byParent.get(key).push(loc);
         });
-        const options = [];
+        const selectedValue = locationSelect.value;
+        locationSelect.replaceChildren(new Option(energyText('energy.public.allLocations', 'Tous les sites'), ''));
         function appendChildren(parentKey, depth) {
             (byParent.get(parentKey) || []).forEach((loc) => {
-                options.push(`<option value="${loc.id}">${'　'.repeat(depth)}${loc.name}</option>`);
+                locationSelect.add(new Option('　'.repeat(depth) + loc.name, loc.id));
                 appendChildren(loc.id, depth + 1);
             });
         }
         appendChildren('', 0);
-        const selectedValue = locationSelect.value;
-        locationSelect.innerHTML = `<option value="">${energyText('energy.public.allLocations', 'Tous les sites')}</option>` + options.join('');
         if (locations.some((location) => location.id === selectedValue)) locationSelect.value = selectedValue;
     }
 
